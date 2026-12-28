@@ -379,109 +379,152 @@
   </div>
 
   <script>
-    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#17212b");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#17212b");
-    }
+    window.addEventListener("DOMContentLoaded", function () {
+      const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor("#17212b");
+        if (tg.setBackgroundColor) tg.setBackgroundColor("#17212b");
+      }
 
-    const tabClicker = document.getElementById("tab-clicker");
-    const tabTop = document.getElementById("tab-top");
-const btnTabClicker = document.getElementById("btnTabClicker");
-const btnTabTop = document.getElementById("btnTabTop");
-btnTabClicker.addEventListener("click", () => {
-tabClicker.classList.add("active");
-tabTop.classList.remove("active");
-btnTabClicker.classList.add("active");
-btnTabTop.classList.remove("active");
-if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
-});
-btnTabTop.addEventListener("click", () => {
-tabTop.classList.add("active");
-tabClicker.classList.remove("active");
-btnTabTop.classList.add("active");
-btnTabClicker.classList.remove("active");
-if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
-});
-let count = 0;
-const MAX_PER_SESSION = 100;
-const phrases = [
-"ладно, продолжай, мне нравится...",
-"только этому наглому мультику не рассказывай",
-"о да, прямо за ушком, не останавливайся",
-"мур-мур... ты неплохо справляешься",
-"ещё немного, и я разрешу потрогать пузико",
-"ошибка 404: предел милоты не найден"
-];
-const scoreEl = document.getElementById("score");
-const quoteEl = document.getElementById("quote");
-const catBtn = document.getElementById("catBtn");
-const claimBtn = document.getElementById("claimBtn");
-const progressFill = document.getElementById("progressFill");
-const pctText = document.getElementById("pctText");
-const limitText = document.getElementById("limitText");
-catBtn.addEventListener("pointerdown", (e) => {
-if (count >= MAX_PER_SESSION) {
-quoteEl.textContent = "туся замурчалась на 100% — забирай очки в бота";
-if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
-return;
-}
-count++;
-scoreEl.textContent = count;
-limitText.textContent = лимит: ${count} / ${MAX_PER_SESSION};
-progressFill.style.width = ${count}%;
-pctText.textContent = ${count}%;
-claimBtn.disabled = false;
-claimBtn.textContent = забрать +${count} 🐾 в бота;
-if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-if (count % 15 === 0 || count === 1) {
-quoteEl.textContent = phrases[Math.floor(Math.random() * phrases.length)];
-}
-const plus = document.createElement("div");
-plus.className = "float-plus";
-plus.textContent = "+1 🐾";
-const x = e.clientX || (window.innerWidth / 2);
-const y = e.clientY || (window.innerHeight / 2);
-plus.style.left = ${x - 22}px;
-plus.style.top = ${y - 28}px;
-document.body.appendChild(plus);
-setTimeout(() => plus.remove(), 750);
-});
-claimBtn.addEventListener("click", () => {
-if (count <= 0) return;
-if (tg) {
-if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-tg.sendData(JSON.stringify({ action: "clicker_claim", pets: count }));
-} else {
-alert(В Telegram ты бы забрал +${count} поглаживаний в бота!);
-}
-});
-function renderLeaderboard() {
-const params = new URLSearchParams(window.location.search);
-const rawTop = params.get("top");
-const totalPets = params.get("total") || "0";
-document.getElementById("totalBadge").textContent = всего: ${totalPets} 🐾;
-const listEl = document.getElementById("leaderList");
-let leaders = new Array();
-if (rawTop) {
-try {
-leaders = JSON.parse(decodeURIComponent(rawTop));
-} catch (e) {
-console.error("Ошибка чтения топа:", e);
-}
-}
-if (!leaders || !leaders.length) {
-listEl.innerHTML = <div style="text-align:center; color:#7f91a4; margin-top:40px; font-size:14px;">открой кликер из меню игр в боте, чтобы увидеть актуальный топ поглаживаний 🐾</div>;
-return;
-}
-const medals = new Array("🥇", "🥈", "🥉");
-listEl.innerHTML = leaders.map((item, idx) => {
-const rank = medals[idx] || ${idx + 1};
-const meClass = item.me ? "is-me" : "";
-const meTag = item.me ? " (ты)" : "";
-return <div class="leader-item ${meClass}"><div class="leader-left"><div class="rank-num">${rank}</div><div class="user-info"><div class="user-name">${item.n}${meTag}</div><div class="user-title">${item.t}</div></div></div><div class="user-score">${item.c} 🐾</div></div>;
-}).join("");
-}
-renderLeaderboard();
+      const tabClicker = document.getElementById("tab-clicker");
+        <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor("#17212b");
+        if (tg.setBackgroundColor) tg.setBackgroundColor("#17212b");
+      }
+
+      const tabClicker = document.getElementById("tab-clicker");
+      const tabTop = document.getElementById("tab-top");
+      const btnTabClicker = document.getElementById("btnTabClicker");
+      const btnTabTop = document.getElementById("btnTabTop");
+
+      btnTabClicker.addEventListener("click", function () {
+        tabClicker.classList.add("active");
+        tabTop.classList.remove("active");
+        btnTabClicker.classList.add("active");
+        btnTabTop.classList.remove("active");
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      });
+
+      btnTabTop.addEventListener("click", function () {
+        tabTop.classList.add("active");
+        tabClicker.classList.remove("active");
+        btnTabTop.classList.add("active");
+        btnTabClicker.classList.remove("active");
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      });
+
+      let count = 0;
+      const MAX_PER_SESSION = 100;
+      const phrases = [
+        "ладно, продолжай, мне нравится...",
+        "только этому наглому мультику не рассказывай",
+        "о да, прямо за ушком, не останавливайся",
+        "мур-мур... ты неплохо справляешься",
+        "ещё немного, и я разрешу потрогать пузико",
+        "ошибка 404: предел милоты не найден"
+      ];
+
+      const scoreEl = document.getElementById("score");
+      const quoteEl = document.getElementById("quote");
+      const catBtn = document.getElementById("catBtn");
+      const claimBtn = document.getElementById("claimBtn");
+      const progressFill = document.getElementById("progressFill");
+      const pctText = document.getElementById("pctText");
+      const limitText = document.getElementById("limitText");
+
+      function handleTap(e) {
+        if (count >= MAX_PER_SESSION) {
+          quoteEl.textContent = "туся замурчалась на 100% — забирай очки в бота";
+          if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+          return;
+        }
+
+        count++;
+        scoreEl.textContent = count;
+        limitText.textContent = "лимит: " + count + " / " + MAX_PER_SESSION;
+        progressFill.style.width = count + "%";
+        pctText.textContent = count + "%";
+        claimBtn.disabled = false;
+        claimBtn.textContent = "забрать +" + count + " 🐾 в бота";
+
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+        if (count % 15 === 0 || count === 1) {
+          const rndIndex = Math.floor(Math.random() * phrases.length);
+          quoteEl.textContent = phrases[rndIndex];
+        }
+
+        const plus = document.createElement("div");
+        plus.className = "float-plus";
+        plus.textContent = "+1 🐾";
+        const x = (e && e.clientX) ? e.clientX : (window.innerWidth / 2);
+        const y = (e && e.clientY) ? e.clientY : (window.innerHeight / 2);
+        plus.style.left = (x - 22) + "px";
+        plus.style.top = (y - 28) + "px";
+        document.body.appendChild(plus);
+        setTimeout(function () { plus.remove(); }, 750);
+      }
+
+      catBtn.addEventListener("click", handleTap);
+
+      claimBtn.addEventListener("click", function () {
+        if (count <= 0) return;
+        if (tg) {
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+          tg.sendData(JSON.stringify({ action: "clicker_claim", pets: count }));
+        } else {
+          alert("В Telegram ты бы забрал +" + count + " поглаживаний в бота!");
+        }
+      });
+
+      function renderLeaderboard() {
+        const params = new URLSearchParams(window.location.search);
+        const rawTop = params.get("top");
+        const totalPets = params.get("total") || "0";
+        document.getElementById("totalBadge").textContent = "всего: " + totalPets + " 🐾";
+
+        const listEl = document.getElementById("leaderList");
+        let leaders = [];
+
+        if (rawTop) {
+          try {
+            leaders = JSON.parse(decodeURIComponent(rawTop));
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        if (!leaders || !leaders.length) {
+          listEl.innerHTML = '<div style="text-align:center; color:#7f91a4; margin-top:40px; font-size:14px;">открой кликер из меню игр в боте, чтобы увидеть актуальный топ поглаживаний 🐾</div>';
+          return;
+        }
+
+        const medals = ["🥇", "🥈", "🥉"];
+        listEl.innerHTML = leaders.map(function (item, idx) {
+          const rank = medals[idx] || String(idx + 1);
+          const meClass = item.me ? "is-me" : "";
+          const meTag = item.me ? " (ты)" : "";
+          return (
+            '<div class="leader-item ' + meClass + '">' +
+              '<div class="leader-left">' +
+                '<div class="rank-num">' + rank + '</div>' +
+                '<div class="user-info">' +
+                  '<div class="user-name">' + item.n + meTag + '</div>' +
+                  '<div class="user-title">' + item.t + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="user-score">' + item.c + ' 🐾</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      renderLeaderboard();
+    });
+  </script>
