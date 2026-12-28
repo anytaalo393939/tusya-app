@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Туся Кликер • by 404</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-main: #17212b;
+      --bg-card: #232e3c;
+      --accent: #5288c1;
+      --accent-glow: rgba(82, 136, 193, 0.35);
+      --text-main: #f5f5f5;
+      --text-muted: #7f91a4;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px 16px 22px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .badge-404 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      background: rgba(82, 136, 193, 0.15);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .session-limit {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .counter-block {
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .counter-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: lowercase;
+      margin-bottom: 2px;
+    }
+
+    .counter-value {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .paw-icon {
+      font-size: 34px;
+    }
+
+    .tusya-quote {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #b8c7d9;
+      background: var(--bg-card);
+      padding: 7px 14px;
+      border-radius: 20px;
+      display: inline-block;
+      min-height: 32px;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cat-btn {
+      width: 226px;
+      height: 226px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 4px solid #2b394a;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cat-btn:active {
+      transform: scale(0.93);
+      border-color: var(--accent);
+    }
+
+    .cat-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .fallback-emoji {
+      font-size: 100px;
+    }
+
+    .float-plus {
+      position: fixed;
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(82, 136, 193, 0.9);
+      pointer-events: none;
+      z-index: 99;
+      animation: floatUp 0.75s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-85px) scale(1.25); }
+    }
+
+    .bottom-block {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      background: var(--bg-card);
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #131b24;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3e6b9c 0%, #64a5e8 100%);
+      border-radius: 6px;
+      transition: width 0.12s ease;
+    }
+
+    .claim-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(82, 136, 193, 0.3);
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .claim-btn:active {
+      transform: scale(0.98);
+    }
+
+    .claim-btn:disabled {
+      background: #283544;
+      color: #637588;
+      box-shadow: none;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <span class="badge-404">TUSYA • by 404</span>
+    <span class="session-limit" id="limitText">лимит сеанса: 0 / 100</span>
+  </div>
+
+  <div class="counter-block">
+    <div class="counter-label">наглажено за сеанс</div>
+    <div class="counter-value">
+      <span id="score">0</span>
+      <span class="paw-icon">🐾</span>
+    </div>
+    <div class="tusya-quote" id="quote">туся пристально смотрит и ждёт...</div>
+  </div>
+
+  <div class="avatar-wrapper">
+    <div class="avatar-ring" id="ring"></div>
+    <div class="cat-btn" id="catBtn">
+      <img src="tusya.png" alt="Туся" onerror="this.style.display='none'; document.getElementById('fbEmoji').style.display='block';" />
+      <span class="fallback-emoji" id="fbEmoji" style="display:none;">🐱</span>
+    </div>
+  </div>
+
+  <div class="bottom-block">
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span>шкала мурчания</span>
+        <span id="pctText">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <button class="claim-btn" id="claimBtn" disabled>забрать 0 🐾 в бота</button>
+  </div>
+
+  <script>
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#17212b");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#17212b");
+    }
+
+    let count = 0;
+    const MAX_PER_SESSION = 100;
+
+    const phrases = [
+      "ладно, продолжай, мне нравится...",
+      "только этому наглому мультику не рассказывай",
+      "о да, прямо за ушком, не останавливайся",
+      "мур-мур... ты неплохо справляешься",
+      "ещё немного, и я разрешу потрогать пузико",
+      "ошибка 404: предел милоты не найден"
+    ];
+
+    const scoreEl = document.getElementById("score");
+    const quoteEl = document.getElementById("quote");
+    const catBtn = document.getElementById("catBtn");
+    const claimBtn = document.getElementById("claimBtn");
+    const progressFill = document.getElementById("progressFill");
+    const pctText = document.getElementById("pctText");
+    const limitText = document.getElementById("limitText");
+
+    catBtn.addEventListener("pointerdown", (e) => {
+      if (count >= MAX_PER_SESSION) {
+        quoteEl.textContent = "туся замурчалась на 100% — забирай очки в бота";
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+        return;
+      }
+
+      count++;
+      scoreEl.textContent = count;
+      limitText.textContent = `лимит сеанса: ${count} / ${MAX_PER_SESSION}`;
+      progressFill.style.width = `${count}%`;
+      pctText.textContent = `${count}%`;
+
+      claimBtn.disabled = false;
+      claimBtn.textContent = `забрать +${count} 🐾 в бота`;
+
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("light");
+      }
+
+      if (count % 15 === 0 || count === 1) {
+        quoteEl.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+      }
+
+      const plus = document.createElement("div");
+      plus.className = "float-plus";
+      plus.textContent = "+1 🐾";
+      const x = e.clientX || (window.innerWidth / 2);
+      const y = e.clientY || (window.innerHeight / 2);
+      plus.style.left = `${x - 22}px`;
+      plus.style.top = `${y - 28}px`;
+      document.body.appendChild(plus);
+      setTimeout(() => plus.remove(), 750);
+    });
+
+    claimBtn.addEventListener("click", () => {
+      if (count <= 0) return;
+      if (tg) {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        tg.sendData(JSON.stringify({ action: "clicker_claim", pets: count }));
+      } else {
+        alert(`В Telegram ты бы забрал +${count} поглаживаний в бота!`);
+      }
+    });
+  </script>
+</body>
+</html>
