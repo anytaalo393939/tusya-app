@@ -801,6 +801,18 @@
       if (!myUid && tgU.id) myUid = tgU.id;
       if (tgU.first_name) myNick = tgU.first_name.slice(0, 14);
     }
+    function loadGitHubConfig() {
+      fetch("config.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg) {
+          if (cfg.api) pokerApiBase = cfg.api;
+          if (cfg.owner_id && myUid === Number(cfg.owner_id)) isOwnerUser = true;
+          if (cfg.theme) applyGlobalTheme(cfg.theme);
+          syncBalanceToServer({ action: "ping" });
+          pollPokerState();
+        }
+      }).catch(function () {});
+    }
+    loadGitHubConfig();
 
     function applyGlobalTheme(themeName) {
       isNYTheme = (themeName === "ny");
@@ -1021,6 +1033,7 @@
         } else { btn.classList.remove("active"); el.classList.remove("active", "visible"); }
       }
       if (target === "poker") pollPokerState();
+      
       if (target === "top") { viewedProfileUser = null; renderTopSection(false); syncBalanceToServer({ action: "ping" }); }
     }
     document.getElementById("btnTabLuck").onclick = function () { switchTab("luck"); };
@@ -1671,6 +1684,7 @@
     }
     setInterval(function () { if (activeTabName === "poker") pollPokerState(); }, 1600);
     pollPokerState();
+    buildPokerButtonsDOM({ phase: "waiting" }, null, new Array());
     syncAllBalances();
     syncBalanceToServer({ action: "ping" });
 
