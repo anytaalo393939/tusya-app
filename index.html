@@ -10,7 +10,7 @@
       --ink: #eef0f6;
       --muted: #8b8f9a;
       --line: rgba(255, 255, 255, 0.085);
-      --glass: rgba(255, 255, 255, 0.04);
+      --glass: rgba(16, 18, 28, 0.88);
       --rim: #ffbe6b;
       --ease-tg: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -23,26 +23,23 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 14px 16px 76px;
     }
-    #space { position: fixed; inset: 0; z-index: 0; display: block; }
+    #space { position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none; }
     .glow {
-      position: fixed; z-index: 1; pointer-events: none; width: 72vmax; height: 72vmax; border-radius: 50%;
-      filter: blur(100px); opacity: 0.32; background: radial-gradient(circle, #3a4a6b 0%, transparent 65%); top: -22vmax; left: -16vmax;
+      position: fixed; z-index: 1; pointer-events: none; width: 65vmax; height: 65vmax; border-radius: 50%;
+      filter: blur(80px); opacity: 0.28; background: radial-gradient(circle, #3a4a6b 0%, transparent 65%); top: -20vmax; left: -15vmax;
     }
-    .glow.b { background: radial-gradient(circle, #6b523a 0%, transparent 65%); top: auto; left: auto; bottom: -25vmax; right: -16vmax; opacity: 0.26; }
-    .wm, .hint { position: fixed; z-index: 3; top: 14px; font-size: 11px; color: rgba(255, 255, 255, 0.22); pointer-events: none; transition: opacity 0.8s var(--ease-tg); }
+    .glow.b { background: radial-gradient(circle, #6b523a 0%, transparent 65%); top: auto; left: auto; bottom: -22vmax; right: -15vmax; opacity: 0.24; }
+    .wm, .hint { position: fixed; z-index: 3; top: 14px; font-size: 11px; color: rgba(255, 255, 255, 0.22); pointer-events: none; }
     .hint { left: 18px; letter-spacing: 0.5px; }
     .wm { right: 18px; letter-spacing: 2px; text-transform: lowercase; }
 
     .card {
       position: relative; z-index: 2; width: min(412px, 100%); max-height: calc(100vh - 92px);
       padding: 16px 16px 14px; border-radius: 28px; background: var(--glass); border: 1px solid var(--line);
-      backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%);
-      box-shadow: 0 35px 90px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transform-style: preserve-3d; transition: transform 0.28s var(--ease-tg), box-shadow 0.8s var(--ease-tg);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex; flex-direction: column;
     }
-    .card.supernova { box-shadow: 0 35px 95px -15px rgba(255, 190, 107, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-    .card::after { content: ""; position: absolute; inset: 0; border-radius: 28px; pointer-events: none; background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), transparent 44%); }
+    .card.supernova { box-shadow: 0 25px 70px -15px rgba(255, 190, 107, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
 
     .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
     .top-left-group { display: flex; align-items: center; gap: 6px; }
@@ -52,19 +49,18 @@
     }
     .sound-btn {
       font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.045);
-      border: 1px solid var(--line); color: var(--rim); cursor: pointer; outline: none; transition: all 0.3s var(--ease-tg);
+      border: 1px solid var(--line); color: var(--rim); cursor: pointer; outline: none;
     }
     .sound-btn.muted { color: var(--muted); opacity: 0.65; }
     .freq { font-size: 11.5px; letter-spacing: 0.6px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .poster-title {
       text-align: center; font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(14px, 4vw, 17px); letter-spacing: 0.34em; padding-left: 0.34em;
-      color: #f5f5f7; margin-bottom: 8px; text-shadow: 0 0 24px rgba(255, 205, 140, 0.25);
+      color: #f5f5f7; margin-bottom: 8px;
     }
 
-    .tab-content { display: none; flex-direction: column; flex: 1; min-height: 0; animation: tabIn 0.45s var(--ease-tg); }
+    .tab-content { display: none; flex-direction: column; flex: 1; min-height: 0; }
     .tab-content.active { display: flex; }
-    @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .counter-block { text-align: center; margin-bottom: 8px; }
     .counter-label { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
@@ -72,32 +68,22 @@
       font-size: 44px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
       margin: 2px 0 4px; font-variant-numeric: tabular-nums; height: 50px;
     }
-    .score-slot { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 50px; overflow: hidden; }
-    .score-num { display: inline-block; transition: transform 0.45s var(--ease-tg), opacity 0.38s var(--ease-tg); }
-    .score-num.num-exit { position: absolute; opacity: 0; transform: translateY(-18px) scale(0.92); }
-    .score-num.num-enter { opacity: 0; transform: translateY(18px) scale(0.92); }
+    .score-slot { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 50px; }
+    .score-num { display: inline-block; }
 
     .quote-wrap { min-height: 30px; display: flex; align-items: center; justify-content: center; }
     .tusya-quote {
       font-size: 11.5px; line-height: 1.35; color: #c9ccd6; background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--line); padding: 5px 14px; border-radius: 999px; display: inline-block; max-width: 100%;
-      transition: opacity 0.42s var(--ease-tg), transform 0.42s var(--ease-tg);
     }
-    .tusya-quote.is-changing { opacity: 0; transform: translateY(4px); }
 
     .art-box {
       position: relative; width: 100%; aspect-ratio: 16 / 9.2; border-radius: 20px; overflow: hidden;
-      background: #040509; border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
-      cursor: pointer; transition: transform 0.25s var(--ease-tg), border-color 0.4s ease;
+      background: #040509; border: 1px solid rgba(255, 255, 255, 0.09);
+      cursor: pointer; transition: transform 0.12s ease, border-color 0.2s ease;
     }
-    .art-box:active { transform: scale(0.982); border-color: var(--rim); }
-    .art-box svg { width: 100%; height: 100%; display: block; }
-    @keyframes pulseStar { 0%, 100% { opacity: 0.88; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
-    @keyframes starBurst { 0% { transform: scale(1); } 40% { transform: scale(1.26); } 100% { transform: scale(1); } }
-    @keyframes waveRip { 0% { r: 10; opacity: 0.78; stroke-width: 1.8; } 100% { r: 125; opacity: 0; stroke-width: 0.3; } }
-    .sun-anim { transform-origin: 322px 115px; animation: pulseStar 5.5s ease-in-out infinite; cursor: pointer; }
-    .sun-anim.burst { animation: starBurst 0.65s var(--ease-tg); }
-    .ripple { fill: none; stroke: var(--rim); animation: waveRip 1.8s var(--ease-tg) forwards; }
+    .art-box:active { transform: scale(0.985); border-color: var(--rim); }
+    .art-box svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 
     .bottom-block { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .purr-box {
@@ -108,21 +94,17 @@
     .purr-label { color: #9ea4b2; }
     .purr-pct { color: #f4f6fa; font-weight: 700; font-variant-numeric: tabular-nums; }
     .purr-wave { display: flex; align-items: center; justify-content: space-between; gap: 2.5px; height: 20px; }
-    .p-bar {
-      flex: 1; border-radius: 99px; background: rgba(255, 255, 255, 0.16); transform-origin: center;
-      transition: background-color 0.45s var(--ease-tg), transform 0.55s var(--ease-tg), box-shadow 0.45s ease;
-    }
-    .p-bar.filled { background: var(--rim); box-shadow: 0 0 8px rgba(255, 190, 107, 0.35); }
+    .p-bar { flex: 1; border-radius: 99px; background: rgba(255, 255, 255, 0.16); transition: background-color 0.2s ease; }
+    .p-bar.filled { background: var(--rim); }
 
     .claim-btn {
       width: 100%; padding: 12px 16px; border-radius: 16px;
       background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); color: var(--ink);
-      font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: lowercase;
-      cursor: pointer; outline: none; transition: all 0.35s var(--ease-tg);
+      color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: lowercase;
+      cursor: pointer; outline: none; transition: all 0.2s ease;
     }
-    .claim-btn.ready-glow { border-color: var(--rim); box-shadow: 0 0 22px rgba(255, 190, 107, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
-    .claim-btn:active:not(:disabled) { transform: scale(0.975); }
+    .claim-btn.ready-glow { border-color: var(--rim); box-shadow: 0 0 18px rgba(255, 190, 107, 0.25); }
+    .claim-btn:active:not(:disabled) { transform: scale(0.98); }
     .claim-btn:disabled { opacity: 0.38; cursor: default; background: rgba(255, 255, 255, 0.025); border-color: var(--line); }
 
     .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -134,8 +116,7 @@
     }
     .roulette-window {
       position: relative; width: 100%; height: 114px; border-radius: 20px; overflow: hidden;
-      background: rgba(4, 5, 9, 0.85); border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+      background: rgba(4, 5, 9, 0.9); border: 1px solid rgba(255, 255, 255, 0.11);
       display: flex; align-items: center; margin-bottom: 9px;
     }
     .roulette-window::before, .roulette-window::after { content: ""; position: absolute; top: 0; bottom: 0; width: 52px; z-index: 3; pointer-events: none; }
@@ -143,19 +124,16 @@
     .roulette-window::after { right: 0; background: linear-gradient(-90deg, #06080e 15%, transparent); }
     .roulette-pin {
       position: absolute; left: 50%; top: 6px; bottom: 6px; width: 2px; transform: translateX(-50%);
-      background: var(--rim); box-shadow: 0 0 14px var(--rim); z-index: 4; border-radius: 2px;
+      background: var(--rim); z-index: 4; border-radius: 2px; pointer-events: none;
     }
-    .roulette-pin::before, .roulette-pin::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; }
-    .roulette-pin::before { top: -2px; border-top: 6px solid var(--rim); }
-    .roulette-pin::after { bottom: -2px; border-bottom: 6px solid var(--rim); }
     .roulette-track { display: flex; align-items: center; gap: 8px; padding-left: 50%; will-change: transform; }
     .r-slot {
       width: 96px; height: 90px; flex-shrink: 0; border-radius: 16px;
       background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      padding: 6px; text-align: center; transition: border-color 0.3s ease, transform 0.3s ease;
+      padding: 6px; text-align: center;
     }
-    .r-slot.win-slot { border-color: var(--rim); background: rgba(255, 190, 107, 0.14); transform: scale(1.04); }
+    .r-slot.win-slot { border-color: var(--rim); background: rgba(255, 190, 107, 0.14); }
     .r-emoji { font-size: 25px; line-height: 1; }
     .r-name { font-size: 10px; color: #c9ccd6; line-height: 1.15; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .r-val { font-size: 11px; font-weight: 700; color: var(--rim); }
@@ -170,34 +148,28 @@
     .box-open-btn {
       flex: 1; padding: 11px 10px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.06); color: var(--ink);
-      font-size: 12px; font-weight: 600; letter-spacing: 0.4px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.3s var(--ease-tg);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
     .box-open-btn.paid { border-color: rgba(255, 190, 107, 0.35); background: rgba(255, 190, 107, 0.08); }
-    .box-open-btn:active:not(:disabled) { transform: scale(0.97); }
     .box-open-btn:disabled { opacity: 0.42; cursor: default; }
     .box-sub { font-size: 10px; color: var(--muted); font-weight: 500; }
 
     .reels-frame {
       display: flex; gap: 8px; padding: 10px; border-radius: 20px;
-      background: rgba(4, 5, 9, 0.85); border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.9); margin-bottom: 8px;
+      background: rgba(4, 5, 9, 0.9); border: 1px solid rgba(255, 255, 255, 0.11); margin-bottom: 8px;
     }
     .reel-col {
       flex: 1; height: 88px; border-radius: 15px;
       background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 36px; transition: transform 0.25s var(--ease-tg), border-color 0.3s ease, background 0.3s ease;
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
     }
     .reel-col.spinning { transform: scale(0.95); border-color: rgba(255, 255, 255, 0.22); }
     .reel-col.win { border-color: var(--rim); background: rgba(255, 190, 107, 0.14); transform: scale(1.04); }
-
     .bet-row { display: flex; gap: 6px; margin-bottom: 8px; }
     .bet-chip {
-      flex: 1; padding: 8px 4px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line);
-      color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
-      transition: all 0.25s var(--ease-tg); text-align: center;
+      flex: 1; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line);
+      color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
     }
     .bet-chip.active { color: var(--ink); border-color: var(--rim); background: rgba(255, 190, 107, 0.12); }
     .bet-chip.allin { color: var(--rim); }
@@ -205,39 +177,30 @@
 
     .poker-felt {
       border-radius: 20px; padding: 10px; margin-bottom: 8px;
-      background: radial-gradient(circle at 50% 45%, rgba(28, 72, 58, 0.38), rgba(6, 10, 16, 0.92));
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      background: radial-gradient(circle at 50% 45%, rgba(28, 72, 58, 0.38), rgba(6, 10, 16, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
     .poker-pot { font-size: 11.5px; font-weight: 700; color: var(--rim); letter-spacing: 0.8px; }
     .board-cards { display: flex; gap: 5px; justify-content: center; min-height: 46px; }
     .p-card {
       width: 34px; height: 46px; border-radius: 8px; background: #f5f6fa; color: #11131a;
       font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
     }
     .p-card.red { color: #d92b4b; }
-    .p-card.empty { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.16); color: transparent; box-shadow: none; }
-    .p-card.back { background: linear-gradient(135deg, #2b3556, #181e33); border: 1px solid rgba(255,255,255,0.22); color: var(--rim); font-size: 14px; }
+    .p-card.empty { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.16); color: transparent; }
     .poker-seats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
-    .p-seat {
-      background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line); border-radius: 12px;
-      padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 11px;
-    }
-    .p-seat.active-turn { border-color: var(--rim); box-shadow: 0 0 12px rgba(255, 190, 107, 0.25); }
+    .p-seat { background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+    .p-seat.active-turn { border-color: var(--rim); box-shadow: 0 0 10px rgba(255, 190, 107, 0.25); }
     .p-seat.folded { opacity: 0.45; }
     .seat-top { display: flex; justify-content: space-between; font-weight: 600; }
     .seat-cards { display: flex; gap: 4px; align-items: center; }
-    .mini-card {
-      padding: 2px 5px; border-radius: 5px; background: #f5f6fa; color: #11131a; font-size: 11px; font-weight: 700;
-    }
+    .mini-card { padding: 2px 5px; border-radius: 5px; background: #f5f6fa; color: #11131a; font-size: 11px; font-weight: 700; }
     .mini-card.red { color: #d92b4b; }
     .mini-card.back { background: #232b45; color: var(--rim); }
     .poker-ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pk-btn {
       padding: 10px 8px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.06); color: var(--ink); font-size: 11.5px; font-weight: 600;
-      cursor: pointer; transition: all 0.25s var(--ease-tg);
+      background: rgba(255,255,255,0.06); color: var(--ink); font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
     .pk-btn.gold { border-color: var(--rim); color: var(--rim); background: rgba(255,190,107,0.1); }
     .pk-btn.danger { border-color: rgba(255, 107, 107, 0.35); color: #ff8fa3; }
@@ -256,135 +219,80 @@
     .user-score { font-size: 13.5px; font-weight: 600; color: var(--rim); font-variant-numeric: tabular-nums; }
 
     .card-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #6a6e78; letter-spacing: 1.5px; text-transform: uppercase; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rim); box-shadow: 0 0 12px var(--rim); transition: background 0.6s ease, box-shadow 0.6s ease; }
-
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rim); box-shadow: 0 0 10px var(--rim); }
     .bottom-nav {
       position: fixed; z-index: 4; left: 50%; bottom: 16px; transform: translateX(-50%);
       display: flex; gap: 2px; padding: 4px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      max-width: 96vw;
+      background: rgba(16, 18, 26, 0.94); border: 1px solid var(--line); max-width: 96vw;
     }
     .nav-btn {
       padding: 8px 9px; border-radius: 999px; border: 1px solid transparent; background: transparent;
-      color: var(--muted); font-size: 9.5px; letter-spacing: 0.8px; text-transform: uppercase;
-      cursor: pointer; outline: none; transition: all 0.35s var(--ease-tg); white-space: nowrap;
+      color: var(--muted); font-size: 9.5px; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
     }
     .nav-btn.active { color: var(--ink); background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
-
-    .float-plus {
-      position: fixed; font-size: 17px; font-weight: 600; color: var(--rim);
-      text-shadow: 0 0 14px var(--rim); pointer-events: none; z-index: 99;
-      animation: floatUp 1.2s var(--ease-tg) forwards;
-    }
-    @keyframes floatUp {
-      0% { opacity: 0; transform: translateY(6px) scale(0.9); }
-      20% { opacity: 1; transform: translateY(-8px) scale(1); }
-      100% { opacity: 0; transform: translateY(-68px) scale(1.05); }
-    }
   </style>
 </head>
 <body>
   <canvas id="space"></canvas>
   <div class="glow" id="glowA"></div>
   <div class="glow b" id="glowB"></div>
-  <div class="hint" id="hint">наклоняй или погладь</div>
+  <div class="hint">наклоняй или погладь</div>
   <div class="wm">by 404</div>
 
   <main class="card" id="card">
     <div class="card-top">
       <div class="top-left-group">
         <span class="pill-id">404</span>
-        <button type="button" class="sound-btn" id="soundBtn" title="Звук">🔊</button>
+        <button type="button" class="sound-btn" id="soundBtn">🔊</button>
       </div>
       <span class="freq" id="limitText">лимит: 0 / 100</span>
     </div>
-    <div class="poster-title" id="posterTitle">TUSYASTELLAR</div>
+    <div class="poster-title">TUSYASTELLAR</div>
 
     <div class="tab-content active" id="tab-clicker">
       <div class="counter-block">
         <div class="counter-label">наглажено за сеанс</div>
-        <div class="counter-value">
-          <span class="score-slot" id="scoreSlot"><span class="score-num">0</span></span>
-          <span>🐾</span>
-        </div>
-        <div class="quote-wrap">
-          <div class="tusya-quote" id="quote">туся пристально смотрит и ждёт...</div>
-        </div>
+        <div class="counter-value"><span class="score-slot" id="scoreSlot">0</span><span>🐾</span></div>
+        <div class="quote-wrap"><div class="tusya-quote" id="quote">туся пристально смотрит и ждёт...</div></div>
       </div>
 
       <div class="art-box" id="catBtn">
         <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
           <defs>
             <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fff" />
-              <stop offset="22%" stop-color="#fff0cc" stop-opacity="0.85" />
-              <stop offset="55%" stop-color="var(--rim)" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="#040509" stop-opacity="0" />
+              <stop offset="0%" stop-color="#fff" /><stop offset="22%" stop-color="#fff0cc" stop-opacity="0.85" />
+              <stop offset="55%" stop-color="var(--rim)" stop-opacity="0.28" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
             </radialGradient>
             <radialGradient id="rainbowG" cx="42%" cy="52%" r="52%">
-              <stop offset="0%" stop-color="#ff9e6d" stop-opacity="0.24" />
-              <stop offset="40%" stop-color="#9b72ff" stop-opacity="0.18" />
-              <stop offset="75%" stop-color="#5ce1e6" stop-opacity="0.1" />
-              <stop offset="100%" stop-color="#040509" stop-opacity="0" />
+              <stop offset="0%" stop-color="#ff9e6d" stop-opacity="0.24" /><stop offset="40%" stop-color="#9b72ff" stop-opacity="0.18" />
+              <stop offset="75%" stop-color="#5ce1e6" stop-opacity="0.1" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
             </radialGradient>
             <linearGradient id="beamG" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.65" />
-              <stop offset="65%" stop-color="#fff" stop-opacity="0.25" />
-              <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+              <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.65" /><stop offset="65%" stop-color="#fff" stop-opacity="0.25" /><stop offset="100%" stop-color="#fff" stop-opacity="0" />
             </linearGradient>
           </defs>
           <rect width="400" height="250" fill="#040509" />
           <ellipse cx="165" cy="130" rx="155" ry="120" fill="url(#rainbowG)" />
-          <g id="lStars">
-            <circle cx="52" cy="40" r="1.2" fill="#fff" opacity="0.75" />
-            <circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity="0.85" />
-            <circle cx="240" cy="44" r="1.1" fill="#fff" opacity="0.65" />
-            <circle cx="355" cy="36" r="1.4" fill="#fff" opacity="0.8" />
-            <circle cx="78" cy="205" r="1.1" fill="#a8c7ff" opacity="0.6" />
-            <circle cx="275" cy="215" r="1.3" fill="#ffd996" opacity="0.65" />
-            <path d="M 248 26 L 250 31 L 255 33 L 250 35 L 248 40 L 246 35 L 241 33 L 246 31 Z" fill="#ffe6b8" opacity="0.85" />
-          </g>
-          <g id="lSun">
-            <g class="sun-anim" id="secretStar">
-              <circle cx="322" cy="115" r="95" fill="url(#sunG)" />
-              <line x1="262" y1="115" x2="382" y2="115" stroke="rgba(255,245,220,.32)" stroke-width="1" />
-              <line x1="322" y1="55" x2="322" y2="175" stroke="rgba(255,245,220,.32)" stroke-width="1" />
-              <circle cx="322" cy="115" r="16" fill="#fff" />
-            </g>
-          </g>
-          <g id="lFlare">
-            <circle cx="54" cy="126" r="14" fill="rgba(130,110,255,.18)" />
-            <circle cx="54" cy="126" r="7" fill="none" stroke="#ff7eb3" stroke-width="1.5" opacity="0.85" />
-            <circle cx="54" cy="126" r="4.5" fill="none" stroke="#65d6ff" stroke-width="1.3" opacity="0.9" />
-            <path d="M54 115 L56 124 L65 126 L56 128 L54 137 L52 128 L43 126 L52 124 Z" fill="#fff" opacity="0.92" />
-          </g>
-          <g id="lCat">
-            <g id="ripples"></g>
-            <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
-            <circle cx="242" cy="125" r="1" fill="#fff" opacity="0.8" />
-            <circle cx="264" cy="122" r="0.8" fill="#ffe0a3" opacity="0.7" />
-            <circle cx="285" cy="119" r="1.1" fill="#fff" opacity="0.65" />
-            <path d="M 128 250 C 134 198,146 154,162 118 L 160 84 C 160 79,164 78,168 82 L 184 97 C 190 95,196 96,202 99 L 210 86 C 212 82,216 83,216 88 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 268 174,302 192,335 250 Z" fill="#06070d" />
-            <path d="M 161 84 L 184 97 C 190 95,196 96,202 99 L 211 86 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 260 172,284 183,308 215" fill="none" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
-            <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity="0.88" />
-            <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width="0.8" stroke-linecap="round" opacity="0.7" />
-            <path d="M 220 138 Q 234 142 245 151" fill="none" stroke="var(--rim)" stroke-width="0.7" stroke-linecap="round" opacity="0.5" />
-            <g id="nyHat" style="display: none;">
-              <path d="M 176 96 Q 178 65 153 74 Q 168 85 198 97 Z" fill="#d93848" stroke="#ff758f" stroke-width="1" />
-              <rect x="174" y="92" width="26" height="5.5" rx="2.7" transform="rotate(14 187 95)" fill="#f8f9fa" />
-              <circle cx="151" cy="75" r="4.2" fill="#f8f9fa" />
-            </g>
+          <circle cx="52" cy="40" r="1.2" fill="#fff" opacity="0.75" /><circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity="0.85" />
+          <circle cx="240" cy="44" r="1.1" fill="#fff" opacity="0.65" /><circle cx="355" cy="36" r="1.4" fill="#fff" opacity="0.8" />
+          <circle cx="322" cy="115" r="95" fill="url(#sunG)" /><circle cx="322" cy="115" r="16" fill="#fff" />
+          <circle cx="54" cy="126" r="14" fill="rgba(130,110,255,.18)" /><circle cx="54" cy="126" r="7" fill="none" stroke="#ff7eb3" stroke-width="1.5" opacity="0.85" />
+          <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
+          <path d="M 128 250 C 134 198,146 154,162 118 L 160 84 C 160 79,164 78,168 82 L 184 97 C 190 95,196 96,202 99 L 210 86 C 212 82,216 83,216 88 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 268 174,302 192,335 250 Z" fill="#06070d" />
+          <path d="M 161 84 L 184 97 C 190 95,196 96,202 99 L 211 86 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 260 172,284 183,308 215" fill="none" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+          <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity="0.88" />
+          <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width="0.8" stroke-linecap="round" opacity="0.7" />
+          <g id="nyHat" style="display: none;">
+            <path d="M 176 96 Q 178 65 153 74 Q 168 85 198 97 Z" fill="#d93848" stroke="#ff758f" stroke-width="1" />
+            <rect x="174" y="92" width="26" height="5.5" rx="2.7" transform="rotate(14 187 95)" fill="#f8f9fa" />
+            <circle cx="151" cy="75" r="4.2" fill="#f8f9fa" />
           </g>
         </svg>
       </div>
 
       <div class="bottom-block">
         <div class="purr-box">
-          <div class="purr-header">
-            <span class="purr-label">шкала мурчания</span>
-            <span class="purr-pct" id="pctText">0%</span>
-          </div>
+          <div class="purr-header"><span class="purr-label">шкала мурчания</span><span class="purr-pct" id="pctText">0%</span></div>
           <div class="purr-wave" id="purrWave"></div>
         </div>
         <button type="button" class="claim-btn" id="claimBtn" disabled>забрать 0 🐾 в бота</button>
@@ -392,45 +300,25 @@
     </div>
 
     <div class="tab-content" id="tab-box">
-      <div class="box-head">
-        <span class="box-title">📦 заначка туси</span>
-        <span class="bal-pill" id="boxBalPill">баланс: 0 🐾</span>
-      </div>
+      <div class="box-head"><span class="box-title">📦 заначка туси</span><span class="bal-pill" id="boxBalPill">баланс: 0 🐾</span></div>
       <div class="roulette-window">
         <div class="roulette-pin"></div>
         <div class="roulette-track" id="rouletteTrack"></div>
       </div>
-      <div class="drop-result" id="dropResult">
-        <span>выбери коробку ниже — туся пошарит лапкой внутри</span>
-      </div>
+      <div class="drop-result" id="dropResult"><span>выбери коробку ниже</span></div>
       <div class="box-actions">
         <div class="box-btn-row">
-          <button type="button" class="box-open-btn" id="btnOpenFree">
-            <span>🎁 бесплатная</span>
-            <span class="box-sub" id="freeSubText">готова</span>
-          </button>
-          <button type="button" class="box-open-btn paid" id="btnOpenPaid">
-            <span>🐾 за 25 лапок</span>
-            <span class="box-sub">шанс на 404 выше</span>
-          </button>
+          <button type="button" class="box-open-btn" id="btnOpenFree"><span>🎁 бесплатная</span><span class="box-sub" id="freeSubText">готова</span></button>
+          <button type="button" class="box-open-btn paid" id="btnOpenPaid"><span>🐾 за 25 лапок</span><span class="box-sub">шанс выше</span></button>
         </div>
         <button type="button" class="claim-btn" id="claimBoxBtn" disabled>забрать приз в бота</button>
       </div>
     </div>
 
     <div class="tab-content" id="tab-luck">
-      <div class="box-head">
-        <span class="box-title">✨ космическая удача</span>
-        <span class="bal-pill" id="luckBalPill">баланс: 0 🐾</span>
-      </div>
-      <div class="reels-frame">
-        <div class="reel-col" id="reel0">🐾</div>
-        <div class="reel-col" id="reel1">🌟</div>
-        <div class="reel-col" id="reel2">🐾</div>
-      </div>
-      <div class="drop-result" id="luckResult">
-        <span>2 одинаковых = <b>x2</b> • 3 одинаковых = <b>x5</b></span>
-      </div>
+      <div class="box-head"><span class="box-title">✨ космическая удача</span><span class="bal-pill" id="luckBalPill">баланс: 0 🐾</span></div>
+      <div class="reels-frame"><div class="reel-col" id="reel0">🐾</div><div class="reel-col" id="reel1">🌟</div><div class="reel-col" id="reel2">🐾</div></div>
+      <div class="drop-result" id="luckResult"><span>2 одинаковых = <b>x2</b> • 3 = <b>x5</b></span></div>
       <div class="bet-row" id="betRow">
         <button type="button" class="bet-chip active" data-bet="5">5 🐾</button>
         <button type="button" class="bet-chip" data-bet="15">15 🐾</button>
@@ -444,38 +332,22 @@
     </div>
 
     <div class="tab-content" id="tab-poker">
-      <div class="box-head">
-        <span class="box-title">🃏 холдем туси</span>
-        <span class="bal-pill" id="pokerBalPill">баланс: 0 🐾</span>
-      </div>
+      <div class="box-head"><span class="box-title">🃏 холдем туси</span><span class="bal-pill" id="pokerBalPill">баланс: 0 🐾</span></div>
       <div class="poker-felt">
         <div class="poker-pot" id="pokerPot">банк: 0 🐾 • ожидание</div>
-        <div class="board-cards" id="pokerBoard">
-          <div class="p-card empty"></div><div class="p-card empty"></div><div class="p-card empty"></div><div class="p-card empty"></div><div class="p-card empty"></div>
-        </div>
+        <div class="board-cards" id="pokerBoard"><div class="p-card empty"></div><div class="p-card empty"></div><div class="p-card empty"></div><div class="p-card empty"></div><div class="p-card empty"></div></div>
         <div class="poker-seats" id="pokerSeats"></div>
       </div>
-      <div class="drop-result" id="pokerStatus">
-        <span>подключение к покерному столу...</span>
-      </div>
-      <div class="poker-ctrl-grid" id="pokerControls">
-        <button type="button" class="pk-btn gold" id="pkSitBtn">🪑 сесть за стол</button>
-        <button type="button" class="pk-btn" id="pkStartBtn" disabled>▶️ начать раздачу</button>
-      </div>
+      <div class="drop-result" id="pokerStatus"><span>подключение к столу...</span></div>
+      <div class="poker-ctrl-grid" id="pokerControls"></div>
     </div>
 
     <div class="tab-content" id="tab-top">
-      <div class="top-header">
-        <div class="top-title">🏆 топ поглаживаний</div>
-        <div class="total-badge" id="totalBadge">твои: 0 🐾</div>
-      </div>
+      <div class="top-header"><div class="top-title">🏆 топ поглаживаний</div><div class="total-badge" id="totalBadge">твои: 0 🐾</div></div>
       <div class="leader-list" id="leaderList"></div>
     </div>
 
-    <div class="card-foot">
-      <span id="modeName">tusya · 404.0 hz</span>
-      <span class="dot"></span>
-    </div>
+    <div class="card-foot"><span id="modeName">tusya · 404.0 hz</span><span class="dot"></span></div>
   </main>
 
   <nav class="bottom-nav">
@@ -499,7 +371,6 @@
 
     var audioCtx = null, soundOn = true;
     var soundBtn = document.getElementById("soundBtn");
-
     function initAudio() {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -507,7 +378,6 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
     }
-
     soundBtn.onclick = function () {
       initAudio();
       soundOn = !soundOn;
@@ -515,77 +385,41 @@
       soundBtn.classList.toggle("muted", !soundOn);
       if (soundOn) playCombClick();
     };
-
     function playCombClick() {
       if (!soundOn) return;
       var ctxA = initAudio();
       if (!ctxA) return;
       try {
-        var now = ctxA.currentTime;
-        var bufSize = Math.floor(ctxA.sampleRate * 0.015);
-        var buf = ctxA.createBuffer(1, bufSize, ctxA.sampleRate);
-        var data = buf.getChannelData(0);
-        for (var i = 0; i < bufSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
-        }
-        var noise = ctxA.createBufferSource();
-        noise.buffer = buf;
-
-        var bp = ctxA.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.setValueAtTime(2450, now);
-        bp.Q.setValueAtTime(4.5, now);
-
-        var gain = ctxA.createGain();
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
-
-        noise.connect(bp);
-        bp.connect(gain);
-        gain.connect(ctxA.destination);
-        noise.start(now);
+        var now = ctxA.currentTime, bufSize = Math.floor(ctxA.sampleRate * 0.015);
+        var buf = ctxA.createBuffer(1, bufSize, ctxA.sampleRate), data = buf.getChannelData(0);
+        for (var i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+        var noise = ctxA.createBufferSource(); noise.buffer = buf;
+        var bp = ctxA.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(2450, now); bp.Q.setValueAtTime(4.5, now);
+        var gain = ctxA.createGain(); gain.gain.setValueAtTime(0.28, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+        noise.connect(bp); bp.connect(gain); gain.connect(ctxA.destination); noise.start(now);
       } catch (e) {}
     }
-
     function playTone(freq, dur, type, vol) {
       if (!soundOn) return;
       var ctxA = initAudio();
       if (!ctxA) return;
       try {
-        var now = ctxA.currentTime;
-        var osc = ctxA.createOscillator();
-        var gain = ctxA.createGain();
-        osc.type = type || "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.025, now + dur);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(vol || 0.05, now + 0.015);
+        var now = ctxA.currentTime, osc = ctxA.createOscillator(), gain = ctxA.createGain();
+        osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(vol || 0.05, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(gain);
-        gain.connect(ctxA.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
+        osc.connect(gain); gain.connect(ctxA.destination); osc.start(now); osc.stop(now + dur + 0.02);
       } catch (err) {}
     }
-
     function playStarfallChord() {
       var notes = new Array(528, 660, 792, 1056);
-      for (var n = 0; n < notes.length; n++) {
-        (function (idx) {
-          setTimeout(function () { playTone(notes.at(idx), 0.75, "sine", 0.055); }, idx * 110);
-        })(n);
-      }
+      for (var n = 0; n < notes.length; n++) (function (i) { setTimeout(function () { playTone(notes.at(i), 0.65, "sine", 0.055); }, i * 110); })(n);
     }
-
     function playArtifactFanfare() {
       if (!soundOn) return;
-      playTone(110, 1.4, "triangle", 0.085);
+      playTone(110, 1.2, "triangle", 0.08);
       var chord = new Array(404, 528, 660, 808, 1056, 1320);
-      for (var i = 0; i < chord.length; i++) {
-        (function (step) {
-          setTimeout(function () { playTone(chord.at(step), 0.95, "sine", 0.06); }, step * 95);
-        })(i);
-      }
+      for (var i = 0; i < chord.length; i++) (function (st) { setTimeout(function () { playTone(chord.at(st), 0.85, "sine", 0.06); }, st * 95); })(i);
     }
 
     var params = new URLSearchParams(window.location.search);
@@ -593,168 +427,76 @@
     var pokerApiBase = params.get("api") || "";
     var myUid = parseInt(params.get("uid") || "0", 10) || 0;
     var myNick = params.get("uname") || "Игрок";
-
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
       var tgU = window.Telegram.WebApp.initDataUnsafe.user;
       if (!myUid && tgU.id) myUid = tgU.id;
       if (tgU.first_name) myNick = tgU.first_name.slice(0, 14);
     }
-
     if (isNYTheme) {
       var nyHat = document.getElementById("nyHat");
       if (nyHat) nyHat.style.display = "block";
-      var gA = document.getElementById("glowA"), gB = document.getElementById("glowB");
-      if (gA) gA.style.background = "radial-gradient(circle, #2b5876 0%, transparent 65%)";
-      if (gB) gB.style.background = "radial-gradient(circle, #7a2841 0%, transparent 65%)";
     }
-    var purrWave = document.getElementById("purrWave");
-    var BAR_TOTAL = 54, pBars = new Array();
+
+    var purrWave = document.getElementById("purrWave"), BAR_TOTAL = 54, pBars = new Array();
     for (var i = 0; i < BAR_TOTAL; i++) {
       var bar = document.createElement("span");
       bar.className = "p-bar";
       bar.style.height = Math.round(28 + Math.abs(Math.sin(i * 0.58) * Math.cos(i * 0.27)) * 72) + "%";
-      purrWave.appendChild(bar);
-      pBars.push(bar);
+      purrWave.appendChild(bar); pBars.push(bar);
     }
-
     function updatePurrWave(pct) {
       var filled = Math.round((pct / 100) * BAR_TOTAL);
-      for (var i = 0; i < BAR_TOTAL; i++) {
-        if (i < filled) {
-          pBars.at(i).classList.add("filled");
-          var dist = filled - i;
-          pBars.at(i).style.transform = "scaleY(" + (dist <= 10 ? 1 + (11 - dist) * 0.045 : 1.06).toFixed(2) + ")";
-        } else {
-          pBars.at(i).classList.remove("filled");
-          pBars.at(i).style.transform = "scaleY(1)";
-        }
-      }
-      clearTimeout(window._waveTimer);
-      window._waveTimer = setTimeout(function () {
-        for (var j = 0; j < filled; j++) pBars.at(j).style.transform = "scaleY(1)";
-      }, 420);
+      for (var i = 0; i < BAR_TOTAL; i++) pBars.at(i).classList.toggle("filled", i < filled);
     }
 
     var cv = document.getElementById("space"), ctx = cv.getContext("2d");
-    var W = 0, H = 0, stars = new Array(), meteors = new Array(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-
+    var W = 0, H = 0, stars = new Array(), meteors = new Array();
     function resize() {
-      W = cv.width = window.innerWidth * dpr;
-      H = cv.height = window.innerHeight * dpr;
-      cv.style.width = window.innerWidth + "px";
-      cv.style.height = window.innerHeight + "px";
-      var starCount = Math.min(220, Math.floor(window.innerWidth * window.innerHeight / (isNYTheme ? 4800 : 5800)));
+      W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
       stars = new Array();
-      for (var k = 0; k < starCount; k++) {
+      for (var k = 0; k < 75; k++) {
         stars.push({
           x: Math.random() * W, y: Math.random() * H,
-          r: (Math.random() * (isNYTheme ? 1.8 : 1.15) + 0.4) * dpr,
-          d: Math.random() * 0.75 + 0.2,
-          a: Math.random() * 0.65 + 0.22, tw: Math.random() * 6.283,
-          spd: 0.7 + Math.random() * 1.3, sparkle: Math.random() > 0.88,
-          vy: (0.35 + Math.random() * 0.75) * dpr
+          r: Math.random() * 1.4 + 0.5, a: Math.random() * 0.6 + 0.25,
+          vy: 0.4 + Math.random() * 0.6
         });
       }
     }
-    resize();
-    window.addEventListener("resize", resize);
-
+    resize(); window.addEventListener("resize", resize);
     function spawnMeteor(boost) {
-      var angle = (Math.PI / 4) + (Math.random() * 0.22 - 0.11);
-      var speed = (boost ? 5.4 : 3.0 + Math.random() * 2.0) * dpr;
-      meteors.push({
-        x: Math.random() * W * 1.3, y: -20 * dpr,
-        vx: -Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        len: (boost ? 135 : 68 + Math.random() * 50) * dpr,
-        life: 1, decay: 0.0065 + Math.random() * 0.004
-      });
+      var spd = boost ? 7 : 4.5;
+      meteors.push({ x: Math.random() * W * 1.2, y: -15, vx: -spd, vy: spd, len: boost ? 95 : 55, life: 1 });
     }
+    function triggerStarfall() { for (var sIdx = 0; sIdx < 7; sIdx++) (function (d) { setTimeout(function () { spawnMeteor(true); }, d * 220); })(sIdx); }
 
-    function triggerStarfall() {
-      for (var sIdx = 0; sIdx < 9; sIdx++) {
-        (function (d) { setTimeout(function () { spawnMeteor(true); }, d * 240); })(sIdx);
-      }
-    }
-
-    var nextMeteor = 1.6, tx = 0, ty = 0, cx = 0, cy = 0, t = 0;
-    function onOrient(e) {
-      if (e.gamma === null || e.beta === null) return;
-      tx = Math.max(-1, Math.min(1, e.gamma / 35));
-      ty = Math.max(-1, Math.min(1, (e.beta - 40) / 35));
-      var h = document.getElementById("hint");
-      if (h) h.style.opacity = "0";
-    }
-    function askPermission() {
-      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-        DeviceOrientationEvent.requestPermission().then(function (st) {
-          if (st === "granted") window.addEventListener("deviceorientation", onOrient);
-        }).catch(function () {});
-      } else {
-        window.addEventListener("deviceorientation", onOrient);
-      }
-    }
-    window.addEventListener("click", askPermission, { once: true });
-    window.addEventListener("touchstart", askPermission, { once: true });
-    window.addEventListener("mousemove", function (e) {
-      tx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ty = (e.clientY / window.innerHeight - 0.5) * 2;
-    });
-
-    var card = document.getElementById("card"), lStars = document.getElementById("lStars"),
-        lSun = document.getElementById("lSun"), lFlare = document.getElementById("lFlare"),
-        lCat = document.getElementById("lCat"), ripples = document.getElementById("ripples"),
-        modeName = document.getElementById("modeName");
-
+    var nextMeteor = 2.5, t = 0;
     function loop() {
       t += 0.016;
-      cx += (tx - cx) * 0.045;
-      cy += (ty - cy) * 0.045;
-      card.style.transform = "perspective(900px) rotateY(" + (cx * 4.5) + "deg) rotateX(" + (-cy * 4.5) + "deg) translateZ(0)";
-      lStars.style.transform = "translate(" + (-cx * 5) + "px," + (-cy * 4) + "px)";
-      lSun.style.transform = "translate(" + (-cx * 9) + "px," + (-cy * 7) + "px)";
-      lFlare.style.transform = "translate(" + (cx * 10) + "px," + (cy * 8) + "px)";
-      lCat.style.transform = "translate(" + (cx * 6) + "px," + (cy * 5) + "px)";
-
       ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = isNYTheme ? "rgba(220,242,255,0.7)" : "rgba(235,238,248,0.65)";
       for (var i = 0; i < stars.length; i++) {
         var st = stars.at(i);
-        if (isNYTheme) {
-          st.y = (st.y + st.vy) % H;
-          st.x = (st.x + Math.sin(t * 0.9 + st.tw) * 0.35 * dpr + W) % W;
-        }
-        var px = ((st.x - cx * 45 * st.d * dpr) % W + W) % W;
-        var py = ((st.y - cy * 45 * st.d * dpr) % H + H) % H;
-        var wave = Math.sin(t * st.spd + st.tw);
-        var alpha = Math.min(1, st.a * (0.5 + (wave * 0.5 + 0.5) * 0.55));
-        ctx.beginPath();
-        ctx.arc(px, py, st.r * (st.sparkle && wave > 0.78 ? 1.35 : 1), 0, 6.283);
-        ctx.fillStyle = isNYTheme ? ("rgba(225,245,255," + alpha + ")") : ("rgba(235,238,248," + alpha + ")");
-        ctx.fill();
+        if (isNYTheme) { st.y += st.vy; if (st.y > H) st.y = 0; }
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill();
       }
-      if (t >= nextMeteor) { spawnMeteor(false); nextMeteor = t + 2.8 + Math.random() * 3.4; }
+      if (t >= nextMeteor) { spawnMeteor(false); nextMeteor = t + 3.5 + Math.random() * 3; }
+      ctx.strokeStyle = isNYTheme ? "rgba(126,232,250,0.65)" : "rgba(255,190,107,0.65)";
+      ctx.lineWidth = 1.5;
       for (var m = meteors.length - 1; m >= 0; m--) {
         var mt = meteors.at(m);
-        mt.x += mt.vx; mt.y += mt.vy; mt.life -= mt.decay;
-        if (mt.life <= 0 || mt.x < -mt.len || mt.y > H + mt.len) { meteors.splice(m, 1); continue; }
-        var norm = Math.hypot(mt.vx, mt.vy) || 1;
-        var tailX = mt.x - (mt.vx / norm) * mt.len, tailY = mt.y - (mt.vy / norm) * mt.len;
-        var grad = ctx.createLinearGradient(mt.x, mt.y, tailX, tailY);
-        grad.addColorStop(0, "rgba(255, 245, 225, " + (0.85 * mt.life) + ")");
-        grad.addColorStop(0.4, isNYTheme ? ("rgba(126, 232, 250, " + (0.42 * mt.life) + ")") : ("rgba(255, 190, 107, " + (0.38 * mt.life) + ")"));
-        grad.addColorStop(1, "rgba(255, 190, 107, 0)");
-        ctx.strokeStyle = grad; ctx.lineWidth = 1.4 * dpr; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(tailX, tailY); ctx.stroke();
+        mt.x += mt.vx; mt.y += mt.vy; mt.life -= 0.015;
+        if (mt.life <= 0) { meteors.splice(m, 1); continue; }
+        ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(mt.x + mt.len, mt.y - mt.len); ctx.stroke();
       }
       requestAnimationFrame(loop);
     }
-    loop();
+    requestAnimationFrame(loop);
 
     var activeTabName = "clicker";
     var tabs = { clicker: "tab-clicker", box: "tab-box", luck: "tab-luck", poker: "tab-poker", top: "tab-top" };
     var navs = { clicker: "btnTabClicker", box: "btnTabBox", luck: "btnTabLuck", poker: "btnTabPoker", top: "btnTabTop" };
     function switchTab(target) {
-      activeTabName = target;
-      playCombClick();
+      activeTabName = target; playCombClick();
       for (var k in tabs) {
         document.getElementById(tabs[k]).className = k === target ? "tab-content active" : "tab-content";
         document.getElementById(navs[k]).className = k === target ? "nav-btn active" : "nav-btn";
@@ -770,6 +512,38 @@
     var initialBalance = parseInt(params.get("bal") || params.get("total") || "0", 10) || 0;
     var userBalance = initialBalance;
     var freeCooldownSec = parseInt(params.get("cd") || "0", 10) || 0;
+    var rawTop = params.get("top"), leaders = new Array();
+    if (rawTop) { try { leaders = JSON.parse(decodeURIComponent(rawTop)); } catch (err) {} }
+
+    function renderLeaderboard() {
+      var listEl = document.getElementById("leaderList");
+      listEl.innerHTML = "";
+      if (!leaders || !leaders.length) {
+        var emptyMsg = document.createElement("div");
+        emptyMsg.style.cssText = "text-align:center;color:#8b8f9a;margin-top:40px;font-size:13px;";
+        emptyMsg.textContent = "открой кликер из меню в боте, чтобы увидеть топ 🐾";
+        listEl.appendChild(emptyMsg);
+        return;
+      }
+      for (var idx = 0; idx < leaders.length; idx++) {
+        if (leaders.at(idx).me) leaders.at(idx).c = userBalance;
+      }
+      leaders.sort(function (a, b) { return b.c - a.c; });
+      var medals = new Array("🥇", "🥈", "🥉");
+      for (var i = 0; i < leaders.length; i++) {
+        var item = leaders.at(i);
+        var row = document.createElement("div");
+        row.className = "leader-item" + (item.me ? " is-me" : "");
+        var left = document.createElement("div"); left.className = "leader-left";
+        var rankEl = document.createElement("div"); rankEl.className = "rank-num"; rankEl.textContent = medals.at(i) || String(i + 1);
+        var info = document.createElement("div");
+        var uName = document.createElement("div"); uName.className = "user-name"; uName.textContent = item.n + (item.me ? " (ты)" : "");
+        var uTitle = document.createElement("div"); uTitle.className = "user-title"; uTitle.textContent = item.t;
+        info.appendChild(uName); info.appendChild(uTitle); left.appendChild(rankEl); left.appendChild(info);
+        var scoreEl = document.createElement("div"); scoreEl.className = "user-score"; scoreEl.textContent = item.c + " 🐾";
+        row.appendChild(left); row.appendChild(scoreEl); listEl.appendChild(row);
+      }
+    }
 
     function syncAllBalances() {
       document.getElementById("boxBalPill").textContent = "баланс: " + userBalance + " 🐾";
@@ -778,9 +552,31 @@
       document.getElementById("totalBadge").textContent = "твои: " + userBalance + " 🐾";
       refreshBoxUI();
       refreshLuckUI();
+      renderLeaderboard();
     }
 
-    /* КОРОБКА */
+    function syncBalanceToServer(payloadObj, onDone) {
+      if (pokerApiBase && myUid) {
+        payloadObj.uid = myUid;
+        fetch(pokerApiBase + "/api/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadObj)
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          if (res && typeof res.new_bal === "number") {
+            userBalance = res.new_bal;
+            initialBalance = res.new_bal;
+            syncAllBalances();
+          }
+          if (onDone) onDone(true);
+        }).catch(function () { if (onDone) onDone(false); });
+      } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+        window.Telegram.WebApp.sendData(JSON.stringify(payloadObj));
+      } else if (onDone) {
+        onDone(false);
+      }
+    }
+
     var boxItems = new Array(
       { e: "⚪️", n: "фантик", b: 2, wf: 42, wp: 15 },
       { e: "⚪️", n: "носок", b: 3, wf: 35, wp: 15 },
@@ -796,8 +592,7 @@
 
     function refreshBoxUI() {
       if (freeCooldownSec > 0) {
-        var h = Math.floor(freeCooldownSec / 3600);
-        var m = Math.max(1, Math.floor((freeCooldownSec % 3600) / 60));
+        var h = Math.floor(freeCooldownSec / 3600), m = Math.max(1, Math.floor((freeCooldownSec % 3600) / 60));
         freeSubText.textContent = h > 0 ? ("через " + h + "ч " + m + "м") : ("через " + m + "м");
         btnOpenFree.disabled = true;
       } else {
@@ -819,19 +614,15 @@
     }
 
     function createSlotCard(item) {
-      var slot = document.createElement("div");
-      slot.className = "r-slot";
+      var slot = document.createElement("div"); slot.className = "r-slot";
       var dE = document.createElement("div"); dE.className = "r-emoji"; dE.textContent = item.e;
       var dN = document.createElement("div"); dN.className = "r-name"; dN.textContent = item.n;
       var dV = document.createElement("div"); dV.className = "r-val"; dV.textContent = "+" + item.b + " 🐾";
-      slot.appendChild(dE); slot.appendChild(dN); slot.appendChild(dV);
-      return slot;
+      slot.appendChild(dE); slot.appendChild(dN); slot.appendChild(dV); return slot;
     }
 
     rouletteTrack.style.transform = "translateX(-152px)";
-    for (var bIdx = 0; bIdx < 6; bIdx++) {
-      rouletteTrack.appendChild(createSlotCard(boxItems.at(bIdx % boxItems.length)));
-    }
+    for (var bIdx = 0; bIdx < 6; bIdx++) rouletteTrack.appendChild(createSlotCard(boxItems.at(bIdx % boxItems.length)));
 
     function spinBox(mode) {
       if (isSpinning || wonBoxPayload) return;
@@ -839,71 +630,63 @@
       if ((isPaid && userBalance < 25) || (!isPaid && freeCooldownSec > 0)) return;
       isSpinning = true;
       if (isPaid) userBalance -= 25;
-      syncAllBalances();
-      playCombClick();
+      syncAllBalances(); playCombClick();
 
       var winItem = pickBoxItem(isPaid), winIndex = 24;
       rouletteTrack.innerHTML = "";
       rouletteTrack.style.transition = "none";
       rouletteTrack.style.transform = "translateX(-48px)";
-      for (var i = 0; i < 30; i++) {
-        rouletteTrack.appendChild(createSlotCard(i === winIndex ? winItem : pickBoxItem(isPaid)));
-      }
-      dropResult.textContent = "туся раскручивает космическую коробку...";
+      for (var i = 0; i < 30; i++) rouletteTrack.appendChild(createSlotCard(i === winIndex ? winItem : pickBoxItem(isPaid)));
+      dropResult.textContent = "туся раскручивает коробку...";
       void rouletteTrack.offsetWidth;
+      rouletteTrack.style.transition = "transform 3.6s cubic-bezier(0.12, 0.88, 0.22, 1)";
+      rouletteTrack.style.transform = "translateX(" + (-(winIndex * 104 + 48)) + "px)";
 
-      var jitter = Math.floor(Math.random() * 24) - 12;
-      rouletteTrack.style.transition = "transform 4.2s cubic-bezier(0.12, 0.88, 0.22, 1)";
-      rouletteTrack.style.transform = "translateX(" + (-(winIndex * 104 + 48 + jitter)) + "px)";
-
-      for (var tick = 0; tick < 16; tick++) {
-        (function (st) { setTimeout(function () { playTone(380 + st * 18, 0.08, "sine", 0.035); }, st * st * 15); })(tick);
-      }
       setTimeout(function () {
         isSpinning = false;
         var slots = rouletteTrack.querySelectorAll(".r-slot");
         if (slots.item(winIndex)) slots.item(winIndex).classList.add("win-slot");
         wonBoxPayload = { action: "case_claim", mode: mode, bonus: winItem.b, name: winItem.e + " " + winItem.n };
         dropResult.textContent = "выпало: " + winItem.e + " " + winItem.n + " (+" + winItem.b + " 🐾)";
-        claimBoxBtn.disabled = false;
-        claimBoxBtn.classList.add("ready-glow");
+        claimBoxBtn.disabled = false; claimBoxBtn.classList.add("ready-glow");
         claimBoxBtn.textContent = "забрать +" + winItem.b + " 🐾 в бота";
-        if (winItem.b >= 180) {
-          playArtifactFanfare();
-          triggerStarfall();
-        } else {
-          playStarfallChord();
-          if (winItem.b >= 60) triggerStarfall();
-        }
-      }, 4300);
+        if (winItem.b >= 180) { playArtifactFanfare(); triggerStarfall(); }
+        else playStarfallChord();
+      }, 3700);
     }
+
     btnOpenFree.onclick = function () { spinBox("free"); };
     btnOpenPaid.onclick = function () { spinBox("paid"); };
     claimBoxBtn.onclick = function () {
       if (!wonBoxPayload) return;
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
-        window.Telegram.WebApp.sendData(JSON.stringify(wonBoxPayload));
-      } else {
-        alert("Приз из коробки: " + wonBoxPayload.name + " (+" + wonBoxPayload.bonus + " 🐾)");
-      }
+      claimBoxBtn.disabled = true; claimBoxBtn.textContent = "зачисляем...";
+      var payloadCopy = wonBoxPayload;
+      syncBalanceToServer(payloadCopy, function (ok) {
+        if (ok) {
+          wonBoxPayload = null;
+          if (payloadCopy.mode === "free") freeCooldownSec = 18000;
+          claimBoxBtn.classList.remove("ready-glow");
+          claimBoxBtn.textContent = "✅ зачислено в баланс!";
+          syncAllBalances();
+        } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+          window.Telegram.WebApp.sendData(JSON.stringify(payloadCopy));
+        }
+      });
     };
 
-    /* УДАЧА */
     var luckSymbols = new Array("🐾", "🐟", "🧶", "🌟", "🔮");
     var selectedBetMode = "5", isLuckSpinning = false;
     var btnSpinLuck = document.getElementById("btnSpinLuck"), btnSaveLuck = document.getElementById("btnSaveLuck"),
         luckResult = document.getElementById("luckResult"), betChips = document.querySelectorAll(".bet-chip");
 
     function getCurrentBet() {
-      if (selectedBetMode === "all") return userBalance;
-      return Math.min(userBalance, parseInt(selectedBetMode, 10) || 5);
+      return selectedBetMode === "all" ? userBalance : Math.min(userBalance, parseInt(selectedBetMode, 10) || 5);
     }
 
     function refreshLuckUI() {
       var bet = getCurrentBet();
       for (var i = 0; i < betChips.length; i++) {
-        var chip = betChips.item(i);
-        var mode = chip.getAttribute("data-bet");
+        var chip = betChips.item(i), mode = chip.getAttribute("data-bet");
         chip.classList.toggle("active", mode === selectedBetMode);
         if (mode === "all") {
           chip.textContent = userBalance > 0 ? ("ва-банк (" + userBalance + ")") : "ва-банк";
@@ -913,481 +696,212 @@
         }
       }
       if (userBalance <= 0) {
-        btnSpinLuck.disabled = true;
-        btnSpinLuck.textContent = "баланс пуст — погладь тусю 🐾";
+        btnSpinLuck.disabled = true; btnSpinLuck.textContent = "баланс пуст — погладь тусю 🐾";
       } else {
         btnSpinLuck.disabled = isLuckSpinning || bet <= 0;
         btnSpinLuck.textContent = selectedBetMode === "all" ? ("🔥 ва-банк на " + bet + " 🐾") : ("испытать удачу на " + bet + " 🐾");
       }
       var diff = userBalance - initialBalance;
       btnSaveLuck.disabled = isLuckSpinning || diff === 0;
-      if (diff > 0) btnSaveLuck.textContent = "забрать +" + diff + " 🐾 в бота";
-      else if (diff < 0) btnSaveLuck.textContent = "сохранить остаток (" + userBalance + " 🐾)";
-      else btnSaveLuck.textContent = "сохранить баланс в бота";
+      btnSaveLuck.textContent = diff > 0 ? ("сохранить +" + diff + " 🐾 в топ") : (diff < 0 ? ("сохранить остаток (" + userBalance + " 🐾)") : "баланс синхронизирован ✓");
     }
 
     for (var c = 0; c < betChips.length; c++) {
       betChips.item(c).onclick = function () {
-        if (isLuckSpinning) return;
-        selectedBetMode = this.getAttribute("data-bet");
-        playCombClick();
-        refreshLuckUI();
+        if (!isLuckSpinning) { selectedBetMode = this.getAttribute("data-bet"); playCombClick(); refreshLuckUI(); }
       };
     }
 
     btnSpinLuck.onclick = function () {
       var bet = getCurrentBet();
       if (isLuckSpinning || bet <= 0 || userBalance < bet) return;
-      isLuckSpinning = true;
-      userBalance -= bet;
-      syncAllBalances();
-      playTone(190, 0.22, "sawtooth", 0.045);
-
+      isLuckSpinning = true; userBalance -= bet; syncAllBalances(); playCombClick();
       var reels = new Array(document.getElementById("reel0"), document.getElementById("reel1"), document.getElementById("reel2"));
       for (var r = 0; r < 3; r++) { reels.at(r).classList.remove("win"); reels.at(r).classList.add("spinning"); }
-      luckResult.textContent = "барабаны вращаются... туся следит за звёздами";
-
-      var finalSymbols = new Array(
-        luckSymbols.at(Math.floor(Math.random() * luckSymbols.length)),
-        luckSymbols.at(Math.floor(Math.random() * luckSymbols.length)),
-        luckSymbols.at(Math.floor(Math.random() * luckSymbols.length))
-      );
-
+      luckResult.textContent = "барабаны вращаются...";
+      var finalSymbols = new Array(luckSymbols.at(Math.floor(Math.random() * 5)), luckSymbols.at(Math.floor(Math.random() * 5)), luckSymbols.at(Math.floor(Math.random() * 5)));
       var spinTick = 0;
       var spinTimer = setInterval(function () {
         spinTick++;
-        playTone(260 + (spinTick % 6) * 42, 0.055, "triangle", 0.035);
         for (var idx = 0; idx < 3; idx++) {
-          var stopStep = 10 + idx * 5;
-          if (spinTick < stopStep) {
-            reels.at(idx).textContent = luckSymbols.at(Math.floor(Math.random() * luckSymbols.length));
-          } else if (spinTick === stopStep) {
-            reels.at(idx).textContent = finalSymbols.at(idx);
-            reels.at(idx).classList.remove("spinning");
-            playTone(140 + idx * 35, 0.14, "sine", 0.065);
-          }
+          var stopStep = 8 + idx * 4;
+          if (spinTick < stopStep) reels.at(idx).textContent = luckSymbols.at(Math.floor(Math.random() * 5));
+          else if (spinTick === stopStep) { reels.at(idx).textContent = finalSymbols.at(idx); reels.at(idx).classList.remove("spinning"); playCombClick(); }
         }
-        if (spinTick >= 21) {
-          clearInterval(spinTimer);
-          isLuckSpinning = false;
+        if (spinTick >= 17) {
+          clearInterval(spinTimer); isLuckSpinning = false;
           var s0 = finalSymbols.at(0), s1 = finalSymbols.at(1), s2 = finalSymbols.at(2);
           if (s0 === s1 && s1 === s2) {
-            var win5 = bet * 5;
-            userBalance += win5;
+            userBalance += bet * 5;
             for (var w = 0; w < 3; w++) reels.at(w).classList.add("win");
-            luckResult.textContent = "🔥 ТРОЙНОЕ СОВПАДЕНИЕ x5! награда +" + win5 + " 🐾";
-            playArtifactFanfare();
-            triggerStarfall();
+            luckResult.textContent = "🔥 ТРОЙНОЕ x5! +" + (bet * 5) + " 🐾";
+            playArtifactFanfare(); triggerStarfall();
           } else if (s0 === s1 || s1 === s2 || s0 === s2) {
-            var win2 = bet * 2;
-            userBalance += win2;
+            userBalance += bet * 2;
             if (s0 === s1) { reels.at(0).classList.add("win"); reels.at(1).classList.add("win"); }
             else if (s1 === s2) { reels.at(1).classList.add("win"); reels.at(2).classList.add("win"); }
             else { reels.at(0).classList.add("win"); reels.at(2).classList.add("win"); }
-            luckResult.textContent = "✨ УДВОЕНИЕ x2! награда +" + win2 + " 🐾";
+            luckResult.textContent = "✨ УДВОЕНИЕ x2! +" + (bet * 2) + " 🐾";
             playStarfallChord();
           } else {
-            luckResult.textContent = "😿 мимо! ставка -" + bet + " 🐾 ушла тусе на вкусняшки";
-            playTone(165, 0.35, "sawtooth", 0.04);
+            luckResult.textContent = "😿 мимо! -" + bet + " 🐾";
           }
           syncAllBalances();
+          syncBalanceToServer({ action: "casino_sync", new_bal: userBalance, delta: userBalance - initialBalance });
         }
-      }, 75);
+      }, 70);
     };
 
     btnSaveLuck.onclick = function () {
       var diff = userBalance - initialBalance;
       if (diff === 0) return;
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
-        window.Telegram.WebApp.sendData(JSON.stringify({ action: "casino_sync", new_bal: userBalance, delta: diff }));
-      } else {
-        alert("Новый баланс: " + userBalance + " 🐾 (изменение: " + (diff >= 0 ? "+" + diff : diff) + " 🐾)");
-      }
+      btnSaveLuck.disabled = true;
+      syncBalanceToServer({ action: "casino_sync", new_bal: userBalance, delta: diff });
     };
 
-    /* ЖИВОЙ ПОКЕР МЕЖДУ ИГРОКАМИ */
-    var pokerPotEl = document.getElementById("pokerPot"),
-        pokerBoardEl = document.getElementById("pokerBoard"),
-        pokerSeatsEl = document.getElementById("pokerSeats"),
-        pokerStatusEl = document.getElementById("pokerStatus"),
+    var pokerPotEl = document.getElementById("pokerPot"), pokerBoardEl = document.getElementById("pokerBoard"),
+        pokerSeatsEl = document.getElementById("pokerSeats"), pokerStatusEl = document.getElementById("pokerStatus"),
         pokerControlsEl = document.getElementById("pokerControls");
 
     function sendPokerAction(act) {
       if (!pokerApiBase || !myUid) return;
       playCombClick();
       fetch(pokerApiBase + "/poker/action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ uid: myUid, name: myNick, act: act })
       }).then(function () { pollPokerState(); }).catch(function () {});
     }
 
     function renderPokerTable(st) {
       if (!st) return;
-      if (typeof st.my_bal === "number") {
-        userBalance = st.my_bal;
-        syncAllBalances();
-      }
+      if (typeof st.my_bal === "number") { userBalance = st.my_bal; initialBalance = st.my_bal; syncAllBalances(); }
       var phaseNames = { waiting: "ожидание", preflop: "префлоп", flop: "флоп", turn: "тёрн", river: "ривер", showdown: "вскрытие" };
-      var timerTxt = st.turn_uid ? (" • ⏱ " + st.time_left + "с") : "";
-      pokerPotEl.textContent = "банк: " + st.pot + " 🐾 • " + (phaseNames[st.phase] || st.phase) + timerTxt;
+      pokerPotEl.textContent = "банк: " + st.pot + " 🐾 • " + (phaseNames[st.phase] || st.phase) + (st.turn_uid ? (" • ⏱ " + st.time_left + "с") : "");
       pokerStatusEl.textContent = st.last_msg || "";
-
       pokerBoardEl.innerHTML = "";
       for (var b = 0; b < 5; b++) {
         var cEl = document.createElement("div");
         if (st.board && st.board.at(b)) {
-          var cardStr = st.board.at(b);
-          var isRed = cardStr.indexOf("♥") !== -1 || cardStr.indexOf("♦") !== -1;
-          cEl.className = "p-card" + (isRed ? " red" : "");
-          cEl.textContent = cardStr;
-        } else {
-          cEl.className = "p-card empty";
-        }
+          var cs = st.board.at(b), isRed = cs.indexOf("♥") !== -1 || cs.indexOf("♦") !== -1;
+          cEl.className = "p-card" + (isRed ? " red" : ""); cEl.textContent = cs;
+        } else cEl.className = "p-card empty";
         pokerBoardEl.appendChild(cEl);
       }
-
       pokerSeatsEl.innerHTML = "";
-      var meSeat = null;
-      var seats = st.seats || new Array();
+      var meSeat = null, seats = st.seats || new Array();
       for (var sIdx = 0; sIdx < seats.length; sIdx++) {
-        var p = seats.at(sIdx);
-        if (p.is_me) meSeat = p;
+        var p = seats.at(sIdx); if (p.is_me) meSeat = p;
         var sDiv = document.createElement("div");
         sDiv.className = "p-seat" + (st.turn_uid === p.uid ? " active-turn" : "") + (p.folded ? " folded" : "");
-        var topRow = document.createElement("div");
-        topRow.className = "seat-top";
-        var nSpan = document.createElement("span");
-        nSpan.textContent = (p.is_me ? "👤 " : "") + p.name;
-        var bSpan = document.createElement("span");
-        bSpan.style.color = "var(--rim)";
-        bSpan.textContent = p.bal + " 🐾";
-        topRow.appendChild(nSpan);
-        topRow.appendChild(bSpan);
-        sDiv.appendChild(topRow);
-
-        var cRow = document.createElement("div");
-        cRow.className = "seat-cards";
+        var topRow = document.createElement("div"); topRow.className = "seat-top";
+        var nSpan = document.createElement("span"); nSpan.textContent = (p.is_me ? "👤 " : "") + p.name;
+        var bSpan = document.createElement("span"); bSpan.style.color = "var(--rim)"; bSpan.textContent = p.bal + " 🐾";
+        topRow.appendChild(nSpan); topRow.appendChild(bSpan); sDiv.appendChild(topRow);
+        var cRow = document.createElement("div"); cRow.className = "seat-cards";
         var pCards = p.cards || new Array();
         for (var cIdx = 0; cIdx < pCards.length; cIdx++) {
-          var cs = pCards.at(cIdx);
-          var mc = document.createElement("span");
-          if (cs === "🂠") {
-            mc.className = "mini-card back";
-            mc.textContent = "🐾";
-          } else {
-            var redCard = cs.indexOf("♥") !== -1 || cs.indexOf("♦") !== -1;
-            mc.className = "mini-card" + (redCard ? " red" : "");
-            mc.textContent = cs;
-          }
+          var cardT = pCards.at(cIdx), mc = document.createElement("span");
+          if (cardT === "🂠") { mc.className = "mini-card back"; mc.textContent = "🐾"; }
+          else { mc.className = "mini-card" + ((cardT.indexOf("♥") !== -1 || cardT.indexOf("♦") !== -1) ? " red" : ""); mc.textContent = cardT; }
           cRow.appendChild(mc);
         }
-        var betInfo = document.createElement("span");
-        betInfo.style.cssText = "margin-left:auto;font-size:10px;color:var(--muted);";
+        var betInfo = document.createElement("span"); betInfo.style.cssText = "margin-left:auto;font-size:10px;color:var(--muted);";
         betInfo.textContent = p.folded ? "пас" : (p.allin ? "ва-банк" : (p.bet > 0 ? ("ставка " + p.bet) : ""));
-        cRow.appendChild(betInfo);
-        sDiv.appendChild(cRow);
-        pokerSeatsEl.appendChild(sDiv);
+        cRow.appendChild(betInfo); sDiv.appendChild(cRow); pokerSeatsEl.appendChild(sDiv);
       }
-
       pokerControlsEl.innerHTML = "";
       if (!meSeat) {
-        var sitB = document.createElement("button");
-        sitB.type = "button";
-        sitB.className = "pk-btn gold";
+        var sitB = document.createElement("button"); sitB.type = "button"; sitB.className = "pk-btn gold";
         sitB.textContent = userBalance < 10 ? "нужно от 10 🐾" : "🪑 сесть за стол";
-        sitB.disabled = userBalance < 10 || seats.length >= 4;
-        sitB.onclick = function () { sendPokerAction("sit"); };
-        pokerControlsEl.appendChild(sitB);
-
-        var infoB = document.createElement("button");
-        infoB.type = "button";
-        infoB.className = "pk-btn";
-        infoB.disabled = true;
-        infoB.textContent = "игроков: " + seats.length + " / 4";
-        pokerControlsEl.appendChild(infoB);
+        sitB.disabled = userBalance < 10 || seats.length >= 4; sitB.onclick = function () { sendPokerAction("sit"); };
+        var infoB = document.createElement("button"); infoB.type = "button"; infoB.className = "pk-btn"; infoB.disabled = true; infoB.textContent = "игроков: " + seats.length + " / 4";
+        pokerControlsEl.appendChild(sitB); pokerControlsEl.appendChild(infoB);
       } else if (st.phase === "waiting" || st.phase === "showdown") {
-        var startB = document.createElement("button");
-        startB.type = "button";
-        startB.className = "pk-btn gold";
+        var startB = document.createElement("button"); startB.type = "button"; startB.className = "pk-btn gold";
         startB.textContent = seats.length >= 2 ? "▶️ начать раздачу" : "ждём 2-го игрока...";
-        startB.disabled = seats.length < 2 || st.phase === "showdown";
-        startB.onclick = function () { sendPokerAction("start"); };
-        pokerControlsEl.appendChild(startB);
-
-        var leaveB = document.createElement("button");
-        leaveB.type = "button";
-        leaveB.className = "pk-btn danger";
-        leaveB.textContent = "🚪 выйти со стола";
-        leaveB.onclick = function () { sendPokerAction("leave"); };
-        pokerControlsEl.appendChild(leaveB);
+        startB.disabled = seats.length < 2 || st.phase === "showdown"; startB.onclick = function () { sendPokerAction("start"); };
+        var leaveB = document.createElement("button"); leaveB.type = "button"; leaveB.className = "pk-btn danger"; leaveB.textContent = "🚪 выйти со стола"; leaveB.onclick = function () { sendPokerAction("leave"); };
+        pokerControlsEl.appendChild(startB); pokerControlsEl.appendChild(leaveB);
       } else {
         var isMyTurn = (st.turn_uid === myUid) && !meSeat.folded && !meSeat.allin;
         var toCall = Math.max(0, (st.current_bet || 0) - (meSeat.bet || 0));
-
-        var callB = document.createElement("button");
-        callB.type = "button";
-        callB.className = "pk-btn gold";
-        callB.disabled = !isMyTurn;
-        callB.textContent = toCall === 0 ? "✅ чек" : ("✅ колл " + Math.min(userBalance, toCall) + " 🐾");
-        callB.onclick = function () { sendPokerAction("call"); };
-        pokerControlsEl.appendChild(callB);
-
-        var raiseB = document.createElement("button");
-        raiseB.type = "button";
-        raiseB.className = "pk-btn";
-        raiseB.disabled = !isMyTurn || userBalance <= toCall;
-        raiseB.textContent = "⬆️ рейз +10 🐾";
-        raiseB.onclick = function () { sendPokerAction("raise"); };
-        pokerControlsEl.appendChild(raiseB);
-
-        var allinB = document.createElement("button");
-        allinB.type = "button";
-        allinB.className = "pk-btn";
-        allinB.disabled = !isMyTurn || userBalance <= 0;
-        allinB.textContent = "🔥 ва-банк (" + userBalance + ")";
-        allinB.onclick = function () { sendPokerAction("allin"); };
-        pokerControlsEl.appendChild(allinB);
-
-        var foldB = document.createElement("button");
-        foldB.type = "button";
-        foldB.className = "pk-btn danger";
-        foldB.disabled = !isMyTurn;
-        foldB.textContent = "🏳️ пас";
-        foldB.onclick = function () { sendPokerAction("fold"); };
-        pokerControlsEl.appendChild(foldB);
+        var callB = document.createElement("button"); callB.type = "button"; callB.className = "pk-btn gold"; callB.disabled = !isMyTurn;
+        callB.textContent = toCall === 0 ? "✅ чек" : ("✅ колл " + Math.min(userBalance, toCall) + " 🐾"); callB.onclick = function () { sendPokerAction("call"); };
+        var raiseB = document.createElement("button"); raiseB.type = "button"; raiseB.className = "pk-btn"; raiseB.disabled = !isMyTurn || userBalance <= toCall;
+        raiseB.textContent = "⬆️ рейз +10 🐾"; raiseB.onclick = function () { sendPokerAction("raise"); };
+        var allinB = document.createElement("button"); allinB.type = "button"; allinB.className = "pk-btn"; allinB.disabled = !isMyTurn || userBalance <= 0;
+        allinB.textContent = "🔥 ва-банк (" + userBalance + ")"; allinB.onclick = function () { sendPokerAction("allin"); };
+        var foldB = document.createElement("button"); foldB.type = "button"; foldB.className = "pk-btn danger"; foldB.disabled = !isMyTurn;
+        foldB.textContent = "🏳️ пас"; foldB.onclick = function () { sendPokerAction("fold"); };
+        pokerControlsEl.appendChild(callB); pokerControlsEl.appendChild(raiseB); pokerControlsEl.appendChild(allinB); pokerControlsEl.appendChild(foldB);
       }
     }
 
     function pollPokerState() {
-      if (!pokerApiBase) {
-        pokerStatusEl.textContent = "открой Mini App из кнопки в боте, чтобы подключиться к столу 🃏";
-        return;
-      }
-      fetch(pokerApiBase + "/poker/state?uid=" + myUid)
-        .then(function (r) { return r.json(); })
-        .then(function (data) { renderPokerTable(data); })
-        .catch(function () {
-          pokerStatusEl.textContent = "связь со столом потеряна — перезапусти меню /start в боте";
-        });
+      if (!pokerApiBase) { pokerStatusEl.textContent = "открой Mini App из кнопки в боте 🃏"; return; }
+      fetch(pokerApiBase + "/poker/state?uid=" + myUid).then(function (r) { return r.json(); }).then(renderPokerTable).catch(function () {});
     }
-
-    setInterval(function () {
-      if (activeTabName === "poker") pollPokerState();
-    }, 1500);
-
+    setInterval(function () { if (activeTabName === "poker") pollPokerState(); }, 1800);
     syncAllBalances();
 
-    /* КЛИКЕР И ТОП */
     var scoreSlot = document.getElementById("scoreSlot");
-    function animateScore(newVal) {
-      var oldEl = scoreSlot.querySelector(".score-num:not(.num-exit)");
-      var nextEl = document.createElement("span");
-      nextEl.className = "score-num num-enter";
-      nextEl.textContent = newVal;
-      scoreSlot.appendChild(nextEl);
-      requestAnimationFrame(function () {
-        if (oldEl) oldEl.classList.add("num-exit");
-        nextEl.classList.remove("num-enter");
-      });
-      setTimeout(function () { if (oldEl && oldEl.parentNode) oldEl.parentNode.removeChild(oldEl); }, 450);
-    }
+    function animateScore(newVal) { scoreSlot.textContent = String(newVal); }
 
-    var quoteEl = document.getElementById("quote"), quoteTimer = null;
-    var count = 0, MAX_PER_SESSION = 100, mIdx = 0;
+    var quoteEl = document.getElementById("quote"), count = 0, MAX_PER_SESSION = 100, mIdx = 0;
+    var phrases = new Array("ладно, продолжай, мне нравится...", "только этому наглому мультику не рассказывай", "о да, прямо за ушком, не останавливайся", "мур-мур... ты неплохо справляешься", "ошибка 404: предел милоты не найден");
+    var modes = isNYTheme
+      ? new Array({ rim: "#7ee8fa", label: "tusya · winter 2027" }, { rim: "#ffd166", label: "tusya · holiday 404" }, { rim: "#ff758f", label: "tusya · santa cat" })
+      : new Array({ rim: "#ffbe6b", label: "tusya · 404.0 hz" }, { rim: "#b892ff", label: "tusya · 528.4 hz" }, { rim: "#70d6ff", label: "tusya · 174.2 hz" });
 
-    var phrases = new Array(
-      "ладно, продолжай, мне нравится...",
-      "только этому наглому мультику не рассказывай",
-      "о да, прямо за ушком, не останавливайся",
-      "мур-мур... ты неплохо справляешься",
-      "ещё немного, и я разрешу потрогать пузико",
-      "ошибка 404: предел милоты не найден"
-    );
-    var idlePhrases = isNYTheme ? new Array(
-      "снежинки кружатся... туся ждёт новогоднего чуда",
-      "шапочка сидит идеально, правда?",
-      "загадывай желание, пока падают зимние кометы",
-      "ошибка 404: новогоднее настроение найдено",
-      "туся ловит снежинки лапкой и ждёт тебя..."
-    ) : new Array(
-      "туся пристально смотрит и ждёт...",
-      "тишина в космосе... только лёгкое мурчание",
-      "звёзды падают, а ты просто смотришь?",
-      "ошибка 404: предел милоты не найден",
-      "туся лениво шевелит кончиком хвоста...",
-      "нажми на далёкую звезду, если хочешь сменить частоту..."
-    );
-
-    function setSmoothQuote(text) {
-      if (quoteEl.textContent === text) return;
-      clearTimeout(quoteTimer);
-      quoteEl.classList.add("is-changing");
-      quoteTimer = setTimeout(function () {
-        quoteEl.textContent = text;
-        quoteEl.classList.remove("is-changing");
-      }, 240);
-    }
-
-    function startIdleQuotes() {
-      clearInterval(window._quoteLoop);
-      window._quoteLoop = setInterval(function () {
-        if (count >= MAX_PER_SESSION) return;
-        var nextText = quoteEl.textContent;
-        while (nextText === quoteEl.textContent) {
-          nextText = idlePhrases.at(Math.floor(Math.random() * idlePhrases.length));
-        }
-        setSmoothQuote(nextText);
-      }, 7500);
-    }
-    startIdleQuotes();
-
-    var modes = isNYTheme ? new Array(
-      { rim: "#7ee8fa", label: "tusya · winter 2027" },
-      { rim: "#ffd166", label: "tusya · holiday 404" },
-      { rim: "#ff758f", label: "tusya · santa cat" },
-      { rim: "#a8dadc", label: "tusya · frost hz" }
-    ) : new Array(
-      { rim: "#ffbe6b", label: "tusya · 404.0 hz" },
-      { rim: "#b892ff", label: "tusya · 528.4 hz" },
-      { rim: "#70d6ff", label: "tusya · 174.2 hz" },
-      { rim: "#ff8fab", label: "tusya · 963.0 hz" }
-    );
-
-    if (isNYTheme) {
-      document.documentElement.style.setProperty("--rim", modes.at(0).rim);
-      modeName.textContent = modes.at(0).label;
-      setSmoothQuote(idlePhrases.at(0));
-    }
-
-    function switchCosmicMode(customQuote) {
+    function switchCosmicMode() {
       mIdx = (mIdx + 1) % modes.length;
       document.documentElement.style.setProperty("--rim", modes.at(mIdx).rim);
-      modeName.textContent = modes.at(mIdx).label;
-      if (customQuote) { setSmoothQuote(customQuote); startIdleQuotes(); }
+      document.getElementById("modeName").textContent = modes.at(mIdx).label;
+    }
+    if (isNYTheme) {
+      document.documentElement.style.setProperty("--rim", modes.at(0).rim);
+      document.getElementById("modeName").textContent = modes.at(0).label;
     }
 
-    var secretStar = document.getElementById("secretStar");
-    secretStar.onclick = function (e) {
-      e.stopPropagation();
-      secretStar.classList.remove("burst");
-      void secretStar.offsetWidth;
-      secretStar.classList.add("burst");
-      spawnMeteor(true);
-      spawnMeteor(true);
-      playTone(880, 0.55, "sine", 0.06);
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-        window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
-      }
-      switchCosmicMode("✨ частота переключена: " + modes.at((mIdx + 1) % modes.length).label);
-    };
-
-    var svgNS = "http://" + "www.w3.org/2000/svg";
     var catBtn = document.getElementById("catBtn"), claimBtn = document.getElementById("claimBtn"),
         pctText = document.getElementById("pctText"), limitText = document.getElementById("limitText");
 
-    catBtn.onclick = function (e) {
-      var c = document.createElementNS(svgNS, "circle");
-      c.setAttribute("cx", "218"); c.setAttribute("cy", "128"); c.setAttribute("r", "10"); c.setAttribute("class", "ripple");
-      ripples.appendChild(c);
-      setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 1800);
-
-      if (count >= MAX_PER_SESSION) {
-        setSmoothQuote("туся замурчалась на 100% — забирай очки в бота");
-        playTone(440, 0.25, "sine", 0.04);
-        return;
-      }
-
+    catBtn.onclick = function () {
+      if (count >= MAX_PER_SESSION) { quoteEl.textContent = "туся замурчалась на 100% — забирай очки в бота"; return; }
       count++;
       animateScore(count);
       updatePurrWave(count);
-      playTone(340 + count * 3.4, 0.24, "sine", 0.05);
-
+      playCombClick();
       limitText.textContent = "лимит: " + count + " / " + MAX_PER_SESSION;
       pctText.textContent = count + "%";
       claimBtn.disabled = false;
       claimBtn.textContent = "забрать +" + count + " 🐾 в бота";
-
       if (count % 25 === 0) switchCosmicMode();
-
       if (count === MAX_PER_SESSION) {
-        triggerStarfall();
-        playStarfallChord();
-        card.classList.add("supernova");
-        claimBtn.classList.add("ready-glow");
-        setSmoothQuote("✨ 100% мурчания! загадывай желание под звездопад и забирай очки");
-      } else {
-        if (count % 15 === 0) spawnMeteor(true);
-        if (count % 15 === 0 || count === 1) {
-          setSmoothQuote(phrases.at(Math.floor(Math.random() * phrases.length)));
-          startIdleQuotes();
-        }
+        triggerStarfall(); playStarfallChord(); claimBtn.classList.add("ready-glow");
+        quoteEl.textContent = "✨ 100% мурчания! забирай очки в бота";
+      } else if (count === 1 || count % 15 === 0) {
+        quoteEl.textContent = phrases.at(Math.floor(Math.random() * phrases.length));
       }
-
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
         window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
       }
-
-      var plus = document.createElement("div");
-      plus.className = "float-plus";
-      plus.textContent = "+1 🐾";
-      plus.style.left = ((e.clientX || window.innerWidth / 2) - 22) + "px";
-      plus.style.top = ((e.clientY || window.innerHeight / 2) - 28) + "px";
-      document.body.appendChild(plus);
-      setTimeout(function () { plus.remove(); }, 1200);
     };
 
-    claimBtn.onclick = function () {
+        claimBtn.onclick = function () {
       if (count <= 0) return;
-      playTone(660, 0.35, "sine", 0.06);
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
-        window.Telegram.WebApp.sendData(JSON.stringify({ action: "clicker_claim", pets: count }));
-      } else {
-        alert("Наглажено: +" + count + " 🐾 (чтобы зачислить в бота, открой кликер из меню)");
-      }
+      var claimed = count;
+      count = 0; animateScore(0); updatePurrWave(0); pctText.textContent = "0%"; limitText.textContent = "лимит: 0 / 100";
+      claimBtn.disabled = true; claimBtn.textContent = "зачисляем...";
+      syncBalanceToServer({ action: "clicker_claim", pets: claimed }, function (ok) {
+        if (ok) {
+          claimBtn.textContent = "✅ +" + claimed + " 🐾 зачислено!";
+        } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+          window.Telegram.WebApp.sendData(JSON.stringify({ action: "clicker_claim", pets: claimed }));
+        }
+      });
     };
-
-    var rawTop = params.get("top");
-    var listEl = document.getElementById("leaderList");
-    var leaders = new Array();
-    if (rawTop) {
-      try { leaders = JSON.parse(decodeURIComponent(rawTop)); } catch (err) {}
-    }
-    if (!leaders || !leaders.length) {
-      var emptyMsg = document.createElement("div");
-      emptyMsg.style.cssText = "text-align:center;color:#8b8f9a;margin-top:40px;font-size:13px;";
-      emptyMsg.textContent = "открой кликер из меню в боте, чтобы увидеть актуальный топ 🐾";
-      listEl.appendChild(emptyMsg);
-    } else {
-      var medals = new Array("🥇", "🥈", "🥉");
-      for (var idx = 0; idx < leaders.length; idx++) {
-        var item = leaders.at(idx);
-        var row = document.createElement("div");
-        row.className = "leader-item" + (item.me ? " is-me" : "");
-        var left = document.createElement("div");
-        left.className = "leader-left";
-        var rankEl = document.createElement("div");
-        rankEl.className = "rank-num";
-        rankEl.textContent = medals.at(idx) || String(idx + 1);
-        var info = document.createElement("div");
-        var uName = document.createElement("div");
-        uName.className = "user-name";
-        uName.textContent = item.n + (item.me ? " (ты)" : "");
-        var uTitle = document.createElement("div");
-        uTitle.className = "user-title";
-        uTitle.textContent = item.t;
-        info.appendChild(uName);
-        info.appendChild(uTitle);
-        left.appendChild(rankEl);
-        left.appendChild(info);
-        var scoreEl = document.createElement("div");
-        scoreEl.className = "user-score";
-        scoreEl.textContent = item.c + " 🐾";
-        row.appendChild(left);
-        row.appendChild(scoreEl);
-        listEl.appendChild(row);
-      }
-    }
   </script>
 </body>
 </html>
+
