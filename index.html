@@ -997,13 +997,15 @@
         var emptyMsg = document.createElement("div"); emptyMsg.style.cssText = "text-align:center;color:#8b8f9a;margin-top:40px;font-size:13px;";
         emptyMsg.textContent = "загружаем список лидеров... 🐾"; listEl.appendChild(emptyMsg); return;
       }
-      for (var idx = 0; idx < leaders.length; idx++) {
+            for (var idx = 0; idx < leaders.length; idx++) {
         if (leaders.at(idx).me) {
-          leaders.at(idx).c = userBalance;
+          if (userBalance > 0 && leaders.at(idx).c === 0) leaders.at(idx).c = userBalance;
+          else userBalance = leaders.at(idx).c;
           leaders.at(idx).av = myAvatar;
           if (isOwnerUser) { leaders.at(idx).dev = true; leaders.at(idx).banner = ownerBannerMode; }
         }
       }
+      
       leaders.sort(function (a, b) { return b.c - a.c; });
       var medals = new Array("🥇", "🥈", "🥉");
       for (var i = 0; i < leaders.length; i++) {
