@@ -21,7 +21,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased; overflow: hidden;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 14px 16px 76px;
+      padding: 12px 14px 84px;
     }
     #space { position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none; }
     .glow {
@@ -29,20 +29,29 @@
       filter: blur(80px); opacity: 0.28; background: radial-gradient(circle, #3a4a6b 0%, transparent 65%); top: -20vmax; left: -15vmax;
     }
     .glow.b { background: radial-gradient(circle, #6b523a 0%, transparent 65%); top: auto; left: auto; bottom: -22vmax; right: -15vmax; opacity: 0.24; }
-    .wm, .hint { position: fixed; z-index: 3; top: 14px; font-size: 11px; color: rgba(255, 255, 255, 0.22); pointer-events: none; transition: opacity 0.6s ease; }
-    .hint { left: 18px; letter-spacing: 0.5px; }
-    .wm { right: 18px; letter-spacing: 2px; text-transform: lowercase; }
+    .wm, .hint { position: fixed; z-index: 3; top: 12px; font-size: 11px; color: rgba(255, 255, 255, 0.22); pointer-events: none; transition: opacity 0.6s ease; }
+    .hint { left: 16px; letter-spacing: 0.5px; }
+    .wm { right: 16px; letter-spacing: 2px; text-transform: lowercase; }
 
     .card {
-      position: relative; z-index: 2; width: min(412px, 100%); max-height: calc(100vh - 92px);
-      padding: 16px 16px 14px; border-radius: 28px; background: var(--glass); border: 1px solid var(--line);
+      position: relative; z-index: 2; width: min(416px, 100%); max-height: calc(100vh - 98px);
+      padding: 15px 15px 13px; border-radius: 28px; background: var(--glass); border: 1px solid var(--line);
       box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex; flex-direction: column; overflow: hidden;
       will-change: transform; transition: transform 0.14s ease-out, box-shadow 0.5s ease;
     }
     .card.supernova { box-shadow: 0 28px 75px -15px rgba(255, 190, 107, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
 
-    /* ПРИЗРАЧНАЯ ЛАПКА В ПРАВОМ ВЕРХНЕМ УГЛУ */
+    .rotate-toast {
+      position: absolute; top: 48px; left: 50%; transform: translateX(-50%) translateY(-6px);
+      background: rgba(16, 20, 32, 0.94); border: 1px solid rgba(255, 190, 107, 0.42);
+      color: #f4f6fa; font-size: 11px; padding: 6px 13px; border-radius: 999px;
+      white-space: nowrap; z-index: 25; pointer-events: none;
+      opacity: 0; transition: opacity 0.5s ease, transform 0.5s var(--ease-tg);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    }
+    .rotate-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     .ghost-paw-wrap {
       position: absolute; top: 8px; right: 10px; width: 66px; height: 66px;
       pointer-events: none; z-index: 12; opacity: 0;
@@ -61,20 +70,19 @@
       100% { opacity: 0; transform: scale(1.85); }
     }
 
-    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; position: relative; z-index: 2; }
-    .top-left-group { display: flex; align-items: center; gap: 6px; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px; position: relative; z-index: 2; }
+    .top-left-group { display: flex; align-items: center; gap: 5px; }
     .pill-id {
       font-size: 11px; font-weight: 600; letter-spacing: 2px; color: rgba(232, 233, 238, 0.78);
-      padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+      padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
     }
-    .sound-btn {
+    .icon-pill-btn {
       font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--line); color: var(--rim); cursor: pointer; outline: none;
     }
-    .sound-btn.muted { color: var(--muted); opacity: 0.65; }
+    .icon-pill-btn.muted { color: var(--muted); opacity: 0.65; }
     .freq { font-size: 11.5px; letter-spacing: 0.6px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    /* БУКВЫ ЗАГОЛОВКА */
     .poster-title {
       text-align: center; font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(14px, 4vw, 17px); letter-spacing: 0.28em; padding-left: 0.28em;
@@ -89,7 +97,6 @@
       transition: opacity 1.25s ease, transform 0.9s var(--ease-tg), text-shadow 1.25s ease;
     }
 
-    /* ПЛАВНОЕ ПЕРЕТЕКАНИЕ ВКЛАДОК */
     .tab-viewport { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
     .tab-content {
       display: none; flex-direction: column; flex: 1; min-height: 0;
@@ -116,7 +123,10 @@
     .tusya-quote {
       font-size: 11.5px; line-height: 1.35; color: #c9ccd6; background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--line); padding: 5px 14px; border-radius: 999px; display: inline-block; max-width: 100%;
+      opacity: 1; transform: translate3d(0, 0, 0);
+      transition: opacity 0.22s ease, transform 0.24s var(--ease-tg);
     }
+    .tusya-quote.fading { opacity: 0; transform: translate3d(0, 4px, 0); }
 
     .art-box {
       position: relative; width: 100%; aspect-ratio: 16 / 9.2; border-radius: 20px; overflow: hidden;
@@ -149,7 +159,6 @@
     .claim-btn:active:not(:disabled) { transform: scale(0.98); }
     .claim-btn:disabled { opacity: 0.38; cursor: default; background: rgba(255, 255, 255, 0.025); border-color: var(--line); }
 
-    /* КОРОБКА */
     .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .box-title { font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink); }
     .bal-pill {
@@ -212,7 +221,6 @@
     .box-open-btn:disabled { opacity: 0.42; cursor: default; }
     .box-sub { font-size: 10px; color: var(--muted); font-weight: 500; }
 
-    /* УДАЧА */
     .reels-frame {
       display: flex; gap: 8px; padding: 10px; border-radius: 20px;
       background: rgba(4, 5, 9, 0.9); border: 1px solid rgba(255, 255, 255, 0.11); margin-bottom: 8px;
@@ -233,7 +241,7 @@
     .bet-chip.allin { color: var(--rim); }
     .bet-chip:disabled { opacity: 0.35; cursor: default; }
 
-    /* ОВАЛЬНЫЙ ПОКЕРНЫЙ СТОЛ В СТИЛЕ ДУРАКА ОНЛАЙН */
+    /* ПОКЕР (ДУРАК ОНЛАЙН СТАЙЛ) */
     .durak-arena {
       position: relative; width: 100%; height: 224px; border-radius: 22px; margin-bottom: 7px;
       background: radial-gradient(ellipse at 50% 48%, rgba(24, 68, 54, 0.55) 0%, rgba(10, 26, 24, 0.85) 62%, rgba(5, 7, 12, 0.96) 100%);
@@ -263,7 +271,7 @@
 
     .seat-node {
       position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      z-index: 4; cursor: pointer; transition: transform 0.2s ease;
+      z-index: 4; cursor: pointer;
     }
     .seat-node.pos-bottom { bottom: 5px; left: 50%; transform: translateX(-50%); }
     .seat-node.pos-top { top: 5px; left: 50%; transform: translateX(-50%); }
@@ -304,7 +312,6 @@
     }
     .seat-node.pos-top .chat-bubble { bottom: auto; top: 104%; }
 
-    /* ПАНЕЛЬ БЫСТРЫХ ФРАЗ, АВАТАРОК И ЭМОДЗИ */
     .poker-quick-bar { display: flex; gap: 5px; margin-bottom: 6px; align-items: center; justify-content: space-between; }
     .pq-chip {
       padding: 5px 9px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line);
@@ -338,7 +345,6 @@
     .pk-btn.danger { border-color: rgba(255, 107, 107, 0.35); color: #ff8fa3; }
     .pk-btn:disabled { opacity: 0.35; cursor: default; }
 
-    /* ТОП ЛИДЕРОВ И ПРОФИЛЬ */
     .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
     .top-title { font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; }
     .profile-toggle-btn {
@@ -346,11 +352,25 @@
       border: 1px solid rgba(255, 190, 107, 0.35); padding: 4px 10px; border-radius: 999px; cursor: pointer;
     }
     .leader-list { width: 100%; flex: 1; max-height: 285px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
-    .leader-item { background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); padding: 9px 12px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .leader-item.is-me { border-color: var(--rim); background: rgba(255, 255, 255, 0.08); }
+    .leader-item {
+      position: relative; overflow: hidden;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line);
+      padding: 9px 12px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      cursor: pointer;
+    }
+    .leader-item.is-me { border-color: var(--rim); background: rgba(255, 255, 255, 0.07); }
+    .banner-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent 8%, rgba(0,0,0,0.45) 42%, #000 100%);
+      mask-image: linear-gradient(90deg, transparent 8%, rgba(0,0,0,0.45) 42%, #000 100%);
+    }
+    .banner-layer.snow { background: linear-gradient(90deg, transparent, rgba(101, 214, 255, 0.22)); }
+    .banner-layer.b404 { background: linear-gradient(90deg, transparent, rgba(255, 209, 102, 0.24)); }
+    .leader-left, .user-score { position: relative; z-index: 1; }
     .leader-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .rank-num { font-size: 13px; font-weight: 700; width: 22px; text-align: center; flex-shrink: 0; }
     .name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; flex-shrink: 0; }
     .user-name { font-size: 12.5px; font-weight: 600; }
     .special-badge {
       font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
@@ -365,35 +385,51 @@
     .user-score { font-size: 13px; font-weight: 600; color: var(--rim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
     .profile-card {
+      position: relative; overflow: hidden;
       background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 190, 107, 0.3);
-      border-radius: 20px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+      border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
     }
     .prof-av-big {
-      width: 58px; height: 58px; border-radius: 50%; font-size: 30px;
+      position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 50%; font-size: 28px;
       background: rgba(16, 18, 28, 0.9); border: 2px solid var(--rim);
       display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(255,190,107,0.28);
     }
+    .prof-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; margin-top: 2px; }
+    .prof-stat-box { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; }
+    .prof-stat-val { font-size: 13px; font-weight: 700; color: var(--rim); }
+    .prof-stat-lbl { font-size: 9.5px; color: var(--muted); }
 
     .card-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #6a6e78; letter-spacing: 1.5px; text-transform: uppercase; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rim); box-shadow: 0 0 10px var(--rim); }
 
-    /* НАВИГАЦИЯ СО СКОЛЬЗЯЩЕЙ ПОДСВЕТКОЙ */
     .bottom-nav {
-      position: fixed; z-index: 4; left: 50%; bottom: 16px; transform: translateX(-50%);
-      display: flex; gap: 2px; padding: 4px; border-radius: 999px;
-      background: rgba(16, 18, 26, 0.94); border: 1px solid var(--line); max-width: 96vw;
+      position: fixed; z-index: 4; left: 50%; bottom: 14px; transform: translateX(-50%);
+      display: flex; gap: 3px; padding: 5px; border-radius: 999px;
+      background: rgba(16, 18, 26, 0.95); border: 1px solid var(--line); max-width: 97vw;
     }
     .nav-pill-bg {
-      position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16);
+      position: absolute; top: 5px; bottom: 5px; left: 5px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
       transition: transform 0.28s var(--ease-tg), width 0.28s var(--ease-tg); pointer-events: none; z-index: 0;
     }
     .nav-btn {
-      position: relative; z-index: 1; padding: 8px 9px; border-radius: 999px; border: none; background: transparent;
-      color: var(--muted); font-size: 9.5px; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      position: relative; z-index: 1; padding: 10px 10px; border-radius: 999px; border: none; background: transparent;
+      color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
       transition: color 0.2s ease;
     }
     .nav-btn.active { color: var(--ink); }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      body { padding: 8px 14px 58px; }
+      .wm, .hint { display: none; }
+      .card { width: min(760px, 96vw); max-height: calc(100vh - 68px); padding: 10px 14px; border-radius: 22px; }
+      .poster-title { font-size: 13px; margin-bottom: 4px; min-height: 16px; }
+      .durak-arena { height: 175px; }
+      .p-card { width: 32px; height: 44px; font-size: 12px; }
+      .av-circle { width: 42px; height: 42px; font-size: 21px; }
+      .bottom-nav { bottom: 8px; padding: 3px; }
+      .nav-btn { padding: 7px 12px; font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -404,7 +440,8 @@
   <div class="wm">by 404</div>
 
   <main class="card" id="card">
-    <!-- ПРИЗРАЧНАЯ ЛАПКА В ПРАВОМ ВЕРХНЕМ УГЛУ -->
+    <div class="rotate-toast" id="rotateToast">📱 поверни экран горизонтально для большого стола</div>
+
     <div class="ghost-paw-wrap" id="ghostPaw">
       <div class="paw-ring" id="pawRing"></div>
       <svg viewBox="0 0 80 80">
@@ -419,7 +456,9 @@
     <div class="card-top">
       <div class="top-left-group">
         <span class="pill-id">404</span>
-        <button type="button" class="sound-btn" id="soundBtn">🔊</button>
+        <button type="button" class="icon-pill-btn" id="soundBtn">🔊</button>
+        <button type="button" class="icon-pill-btn" id="fsBtn" title="во весь экран">⛶</button>
+        <button type="button" class="icon-pill-btn" id="themeToggleBtn" style="display:none;">🎄 зима</button>
       </div>
       <span class="freq" id="limitText">лимит: 0 / 100</span>
     </div>
@@ -427,7 +466,6 @@
     <div class="poster-title" id="posterTitle">TUSYASTELLAR</div>
 
     <div class="tab-viewport">
-      <!-- ВКЛАДКА 1: КЛИКЕР -->
       <div class="tab-content active visible" id="tab-clicker">
         <div class="counter-block">
           <div class="counter-label">наглажено за сеанс</div>
@@ -530,7 +568,8 @@
         <div class="poker-quick-bar">
           <button type="button" class="pq-chip" id="btnTogglePhrases">💬 фразы</button>
           <button type="button" class="pq-chip" id="btnToggleAvatars">🎭 аватар</button>
-          <span style="font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:165px;" id="pokerStatus">ожидание стола...</span>
+          <button type="button" class="pq-chip" id="btnInviteFriend">👥 позвать</button>
+          <span style="font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;" id="pokerStatus">ожидание...</span>
         </div>
         <div class="drawer-box" id="phrasesDrawer"></div>
         <div class="drawer-box" id="avatarsDrawer"></div>
@@ -538,7 +577,7 @@
         <div class="poker-ctrl-grid" id="pokerControls"></div>
       </div>
 
-      <!-- ВКЛАДКА 5: ТОП И МОЙ ПРОФИЛЬ -->
+      <!-- ВКЛАДКА 5: ТОП И ПРОФИЛИ -->
       <div class="tab-content" id="tab-top">
         <div class="top-header">
           <div class="top-title" id="topHeaderTitle">🏆 топ поглаживаний</div>
@@ -571,6 +610,33 @@
       }
     };
     document.body.appendChild(s);
+
+    function haptic(type) {
+      try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+          if (type === "success") window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
+          else if (type === "medium") window.Telegram.WebApp.HapticFeedback.impactOccurred("medium");
+          else window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
+        }
+      } catch (e) {}
+    }
+
+    var fsBtn = document.getElementById("fsBtn");
+    if (fsBtn) {
+      fsBtn.onclick = function () {
+        playCombClick(); haptic("light");
+        try {
+          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.requestFullscreen) {
+            if (window.Telegram.WebApp.isFullscreen) window.Telegram.WebApp.exitFullscreen();
+            else window.Telegram.WebApp.requestFullscreen();
+          } else if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          } else {
+            document.exitFullscreen().catch(function () {});
+          }
+        } catch (e) {}
+      };
+    }
 
     var audioCtx = null, soundOn = true, soundBtn = document.getElementById("soundBtn");
     function initAudio() {
@@ -636,14 +702,45 @@
     var pokerApiBase = params.get("api") || "";
     var myUid = parseInt(params.get("uid") || "0", 10) || 0;
     var myNick = params.get("uname") || "игрок";
+    var botUser = params.get("bot") || "tusya404bot";
     var isOwnerUser = false;
+    var ownerBannerMode = "snow";
     var myAvatar = localStorage.getItem("tusya_av") || "🐱";
+
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
       var tgU = window.Telegram.WebApp.initDataUnsafe.user;
       if (!myUid && tgU.id) myUid = tgU.id;
       if (tgU.first_name) myNick = tgU.first_name.slice(0, 14);
     }
-    if (isNYTheme) { var nyHat = document.getElementById("nyHat"); if (nyHat) nyHat.style.display = "block"; }
+
+    function applyGlobalTheme(themeName) {
+      isNYTheme = (themeName === "ny");
+      var nyHat = document.getElementById("nyHat");
+      if (nyHat) nyHat.style.display = isNYTheme ? "block" : "none";
+      if (isNYTheme) {
+        document.documentElement.style.setProperty("--rim", "#7ee8fa");
+        document.getElementById("modeName").textContent = "tusya · winter 2027";
+      } else {
+        document.documentElement.style.setProperty("--rim", "#ffbe6b");
+        document.getElementById("modeName").textContent = "tusya · 404.0 hz";
+      }
+      var thBtn = document.getElementById("themeToggleBtn");
+      if (thBtn) {
+        thBtn.style.display = isOwnerUser ? "inline-block" : "none";
+        thBtn.textContent = isNYTheme ? "🎄" : "🌌";
+      }
+    }
+    applyGlobalTheme(isNYTheme ? "ny" : "cosmos");
+
+    var themeToggleBtn = document.getElementById("themeToggleBtn");
+    if (themeToggleBtn) {
+      themeToggleBtn.onclick = function () {
+        if (!isOwnerUser) return;
+        var nextTh = isNYTheme ? "cosmos" : "ny";
+        applyGlobalTheme(nextTh); playCombClick(); haptic("medium");
+        syncBalanceToServer({ action: "set_theme", theme: nextTh });
+      };
+    }
 
     var titleEl = document.getElementById("posterTitle"), rawTitleStr = "TUSYASTELLAR", titleSpans = new Array();
     titleEl.textContent = "";
@@ -678,7 +775,7 @@
       for (var k = 0; k < delays.length; k++) {
         (function (ms) {
           setTimeout(function () {
-            paw.classList.add("knock"); ring.classList.remove("pulse"); void ring.offsetWidth; ring.classList.add("pulse"); playGlassKnock();
+            paw.classList.add("knock"); ring.classList.remove("pulse"); void ring.offsetWidth; ring.classList.add("pulse"); playGlassKnock(); haptic("medium");
             setTimeout(function () { paw.classList.remove("knock"); }, 180);
           }, ms);
         })(delays.at(k));
@@ -698,9 +795,10 @@
     }
 
     var cv = document.getElementById("space"), ctx = cv.getContext("2d"), W = 0, H = 0, stars = new Array(), meteors = new Array(), tapSparks = new Array();
+    var santaObj = null, nextSanta = 12;
     function resize() {
       W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; stars = new Array();
-      for (var k = 0; k < 75; k++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.5, d: Math.random() * 0.7 + 0.3, vy: 0.4 + Math.random() * 0.6 });
+      for (var k = 0; k < 72; k++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.5, d: Math.random() * 0.7 + 0.3, vy: 0.32 + Math.random() * 0.45 });
     }
     resize(); window.addEventListener("resize", resize);
     function spawnTapSparks(x, y) {
@@ -708,6 +806,7 @@
     }
     function spawnMeteor(boost) { var spd = boost ? 7 : 4.5; meteors.push({ x: Math.random() * W * 1.2, y: -15, vx: -spd, vy: spd, len: boost ? 95 : 55, life: 1 }); }
     function triggerStarfall() { for (var sIdx = 0; sIdx < 7; sIdx++) (function (d) { setTimeout(function () { spawnMeteor(true); }, d * 220); })(sIdx); }
+    function spawnSanta() { santaObj = { x: -110, y: 45 + Math.random() * (H * 0.25), vx: 1.5 }; }
 
     var tx = 0, ty = 0, cx = 0, cy = 0;
     function onOrient(e) {
@@ -733,18 +832,36 @@
       if (lFlare) lFlare.style.transform = "translate3d(" + (cx * 10).toFixed(1) + "px," + (cy * 8).toFixed(1) + "px,0)";
       if (lCat) lCat.style.transform = "translate3d(" + (cx * 6).toFixed(1) + "px," + (cy * 5).toFixed(1) + "px,0)";
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = isNYTheme ? "rgba(220,242,255,0.72)" : "rgba(235,238,248,0.68)";
+      ctx.fillStyle = isNYTheme ? "rgba(215,240,255,0.48)" : "rgba(235,238,248,0.68)";
       for (var i = 0; i < stars.length; i++) {
         var st = stars.at(i); if (isNYTheme) { st.y += st.vy; if (st.y > H) st.y = 0; }
         var sx = ((st.x - cx * 28 * st.d) % W + W) % W, sy = ((st.y - cy * 28 * st.d) % H + H) % H;
         ctx.beginPath(); ctx.arc(sx, sy, st.r, 0, 6.283); ctx.fill();
       }
-      if (t >= nextMeteor) { spawnMeteor(false); nextMeteor = t + 3.5 + Math.random() * 3; }
-      ctx.strokeStyle = isNYTheme ? "rgba(126,232,250,0.65)" : "rgba(255,190,107,0.65)"; ctx.lineWidth = 1.5;
-      for (var m = meteors.length - 1; m >= 0; m--) {
-        var mt = meteors.at(m); mt.x += mt.vx; mt.y += mt.vy; mt.life -= 0.015;
-        if (mt.life <= 0) { meteors.splice(m, 1); continue; }
-        ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(mt.x + mt.len, mt.y - mt.len); ctx.stroke();
+      if (isNYTheme) {
+        if (!santaObj && t >= nextSanta) { spawnSanta(); nextSanta = t + 18 + Math.random() * 8; }
+        if (santaObj) {
+          santaObj.x += santaObj.vx;
+          var syPos = santaObj.y + Math.sin(t * 2.5) * 4;
+          ctx.save(); ctx.translate(santaObj.x, syPos);
+          ctx.strokeStyle = "rgba(180, 235, 255, 0.55)"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(0, 8); ctx.quadraticCurveTo(14, 10, 26, 4); ctx.moveTo(4, 8); ctx.lineTo(4, 2); ctx.lineTo(18, 2); ctx.lineTo(22, 6); ctx.stroke();
+          ctx.fillStyle = "rgba(220, 245, 255, 0.65)";
+          ctx.beginPath(); ctx.arc(11, -1, 3.2, 0, 6.283); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(26, 4); ctx.lineTo(44, 1); ctx.stroke();
+          ctx.beginPath(); ctx.arc(47, 0, 2.5, 0, 6.283); ctx.arc(60, -1, 2.5, 0, 6.283); ctx.fill();
+          ctx.fillStyle = "#ff758f"; ctx.beginPath(); ctx.arc(63, -1, 1.4, 0, 6.283); ctx.fill();
+          ctx.restore();
+          if (santaObj.x > W + 120) santaObj = null;
+        }
+      } else {
+        if (t >= nextMeteor) { spawnMeteor(false); nextMeteor = t + 3.5 + Math.random() * 3; }
+        ctx.strokeStyle = "rgba(255,190,107,0.65)"; ctx.lineWidth = 1.5;
+        for (var m = meteors.length - 1; m >= 0; m--) {
+          var mt = meteors.at(m); mt.x += mt.vx; mt.y += mt.vy; mt.life -= 0.015;
+          if (mt.life <= 0) { meteors.splice(m, 1); continue; }
+          ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(mt.x + mt.len, mt.y - mt.len); ctx.stroke();
+        }
       }
       for (var sp = tapSparks.length - 1; sp >= 0; sp--) {
         var pk = tapSparks.at(sp); pk.x += pk.vx; pk.y += pk.vy; pk.life -= 0.045;
@@ -758,17 +875,25 @@
     var tabOrder = new Array("clicker", "box", "luck", "poker", "top"), activeTabName = "clicker";
     var tabs = { clicker: "tab-clicker", box: "tab-box", luck: "tab-luck", poker: "tab-poker", top: "tab-top" };
     var navs = { clicker: "btnTabClicker", box: "btnTabBox", luck: "btnTabLuck", poker: "btnTabPoker", top: "btnTabTop" };
-    var navPillBg = document.getElementById("navPillBg");
+    var navPillBg = document.getElementById("navPillBg"), rotateToast = document.getElementById("rotateToast"), rotateShownOnce = false;
     function updateNavPill(btnEl) {
       if (!btnEl || !navPillBg) return;
       navPillBg.style.width = btnEl.offsetWidth + "px";
-      navPillBg.style.transform = "translate3d(" + (btnEl.offsetLeft - 4) + "px, 0, 0)";
+      navPillBg.style.transform = "translate3d(" + (btnEl.offsetLeft - 5) + "px, 0, 0)";
     }
     setTimeout(function () { updateNavPill(document.getElementById("btnTabClicker")); }, 60);
+
+    function showRotateHintIfPortrait() {
+      if (rotateShownOnce || window.innerWidth > window.innerHeight) return;
+      rotateShownOnce = true;
+      rotateToast.classList.add("show");
+      setTimeout(function () { rotateToast.classList.remove("show"); }, 3200);
+    }
+
     function switchTab(target) {
       if (target === activeTabName) return;
       var goRight = tabOrder.indexOf(target) > tabOrder.indexOf(activeTabName);
-      activeTabName = target; playCombClick();
+      activeTabName = target; playCombClick(); haptic("light");
       for (var k in tabs) {
         var el = document.getElementById(tabs[k]), btn = document.getElementById(navs[k]);
         if (k === target) {
@@ -778,8 +903,8 @@
           el.classList.add("active"); void el.offsetWidth; el.classList.add("visible");
         } else { btn.classList.remove("active"); el.classList.remove("active", "visible"); }
       }
-      if (target === "poker") pollPokerState();
-      if (target === "top") { renderLeaderboard(); renderMyProfile(); }
+      if (target === "poker") { pollPokerState(); showRotateHintIfPortrait(); }
+      if (target === "top") { viewedProfileUser = null; renderTopSection(); }
     }
     document.getElementById("btnTabClicker").onclick = function () { switchTab("clicker"); };
     document.getElementById("btnTabBox").onclick = function () { switchTab("box"); };
@@ -798,67 +923,136 @@
       if (tStr.indexOf("👁") !== -1 || tStr.indexOf("👀") !== -1) return "eye";
       return "";
     }
-    function renderLeaderboard() {
-      var listEl = document.getElementById("leaderList"); listEl.innerHTML = "";
+    function buildBannerSvg(mode) {
+      if (mode === "snow") {
+        return '<div class="banner-layer snow"><svg width="100%" height="100%" viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid slice"><g stroke="#a8f5ff" stroke-width="1.3" opacity="0.65"><path d="M265 10 V26 M258 14 L272 22 M272 14 L258 22"/><path d="M295 26 V44 M287 30 L303 40 M303 30 L287 40"/><path d="M235 28 V40 M230 31 L240 37 M240 31 L230 37"/></g></svg></div>';
+      }
+      if (mode === "404") {
+        return '<div class="banner-layer b404"><svg width="100%" height="100%" viewBox="0 0 320 52" preserveAspectRatio="xMaxYMid slice"><text x="308" y="34" text-anchor="end" font-family="monospace" font-weight="900" font-size="22" fill="rgba(255,209,102,0.34)" letter-spacing="3">404 // DEV</text></svg></div>';
+      }
+      return "";
+    }
+
+    var viewedProfileUser = null, btnToggleProfile = document.getElementById("btnToggleProfile");
+    function renderTopSection() {
+      var listEl = document.getElementById("leaderList"), profEl = document.getElementById("myProfileView"), headTitle = document.getElementById("topHeaderTitle");
+      if (viewedProfileUser) {
+        listEl.style.display = "none"; profEl.style.display = "block";
+        headTitle.textContent = viewedProfileUser.me ? "👤 твой профиль" : ("👤 профиль " + viewedProfileUser.n);
+        btnToggleProfile.textContent = "← к топу";
+        renderProfileCard(viewedProfileUser);
+        return;
+      }
+      listEl.style.display = "flex"; profEl.style.display = "none";
+      headTitle.textContent = "🏆 топ поглаживаний";
+      btnToggleProfile.textContent = "👤 мой профиль";
+      listEl.innerHTML = "";
       if (!leaders || !leaders.length) {
         var emptyMsg = document.createElement("div"); emptyMsg.style.cssText = "text-align:center;color:#8b8f9a;margin-top:40px;font-size:13px;";
         emptyMsg.textContent = "открой кликер из меню в боте, чтобы увидеть топ 🐾"; listEl.appendChild(emptyMsg); return;
       }
-      for (var idx = 0; idx < leaders.length; idx++) { if (leaders.at(idx).me) leaders.at(idx).c = userBalance; }
+      for (var idx = 0; idx < leaders.length; idx++) {
+        if (leaders.at(idx).me) { leaders.at(idx).c = userBalance; leaders.at(idx).av = myAvatar; if (isOwnerUser) leaders.at(idx).banner = ownerBannerMode; }
+      }
       leaders.sort(function (a, b) { return b.c - a.c; });
       var medals = new Array("🥇", "🥈", "🥉");
       for (var i = 0; i < leaders.length; i++) {
-        var item = leaders.at(i), row = document.createElement("div");
-        row.className = "leader-item" + (item.me ? " is-me" : "");
-        var left = document.createElement("div"); left.className = "leader-left";
-        var rankEl = document.createElement("div"); rankEl.className = "rank-num"; rankEl.textContent = medals.at(i) || String(i + 1);
-        var info = document.createElement("div"), nameRow = document.createElement("div"); nameRow.className = "name-row";
-        var uName = document.createElement("span"); uName.className = "user-name"; uName.textContent = item.n + (item.me ? " (ты)" : "");
-        nameRow.appendChild(uName);
-        var spType = hasSpecialBadge(item.t);
-        if (spType) {
-          var badge = document.createElement("span"); badge.className = "special-badge" + (spType === "eye" ? " eye" : ""); badge.textContent = item.t;
-          nameRow.appendChild(badge);
-        }
-        var uTitle = document.createElement("div"); uTitle.className = "user-title"; uTitle.textContent = item.t;
-        info.appendChild(nameRow); info.appendChild(uTitle); left.appendChild(rankEl); left.appendChild(info);
-        var scoreEl = document.createElement("div"); scoreEl.className = "user-score"; scoreEl.textContent = item.c + " 🐾";
-        row.appendChild(left); row.appendChild(scoreEl); listEl.appendChild(row);
+        (function (item, rankIdx) {
+          var row = document.createElement("div");
+          row.className = "leader-item" + (item.me ? " is-me" : "");
+          if (item.banner && item.banner !== "none") row.innerHTML = buildBannerSvg(item.banner);
+          row.onclick = function () { playCombClick(); viewedProfileUser = Object.assign({ rank: rankIdx + 1 }, item); renderTopSection(); };
+
+          var left = document.createElement("div"); left.className = "leader-left";
+          var rankEl = document.createElement("div"); rankEl.className = "rank-num"; rankEl.textContent = medals.at(rankIdx) || String(rankIdx + 1);
+          var info = document.createElement("div"), nameRow = document.createElement("div"); nameRow.className = "name-row";
+          if (item.online) { var od = document.createElement("span"); od.className = "online-dot"; nameRow.appendChild(od); }
+          var uName = document.createElement("span"); uName.className = "user-name"; uName.textContent = item.n + (item.me ? " (ты)" : "");
+          nameRow.appendChild(uName);
+          if (item.dev) { var dv = document.createElement("span"); dv.className = "dev-tag"; dv.textContent = "dev"; nameRow.appendChild(dv); }
+          var spType = hasSpecialBadge(item.t);
+          if (spType) {
+            var badge = document.createElement("span"); badge.className = "special-badge" + (spType === "eye" ? " eye" : ""); badge.textContent = item.t;
+            nameRow.appendChild(badge);
+          }
+          var uTitle = document.createElement("div"); uTitle.className = "user-title"; uTitle.textContent = item.t;
+          info.appendChild(nameRow); info.appendChild(uTitle); left.appendChild(rankEl); left.appendChild(info);
+          var scoreEl = document.createElement("div"); scoreEl.className = "user-score"; scoreEl.textContent = item.c + " 🐾";
+          row.appendChild(left); row.appendChild(scoreEl); listEl.appendChild(row);
+        })(leaders.at(i), i);
       }
     }
 
-    var isProfileOpen = false, btnToggleProfile = document.getElementById("btnToggleProfile");
-    function renderMyProfile() {
-      var profEl = document.getElementById("myProfileView"), myRank = "—", myTitleStr = "🐾 любитель туси", spBadge = "";
-      for (var i = 0; i < leaders.length; i++) {
-        if (leaders.at(i).me) { myRank = "#" + (i + 1); myTitleStr = leaders.at(i).t; spBadge = hasSpecialBadge(myTitleStr); break; }
-      }
-      profEl.innerHTML = "";
+    function renderProfileCard(u) {
+      var profEl = document.getElementById("myProfileView"); profEl.innerHTML = "";
       var card = document.createElement("div"); card.className = "profile-card";
-      var avBig = document.createElement("div"); avBig.className = "prof-av-big"; avBig.textContent = myAvatar;
-      var nm = document.createElement("div"); nm.style.cssText = "font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;";
-      nm.textContent = myNick;
-      if (isOwnerUser) { var devB = document.createElement("span"); devB.className = "dev-tag"; devB.textContent = "dev"; nm.appendChild(devB); }
-      if (spBadge) { var sb = document.createElement("span"); sb.className = "special-badge" + (spBadge === "eye" ? " eye" : ""); sb.textContent = myTitleStr; nm.appendChild(sb); }
-      var ttl = document.createElement("div"); ttl.style.cssText = "font-size:12px;color:var(--muted);"; ttl.textContent = myTitleStr;
-      var stats = document.createElement("div"); stats.style.cssText = "font-size:13px;font-weight:600;color:var(--rim);margin-top:4px;";
-      stats.textContent = "баланс: " + userBalance + " 🐾 • место в топе: " + myRank;
-      card.appendChild(avBig); card.appendChild(nm); card.appendChild(ttl); card.appendChild(stats); profEl.appendChild(card);
+      if (u.banner && u.banner !== "none") card.innerHTML = buildBannerSvg(u.banner);
+
+      var avBig = document.createElement("div"); avBig.className = "prof-av-big"; avBig.textContent = u.av || (u.me ? myAvatar : "🐱");
+      var nm = document.createElement("div"); nm.style.cssText = "position:relative;z-index:1;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;";
+      if (u.online) { var od = document.createElement("span"); od.className = "online-dot"; nm.appendChild(od); }
+      var nTxt = document.createElement("span"); nTxt.textContent = u.n; nm.appendChild(nTxt);
+      if (u.dev) { var devB = document.createElement("span"); devB.className = "dev-tag"; devB.textContent = "dev"; nm.appendChild(devB); }
+      var spBadge = hasSpecialBadge(u.t);
+      if (spBadge) { var sb = document.createElement("span"); sb.className = "special-badge" + (spBadge === "eye" ? " eye" : ""); sb.textContent = u.t; nm.appendChild(sb); }
+
+      var ttl = document.createElement("div"); ttl.style.cssText = "position:relative;z-index:1;font-size:11.5px;color:var(--muted);";
+      ttl.textContent = u.t + " • место #" + (u.rank || "—");
+
+      var grid = document.createElement("div"); grid.className = "prof-grid";
+      grid.innerHTML = '<div class="prof-stat-box"><div class="prof-stat-val">' + u.c + ' 🐾</div><div class="prof-stat-lbl">баланс</div></div>' +
+                       '<div class="prof-stat-box"><div class="prof-stat-val">' + (u.cases || 0) + ' 📦</div><div class="prof-stat-lbl">коробок открыто</div></div>' +
+                       '<div class="prof-stat-box"><div class="prof-stat-val">' + (u.got_404 ? '🌟 404' : '—') + '</div><div class="prof-stat-lbl">артефакт 404</div></div>' +
+                       '<div class="prof-stat-box"><div class="prof-stat-val">' + (u.online ? '🟢 в сети' : '⚪️ офлайн') + '</div><div class="prof-stat-lbl">статус</div></div>';
+
+      card.appendChild(avBig); card.appendChild(nm); card.appendChild(ttl); card.appendChild(grid);
+
+      if (u.me && isOwnerUser) {
+        var bRow = document.createElement("div"); bRow.style.cssText = "position:relative;z-index:1;display:flex;gap:5px;margin-top:4px;";
+        var bOpts = new Array({ id: "snow", lbl: "❄️ снежинки" }, { id: "404", lbl: "👾 404" }, { id: "none", lbl: "без нашивки" });
+        for (var bo = 0; bo < bOpts.length; bo++) {
+          (function (opt) {
+            var bb = document.createElement("button"); bb.type = "button"; bb.className = "phrase-pill";
+            if (ownerBannerMode === opt.id) bb.style.borderColor = "var(--rim)";
+            bb.textContent = opt.lbl;
+            bb.onclick = function () {
+              ownerBannerMode = opt.id; playCombClick();
+              syncBalanceToServer({ action: "set_banner", banner: opt.id });
+              renderProfileCard(Object.assign({}, u, { banner: opt.id }));
+            };
+            bRow.appendChild(bb);
+          })(bOpts.at(bo));
+        }
+        card.appendChild(bRow);
+      } else if (!u.me && u.uid) {
+        var respBtn = document.createElement("button"); respBtn.type = "button"; respBtn.className = "claim-btn ready-glow";
+        respBtn.style.cssText = "position:relative;z-index:1;margin-top:4px;padding:9px 12px;font-size:12px;";
+        respBtn.textContent = "🐟 оставить рыбку-респект";
+        respBtn.onclick = function () {
+          respBtn.disabled = true; respBtn.textContent = "✅ рыбка отправлена!";
+          playStarfallChord(); haptic("success");
+          syncBalanceToServer({ action: "respect", target_uid: u.uid });
+        };
+        card.appendChild(respBtn);
+      }
+      profEl.appendChild(card);
     }
+
     btnToggleProfile.onclick = function () {
-      isProfileOpen = !isProfileOpen; playCombClick();
-      document.getElementById("leaderList").style.display = isProfileOpen ? "none" : "flex";
-      document.getElementById("myProfileView").style.display = isProfileOpen ? "block" : "none";
-      document.getElementById("topHeaderTitle").textContent = isProfileOpen ? "👤 твой профиль" : "🏆 топ поглаживаний";
-      btnToggleProfile.textContent = isProfileOpen ? "← к топу" : "👤 мой профиль";
-      if (isProfileOpen) renderMyProfile();
+      playCombClick();
+      if (viewedProfileUser) { viewedProfileUser = null; renderTopSection(); return; }
+      var meObj = { uid: myUid, n: myNick, t: "🐾 любитель туси", c: userBalance, av: myAvatar, me: true, dev: isOwnerUser, online: true, banner: ownerBannerMode, rank: "—" };
+      for (var i = 0; i < leaders.length; i++) { if (leaders.at(i).me) { meObj = Object.assign({ rank: i + 1 }, leaders.at(i)); break; } }
+      viewedProfileUser = meObj;
+      renderTopSection();
     };
 
     function syncAllBalances() {
       document.getElementById("boxBalPill").textContent = "баланс: " + userBalance + " 🐾";
       document.getElementById("luckBalPill").textContent = "баланс: " + userBalance + " 🐾";
       document.getElementById("pokerBalPill").textContent = "баланс: " + userBalance + " 🐾";
-      refreshBoxUI(); refreshLuckUI(); renderLeaderboard(); if (isProfileOpen) renderMyProfile();
+      refreshBoxUI(); refreshLuckUI();
+      if (activeTabName === "top") renderTopSection();
     }
     function syncBalanceToServer(payloadObj, onDone) {
       if (pokerApiBase && myUid) {
@@ -868,6 +1062,9 @@
           body: JSON.stringify(payloadObj)
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (res) {
+            if (typeof res.is_owner === "boolean" && res.is_owner !== isOwnerUser) { isOwnerUser = res.is_owner; rebuildAvatarsDrawer(); applyGlobalTheme(isNYTheme ? "ny" : "cosmos"); }
+            if (res.owner_banner) ownerBannerMode = res.owner_banner;
+            if (res.global_theme) applyGlobalTheme(res.global_theme);
             if (typeof res.new_bal === "number") { userBalance = res.new_bal; initialBalance = res.new_bal; }
             if (res.top && res.top.length) leaders = res.top;
             syncAllBalances();
@@ -876,11 +1073,8 @@
         }).catch(function () { if (onDone) onDone(false); });
       } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
         window.Telegram.WebApp.sendData(JSON.stringify(payloadObj));
-      } else if (onDone) {
-        onDone(false);
-      }
+      } else if (onDone) onDone(false);
     }
-
     var boxItems = new Array(
       { n: "фантик", b: 2, wf: 42, wp: 15, rar: "", svg: '<svg viewBox="0 0 36 36"><polygon points="18,4 28,18 18,32 8,18" fill="none" stroke="#cfd5e6" stroke-width="1.8"/><polygon points="18,10 23,18 18,26 13,18" fill="rgba(207,213,230,0.28)"/></svg>' },
       { n: "носок", b: 3, wf: 35, wp: 15, rar: "", svg: '<svg viewBox="0 0 36 36"><path d="M14 6 H23 V19 C23 24 19 29 13 29 C9 29 7 26 9 22 C11 19 14 18 14 15 Z" fill="rgba(168,199,255,0.22)" stroke="#a8c7ff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="12" r="1.5" fill="#ffd166"/></svg>' },
@@ -919,6 +1113,26 @@
     rouletteTrack.style.transform = "translateX(-152px)";
     for (var bIdx = 0; bIdx < 6; bIdx++) rouletteTrack.appendChild(createSlotCard(boxItems.at(bIdx % boxItems.length)));
 
+    function trackRouletteClicks() {
+      var lastCell = -1;
+      function step() {
+        if (!isSpinning) return;
+        var mat = window.getComputedStyle(rouletteTrack).transform;
+        if (mat && mat !== "none") {
+          var parts = mat.split(",");
+          var txVal = parseFloat(parts.at(4)) || 0;
+          var cellIdx = Math.floor(Math.abs(txVal) / 104);
+          if (cellIdx !== lastCell) {
+            lastCell = cellIdx;
+            playCombClick();
+            haptic("light");
+          }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
     function spinBox(mode) {
       if (isSpinning || wonBoxPayload) return;
       var isPaid = mode === "paid";
@@ -934,6 +1148,7 @@
       void rouletteTrack.offsetWidth;
       rouletteTrack.style.transition = "transform 3.6s cubic-bezier(0.12, 0.88, 0.22, 1)";
       rouletteTrack.style.transform = "translateX(" + (-(winIndex * 104 + 48)) + "px)";
+      trackRouletteClicks();
 
       setTimeout(function () {
         isSpinning = false;
@@ -943,6 +1158,7 @@
         dropResult.textContent = "выпало: " + winItem.n + " (+" + winItem.b + " 🐾)";
         claimBoxBtn.disabled = false; claimBoxBtn.classList.add("ready-glow");
         claimBoxBtn.textContent = "забрать +" + winItem.b + " 🐾 в бота";
+        haptic("success");
         if (winItem.b >= 180) { playArtifactFanfare(); triggerStarfall(); } else playStarfallChord();
       }, 3700);
     }
@@ -1000,7 +1216,7 @@
         for (var idx = 0; idx < 3; idx++) {
           var stopStep = 8 + idx * 4;
           if (spinTick < stopStep) reels.at(idx).textContent = luckSymbols.at(Math.floor(Math.random() * 5));
-          else if (spinTick === stopStep) { reels.at(idx).textContent = finalSymbols.at(idx); reels.at(idx).classList.remove("spinning"); playCombClick(); }
+          else if (spinTick === stopStep) { reels.at(idx).textContent = finalSymbols.at(idx); reels.at(idx).classList.remove("spinning"); playCombClick(); haptic("light"); }
         }
         if (spinTick >= 17) {
           clearInterval(spinTimer); isLuckSpinning = false;
@@ -1009,14 +1225,14 @@
             userBalance += bet * 5;
             for (var w = 0; w < 3; w++) reels.at(w).classList.add("win");
             luckResult.textContent = "🔥 ТРОЙНОЕ x5! +" + (bet * 5) + " 🐾";
-            playArtifactFanfare(); triggerStarfall();
+            playArtifactFanfare(); triggerStarfall(); haptic("success");
           } else if (s0 === s1 || s1 === s2 || s0 === s2) {
             userBalance += bet * 2;
             if (s0 === s1) { reels.at(0).classList.add("win"); reels.at(1).classList.add("win"); }
             else if (s1 === s2) { reels.at(1).classList.add("win"); reels.at(2).classList.add("win"); }
             else { reels.at(0).classList.add("win"); reels.at(2).classList.add("win"); }
             luckResult.textContent = "✨ УДВОЕНИЕ x2! +" + (bet * 2) + " 🐾";
-            playStarfallChord();
+            playStarfallChord(); haptic("success");
           } else {
             luckResult.textContent = "😿 мимо! -" + bet + " 🐾";
           }
@@ -1036,7 +1252,7 @@
     var quickPhrases = new Array("ну что, погнали?", "чёт мутишь... 👀", "ой, да ладно!", "туся всё видит 🐾", "сильно сыграно", "не торопи, я думаю...");
     var commonAvatars = new Array("🐱", "🐈‍⬛", "🦊", "🐺", "🐼", "🦝", "🦉", "👽");
     var throwEmojis = new Array("🍅", "🔥", "😹", "👏", "❤️", "🐟");
-    var seenThrowIds = new Array();
+    var seenThrowIds = new Array(), prevTurnUid = 0;
 
     var phrasesDrawer = document.getElementById("phrasesDrawer"), avatarsDrawer = document.getElementById("avatarsDrawer"), emojiTargetDrawer = document.getElementById("emojiTargetDrawer");
     for (var qp = 0; qp < quickPhrases.length; qp++) {
@@ -1074,6 +1290,15 @@
     document.getElementById("btnToggleAvatars").onclick = function () {
       playCombClick(); phrasesDrawer.classList.remove("open"); emojiTargetDrawer.classList.remove("open");
       rebuildAvatarsDrawer(); avatarsDrawer.classList.toggle("open");
+    };
+    document.getElementById("btnInviteFriend").onclick = function () {
+      playCombClick(); haptic("light");
+      var shareUrl = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent("https://" + "t.me" + "/" + botUser) + "&text=" + encodeURIComponent("залетай в холдем туси, я уже за покерным столом 🃏🐾");
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, "_blank");
+      }
     };
 
     function openThrowPicker(targetSeat) {
@@ -1119,9 +1344,12 @@
 
     function renderPokerTable(st) {
       if (!st) return;
-      if (typeof st.is_owner === "boolean" && st.is_owner !== isOwnerUser) { isOwnerUser = st.is_owner; rebuildAvatarsDrawer(); }
+      if (typeof st.is_owner === "boolean" && st.is_owner !== isOwnerUser) { isOwnerUser = st.is_owner; rebuildAvatarsDrawer(); applyGlobalTheme(isNYTheme ? "ny" : "cosmos"); }
       if (st.top && st.top.length) leaders = st.top;
       if (typeof st.my_bal === "number") { userBalance = st.my_bal; initialBalance = st.my_bal; syncAllBalances(); }
+
+      if (st.turn_uid === myUid && prevTurnUid !== myUid) haptic("medium");
+      prevTurnUid = st.turn_uid || 0;
 
       var phaseNames = { waiting: "ожидание", preflop: "префлоп", flop: "флоп", turn: "тёрн", river: "ривер", showdown: "вскрытие" };
       pokerPotEl.textContent = "банк: " + st.pot + " 🐾 • " + (phaseNames[st.phase] || st.phase) + (st.turn_uid ? (" • ⏱ " + st.time_left + "с") : "");
@@ -1222,34 +1450,44 @@
     setInterval(function () { if (activeTabName === "poker") pollPokerState(); }, 1600);
     pollPokerState();
     syncAllBalances();
+    syncBalanceToServer({ action: "ping" });
 
     var scoreSlot = document.getElementById("scoreSlot"), quoteEl = document.getElementById("quote"),
         catBtn = document.getElementById("catBtn"), claimBtn = document.getElementById("claimBtn"),
         pctText = document.getElementById("pctText"), limitText = document.getElementById("limitText"),
         purrWaveEl = document.getElementById("purrWave");
-    var count = 0, MAX_PER_SESSION = 100, mIdx = 0;
+    var count = 0, MAX_PER_SESSION = 100, mIdx = 0, quoteTimer = null;
     var phrases = new Array("ладно, продолжай, мне нравится...", "только этому наглому мультику не рассказывай", "о да, прямо за ушком, не останавливайся", "мур-мур... ты неплохо справляешься", "ошибка 404: предел милоты не найден");
     var modes = isNYTheme
       ? new Array({ rim: "#7ee8fa", label: "tusya · winter 2027" }, { rim: "#ffd166", label: "tusya · holiday 404" }, { rim: "#ff758f", label: "tusya · santa cat" })
       : new Array({ rim: "#ffbe6b", label: "tusya · 404.0 hz" }, { rim: "#b892ff", label: "tusya · 528.4 hz" }, { rim: "#70d6ff", label: "tusya · 174.2 hz" });
+
+    function setSmoothQuote(newTxt) {
+      if (quoteEl.textContent === newTxt) return;
+      if (quoteTimer) clearTimeout(quoteTimer);
+      quoteEl.classList.add("fading");
+      quoteTimer = setTimeout(function () {
+        quoteEl.textContent = newTxt;
+        quoteEl.classList.remove("fading");
+      }, 210);
+    }
 
     function switchCosmicMode() {
       mIdx = (mIdx + 1) % modes.length;
       document.documentElement.style.setProperty("--rim", modes.at(mIdx).rim);
       document.getElementById("modeName").textContent = modes.at(mIdx).label;
     }
-    if (isNYTheme) {
-      document.documentElement.style.setProperty("--rim", modes.at(0).rim);
-      document.getElementById("modeName").textContent = modes.at(0).label;
-    }
 
     catBtn.onclick = function (e) {
       if (count >= MAX_PER_SESSION) {
-        quoteEl.textContent = "туся замурчалась на 100% — забирай очки в бота";
+        setSmoothQuote("туся замурчалась на 100% — забирай очки в бота");
         triggerGhostPawKnocks();
         return;
       }
       count++;
+      if (count === 1 && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.enableClosingConfirmation) {
+        try { window.Telegram.WebApp.enableClosingConfirmation(); } catch (err) {}
+      }
       scoreSlot.textContent = String(count);
       scoreSlot.classList.remove("pop"); void scoreSlot.offsetWidth; scoreSlot.classList.add("pop");
       setTimeout(function () { scoreSlot.classList.remove("pop"); }, 140);
@@ -1261,6 +1499,7 @@
       spawnTapSparks(e.clientX || (W / 2), e.clientY || (H / 2));
       updatePurrWave(count);
       playCombClick();
+      haptic("light");
 
       limitText.textContent = "лимит: " + count + " / " + MAX_PER_SESSION;
       pctText.textContent = count + "%";
@@ -1275,12 +1514,9 @@
         triggerGhostPawKnocks();
         cardEl.classList.add("supernova");
         claimBtn.classList.add("ready-glow");
-        quoteEl.textContent = "✨ 100% мурчания! туся стучит лапкой по стеклу";
+        setSmoothQuote("✨ 100% мурчания! туся стучит лапкой по стеклу");
       } else if (count === 1 || count % 15 === 0) {
-        quoteEl.textContent = phrases.at(Math.floor(Math.random() * phrases.length));
-      }
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-        window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
+        setSmoothQuote(phrases.at(Math.floor(Math.random() * phrases.length)));
       }
     };
 
@@ -1290,9 +1526,13 @@
       count = 0; scoreSlot.textContent = "0"; updatePurrWave(0); pctText.textContent = "0%"; limitText.textContent = "лимит: 0 / 100";
       cardEl.classList.remove("supernova"); claimBtn.classList.remove("ready-glow");
       claimBtn.disabled = true; claimBtn.textContent = "зачисляем...";
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.disableClosingConfirmation) {
+        try { window.Telegram.WebApp.disableClosingConfirmation(); } catch (err) {}
+      }
       syncBalanceToServer({ action: "clicker_claim", pets: claimed }, function (ok) {
         if (ok) {
           claimBtn.textContent = "✅ +" + claimed + " 🐾 зачислено!";
+          haptic("success");
         } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
           window.Telegram.WebApp.sendData(JSON.stringify({ action: "clicker_claim", pets: claimed }));
         }
