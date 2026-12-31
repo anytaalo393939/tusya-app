@@ -801,18 +801,28 @@
       if (!myUid && tgU.id) myUid = tgU.id;
       if (tgU.first_name) myNick = tgU.first_name.slice(0, 14);
     }
-    function loadGitHubConfig() {
-      fetch("config.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (cfg) {
+        function loadGitHubConfig() {
+      var rawUrl = atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2FueXRhYWxvMzkzOTM5L3R1c3lhLWFwcC9tYWluL2NvbmZpZy5qc29u") + "?t=" + Date.now();
+      fetch(rawUrl).then(function (r) { return r.json(); }).then(function (cfg) {
         if (cfg) {
           if (cfg.api) pokerApiBase = cfg.api;
+          if (!myUid && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+            myUid = window.Telegram.WebApp.initDataUnsafe.user.id || 0;
+            if (window.Telegram.WebApp.initDataUnsafe.user.first_name) myNick = window.Telegram.WebApp.initDataUnsafe.user.first_name.slice(0, 14);
+          }
           if (cfg.owner_id && myUid === Number(cfg.owner_id)) isOwnerUser = true;
           if (cfg.theme) applyGlobalTheme(cfg.theme);
-          syncBalanceToServer({ action: "ping" });
-          pollPokerState();
+          if (myUid) {
+            syncBalanceToServer({ action: "ping" });
+            pollPokerState();
+          } else {
+            setTimeout(loadGitHubConfig, 400);
+          }
         }
-      }).catch(function () {});
+      }).catch(function () { setTimeout(loadGitHubConfig, 1200); });
     }
     loadGitHubConfig();
+
 
     function applyGlobalTheme(themeName) {
       isNYTheme = (themeName === "ny");
