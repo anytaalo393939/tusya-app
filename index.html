@@ -10,9 +10,10 @@
       --ink: #eef0f6;
       --muted: #8b8f9a;
       --line: rgba(255, 255, 255, 0.085);
-      --glass: rgba(14, 16, 24, 0.88);
+      --glass: rgba(14, 16, 24, 0.9);
       --rim: #ffbe6b;
       --ease-tg: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
     }
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body { height: 100%; }
@@ -21,7 +22,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased; overflow: hidden;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 12px 14px 84px;
+      padding: calc(10px + var(--safe-top)) 14px 86px;
     }
     #space { position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none; }
     .glow {
@@ -29,28 +30,19 @@
       filter: blur(80px); opacity: 0.28; background: radial-gradient(circle, #3a4a6b 0%, transparent 65%); top: -20vmax; left: -15vmax;
     }
     .glow.b { background: radial-gradient(circle, #6b523a 0%, transparent 65%); top: auto; left: auto; bottom: -22vmax; right: -15vmax; opacity: 0.24; }
-    .wm, .hint { position: fixed; z-index: 3; top: 12px; font-size: 11px; color: rgba(255, 255, 255, 0.22); pointer-events: none; transition: opacity 0.6s ease; }
+    .wm, .hint { position: fixed; z-index: 3; top: calc(10px + var(--safe-top)); font-size: 11px; color: rgba(255, 255, 255, 0.22); pointer-events: none; transition: opacity 0.6s ease; }
     .hint { left: 16px; letter-spacing: 0.5px; }
     .wm { right: 16px; letter-spacing: 2px; text-transform: lowercase; }
 
     .card {
-      position: relative; z-index: 2; width: min(416px, 100%); max-height: calc(100vh - 98px);
+      position: relative; z-index: 2; width: min(416px, 100%);
+      height: min(548px, calc(100vh - 102px - var(--safe-top)));
       padding: 15px 15px 13px; border-radius: 28px; background: var(--glass); border: 1px solid var(--line);
       box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex; flex-direction: column; overflow: hidden;
       will-change: transform; transition: transform 0.14s ease-out, box-shadow 0.5s ease;
     }
     .card.supernova { box-shadow: 0 28px 75px -15px rgba(255, 190, 107, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-
-    .rotate-toast {
-      position: absolute; top: 48px; left: 50%; transform: translateX(-50%) translateY(-6px);
-      background: rgba(16, 20, 32, 0.94); border: 1px solid rgba(255, 190, 107, 0.42);
-      color: #f4f6fa; font-size: 11px; padding: 6px 13px; border-radius: 999px;
-      white-space: nowrap; z-index: 25; pointer-events: none;
-      opacity: 0; transition: opacity 0.5s ease, transform 0.5s var(--ease-tg);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
-    }
-    .rotate-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .ghost-paw-wrap {
       position: absolute; top: 8px; right: 10px; width: 66px; height: 66px;
@@ -70,7 +62,7 @@
       100% { opacity: 0; transform: scale(1.85); }
     }
 
-    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px; position: relative; z-index: 2; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px; position: relative; z-index: 2; flex-shrink: 0; }
     .top-left-group { display: flex; align-items: center; gap: 5px; }
     .pill-id {
       font-size: 11px; font-weight: 600; letter-spacing: 2px; color: rgba(232, 233, 238, 0.78);
@@ -87,7 +79,7 @@
       text-align: center; font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(14px, 4vw, 17px); letter-spacing: 0.28em; padding-left: 0.28em;
       color: #f5f5f7; margin-bottom: 8px; display: flex; justify-content: center; gap: 1px;
-      position: relative; z-index: 3; min-height: 22px;
+      position: relative; z-index: 3; min-height: 22px; flex-shrink: 0;
     }
     .t-char {
       display: inline-block; will-change: transform, opacity;
@@ -97,21 +89,23 @@
       transition: opacity 1.25s ease, transform 0.9s var(--ease-tg), text-shadow 1.25s ease;
     }
 
-    .tab-viewport { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .tab-viewport { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
     .tab-content {
-      display: none; flex-direction: column; flex: 1; min-height: 0;
-      opacity: 0; transform: translate3d(16px, 0, 0);
-      transition: opacity 0.25s ease, transform 0.28s var(--ease-tg);
+      display: none; flex-direction: column; flex: 1; min-height: 0; justify-content: space-between;
+      opacity: 0; transform: translate3d(14px, 0, 0);
+      transition: opacity 0.24s ease, transform 0.26s var(--ease-tg);
     }
-    .tab-content.from-left { transform: translate3d(-16px, 0, 0); }
+    .tab-content.from-left { transform: translate3d(-14px, 0, 0); }
     .tab-content.active { display: flex; }
     .tab-content.visible { opacity: 1; transform: translate3d(0, 0, 0); }
 
-    .counter-block { text-align: center; margin-bottom: 8px; }
+    .clicker-layout { display: flex; flex-direction: column; flex: 1; min-height: 0; justify-content: space-between; }
+    .clicker-side { display: flex; flex-direction: column; }
+    .counter-block { text-align: center; margin-bottom: 6px; }
     .counter-label { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
     .counter-value {
-      font-size: 44px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
-      margin: 2px 0 4px; font-variant-numeric: tabular-nums; height: 50px;
+      font-size: 42px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin: 2px 0 4px; font-variant-numeric: tabular-nums; height: 48px;
     }
     .score-slot {
       display: inline-block; min-width: 32px; will-change: transform;
@@ -129,22 +123,22 @@
     .tusya-quote.fading { opacity: 0; transform: translate3d(0, 4px, 0); }
 
     .art-box {
-      position: relative; width: 100%; aspect-ratio: 16 / 9.2; border-radius: 20px; overflow: hidden;
+      position: relative; width: 100%; flex: 1; min-height: 150px; border-radius: 20px; overflow: hidden;
       background: #040509; border: 1px solid rgba(255, 255, 255, 0.09);
       cursor: pointer; will-change: transform; transition: transform 0.13s ease, border-color 0.2s ease;
     }
     .art-box.tap-bounce { transform: scale3d(0.968, 0.968, 1); border-color: var(--rim); }
     .art-box svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 
-    .bottom-block { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .bottom-block { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .purr-box {
       background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line); border-radius: 16px;
-      padding: 10px 14px 11px; display: flex; flex-direction: column; gap: 8px;
+      padding: 9px 14px 10px; display: flex; flex-direction: column; gap: 7px;
     }
     .purr-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
     .purr-label { color: #9ea4b2; }
     .purr-pct { color: #f4f6fa; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .purr-wave { display: flex; align-items: center; justify-content: space-between; gap: 2.5px; height: 20px; transition: transform 0.13s ease; }
+    .purr-wave { display: flex; align-items: center; justify-content: space-between; gap: 2.5px; height: 18px; transition: transform 0.13s ease; }
     .purr-wave.pulse-wave { transform: scaleY(1.16); }
     .p-bar { flex: 1; border-radius: 99px; background: rgba(255, 255, 255, 0.16); transition: background-color 0.2s ease; }
     .p-bar.filled { background: var(--rim); }
@@ -159,7 +153,7 @@
     .claim-btn:active:not(:disabled) { transform: scale(0.98); }
     .claim-btn:disabled { opacity: 0.38; cursor: default; background: rgba(255, 255, 255, 0.025); border-color: var(--line); }
 
-    .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-shrink: 0; }
     .box-title { font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink); }
     .bal-pill {
       font-size: 11px; font-weight: 600; color: var(--rim); padding: 4px 10px;
@@ -167,9 +161,9 @@
       font-variant-numeric: tabular-nums;
     }
     .roulette-window {
-      position: relative; width: 100%; height: 118px; border-radius: 20px; overflow: hidden;
+      position: relative; width: 100%; height: 128px; border-radius: 20px; overflow: hidden;
       background: rgba(4, 5, 9, 0.92); border: 1px solid rgba(255, 255, 255, 0.11);
-      display: flex; align-items: center; margin-bottom: 9px;
+      display: flex; align-items: center; margin-bottom: 9px; flex-shrink: 0;
     }
     .roulette-window::before, .roulette-window::after { content: ""; position: absolute; top: 0; bottom: 0; width: 48px; z-index: 3; pointer-events: none; }
     .roulette-window::before { left: 0; background: linear-gradient(90deg, #06080e 15%, transparent); }
@@ -180,7 +174,7 @@
     }
     .roulette-track { display: flex; align-items: center; gap: 8px; padding-left: 50%; will-change: transform; }
     .r-slot {
-      width: 96px; height: 94px; flex-shrink: 0; border-radius: 16px;
+      width: 96px; height: 100px; flex-shrink: 0; border-radius: 16px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       padding: 6px; text-align: center; position: relative; overflow: hidden;
@@ -205,14 +199,14 @@
     .r-val { font-size: 11px; font-weight: 700; color: var(--rim); }
 
     .drop-result {
-      text-align: center; min-height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; min-height: 38px; display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); border-radius: 14px;
       padding: 5px 10px; margin-bottom: 8px; font-size: 11.5px; color: #cfd3de;
     }
     .box-actions { display: flex; flex-direction: column; gap: 7px; }
     .box-btn-row { display: flex; gap: 8px; }
     .box-open-btn {
-      flex: 1; padding: 11px 10px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.14);
+      flex: 1; padding: 12px 10px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.06); color: var(--ink);
       font-size: 12px; font-weight: 600; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -222,28 +216,28 @@
     .box-sub { font-size: 10px; color: var(--muted); font-weight: 500; }
 
     .reels-frame {
-      display: flex; gap: 8px; padding: 10px; border-radius: 20px;
+      display: flex; gap: 8px; padding: 12px; border-radius: 20px;
       background: rgba(4, 5, 9, 0.9); border: 1px solid rgba(255, 255, 255, 0.11); margin-bottom: 8px;
     }
     .reel-col {
-      flex: 1; height: 88px; border-radius: 15px;
+      flex: 1; height: 96px; border-radius: 15px;
       background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex; align-items: center; justify-content: center; font-size: 36px;
+      display: flex; align-items: center; justify-content: center; font-size: 38px;
     }
     .reel-col.spinning { transform: scale(0.95); border-color: rgba(255, 255, 255, 0.22); }
     .reel-col.win { border-color: var(--rim); background: rgba(255, 190, 107, 0.14); transform: scale(1.04); }
     .bet-row { display: flex; gap: 6px; margin-bottom: 8px; }
     .bet-chip {
-      flex: 1; padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line);
+      flex: 1; padding: 9px 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line);
       color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
     }
     .bet-chip.active { color: var(--ink); border-color: var(--rim); background: rgba(255, 190, 107, 0.12); }
     .bet-chip.allin { color: var(--rim); }
     .bet-chip:disabled { opacity: 0.35; cursor: default; }
 
-    /* ПОКЕР (ДУРАК ОНЛАЙН СТАЙЛ) */
+    /* ПОКЕР (ПРИГЛУШЁННЫЕ КНОПКИ И ОВАЛЬНЫЙ СТОЛ) */
     .durak-arena {
-      position: relative; width: 100%; height: 224px; border-radius: 22px; margin-bottom: 7px;
+      position: relative; width: 100%; flex: 1; min-height: 210px; border-radius: 22px; margin-bottom: 7px;
       background: radial-gradient(ellipse at 50% 48%, rgba(24, 68, 54, 0.55) 0%, rgba(10, 26, 24, 0.85) 62%, rgba(5, 7, 12, 0.96) 100%);
       border: 1px solid rgba(255, 255, 255, 0.12); overflow: hidden;
     }
@@ -269,10 +263,7 @@
     .p-card.red { color: #d92b4b; }
     .p-card.empty { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.16); color: transparent; box-shadow: none; }
 
-    .seat-node {
-      position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      z-index: 4; cursor: pointer;
-    }
+    .seat-node { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 4; cursor: pointer; }
     .seat-node.pos-bottom { bottom: 5px; left: 50%; transform: translateX(-50%); }
     .seat-node.pos-top { top: 5px; left: 50%; transform: translateX(-50%); }
     .seat-node.pos-left { top: 46%; left: 6px; transform: translateY(-50%); }
@@ -312,10 +303,10 @@
     }
     .seat-node.pos-top .chat-bubble { bottom: auto; top: 104%; }
 
-    .poker-quick-bar { display: flex; gap: 5px; margin-bottom: 6px; align-items: center; justify-content: space-between; }
+    .poker-quick-bar { display: flex; gap: 5px; margin-bottom: 6px; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .pq-chip {
-      padding: 5px 9px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line);
-      color: var(--ink); font-size: 11px; cursor: pointer;
+      padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted); font-size: 10px; cursor: pointer;
     }
     .drawer-box {
       display: none; flex-wrap: wrap; gap: 5px; padding: 7px; border-radius: 14px;
@@ -323,55 +314,63 @@
     }
     .drawer-box.open { display: flex; }
     .phrase-pill {
-      padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.06);
-      border: 1px solid var(--line); color: #e2e5ef; font-size: 10.5px; cursor: pointer;
+      padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line); color: #d5d8e2; font-size: 10.5px; cursor: pointer;
     }
     .av-pick-btn {
-      width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.06);
-      border: 1px solid var(--line); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .av-pick-btn.selected { border-color: var(--rim); background: rgba(255,190,107,0.18); }
 
     .flying-emoji {
-      position: fixed; font-size: 26px; z-index: 99; pointer-events: none;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      position: fixed; font-size: 28px; z-index: 99; pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
-    .poker-ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .poker-ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
     .pk-btn {
       padding: 9px 8px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.14);
       background: rgba(255,255,255,0.06); color: var(--ink); font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
     .pk-btn.gold { border-color: var(--rim); color: var(--rim); background: rgba(255,190,107,0.1); }
     .pk-btn.danger { border-color: rgba(255, 107, 107, 0.35); color: #ff8fa3; }
+    .pk-btn.subtle { background: rgba(255,255,255,0.03); border-color: var(--line); color: var(--muted); font-weight: 500; }
     .pk-btn:disabled { opacity: 0.35; cursor: default; }
 
-    .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
-    .top-title { font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; }
+    /* ТОП С ПРОКРУТКОЙ, ПРОФИЛИ И ДЕЛИКАТНЫЕ НАШИВКИ ВТОРОГО ПЛАНА */
+    .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-shrink: 0; }
+    .top-title { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; }
     .profile-toggle-btn {
-      font-size: 11px; font-weight: 600; color: var(--rim); background: rgba(255, 190, 107, 0.1);
-      border: 1px solid rgba(255, 190, 107, 0.35); padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      font-size: 11.5px; font-weight: 600; color: var(--rim); background: rgba(255, 190, 107, 0.1);
+      border: 1px solid rgba(255, 190, 107, 0.35); padding: 5px 11px; border-radius: 999px; cursor: pointer;
     }
-    .leader-list { width: 100%; flex: 1; max-height: 285px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .leader-list {
+      width: 100%; flex: 1; min-height: 0;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
+    }
     .leader-item {
-      position: relative; overflow: hidden;
-      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line);
-      padding: 9px 12px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      position: relative; overflow: hidden; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+      padding: 11px 13px; border-radius: 17px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer;
     }
-    .leader-item.is-me { border-color: var(--rim); background: rgba(255, 255, 255, 0.07); }
+    .leader-item.is-me { border-color: var(--rim); background: rgba(255, 255, 255, 0.075); }
     .banner-layer {
-      position: absolute; inset: 0; pointer-events: none; z-index: 0;
-      -webkit-mask-image: linear-gradient(90deg, transparent 8%, rgba(0,0,0,0.45) 42%, #000 100%);
-      mask-image: linear-gradient(90deg, transparent 8%, rgba(0,0,0,0.45) 42%, #000 100%);
+      position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0.55;
+      -webkit-mask-image: linear-gradient(90deg, transparent 14%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.85) 100%);
+      mask-image: linear-gradient(90deg, transparent 14%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.85) 100%);
     }
-    .banner-layer.snow { background: linear-gradient(90deg, transparent, rgba(101, 214, 255, 0.22)); }
-    .banner-layer.b404 { background: linear-gradient(90deg, transparent, rgba(255, 209, 102, 0.24)); }
+    .banner-layer.snow { background: linear-gradient(90deg, transparent, rgba(101, 214, 255, 0.16)); }
+    .banner-layer.b404 { background: linear-gradient(90deg, transparent, rgba(255, 209, 102, 0.18)); }
     .leader-left, .user-score { position: relative; z-index: 1; }
-    .leader-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .rank-num { font-size: 13px; font-weight: 700; width: 22px; text-align: center; flex-shrink: 0; }
+    .leader-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .rank-num { font-size: 14px; font-weight: 700; width: 24px; text-align: center; flex-shrink: 0; }
     .name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; flex-shrink: 0; }
-    .user-name { font-size: 12.5px; font-weight: 600; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .status-dot.on { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .status-dot.off { background: #6b7280; opacity: 0.75; }
+    .user-name { font-size: 13.5px; font-weight: 600; }
     .special-badge {
       font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
       background: rgba(126, 232, 250, 0.14); border: 1px solid rgba(126, 232, 250, 0.45);
@@ -381,30 +380,32 @@
       background: rgba(255, 190, 107, 0.16); border-color: rgba(255, 190, 107, 0.5);
       color: #ffd996; box-shadow: 0 0 10px rgba(255, 190, 107, 0.28);
     }
-    .user-title { font-size: 10.5px; color: var(--muted); }
-    .user-score { font-size: 13px; font-weight: 600; color: var(--rim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .user-title { font-size: 11px; color: var(--muted); }
+    .user-score { font-size: 13.5px; font-weight: 600; color: var(--rim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
     .profile-card {
       position: relative; overflow: hidden;
       background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 190, 107, 0.3);
-      border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+      border-radius: 20px; padding: 13px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
     }
     .prof-av-big {
       position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 50%; font-size: 28px;
       background: rgba(16, 18, 28, 0.9); border: 2px solid var(--rim);
       display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(255,190,107,0.28);
     }
-    .prof-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; margin-top: 2px; }
-    .prof-stat-box { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px; }
-    .prof-stat-val { font-size: 13px; font-weight: 700; color: var(--rim); }
+    .prof-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; width: 100%; margin-top: 2px; }
+    .prof-stat-box { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 12px; padding: 7px 5px; }
+    .prof-stat-val { font-size: 12px; font-weight: 700; color: var(--rim); }
     .prof-stat-lbl { font-size: 9.5px; color: var(--muted); }
+    .prof-av-strip { position: relative; z-index: 1; display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
 
-    .card-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #6a6e78; letter-spacing: 1.5px; text-transform: uppercase; }
+    .card-foot { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #6a6e78; letter-spacing: 1.5px; text-transform: uppercase; flex-shrink: 0; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rim); box-shadow: 0 0 10px var(--rim); }
 
+    /* НИЖНЯЯ НАВИГАЦИЯ С АКЦЕНТНЫМ ПОКЕРОМ ПО ЦЕНТРУ */
     .bottom-nav {
       position: fixed; z-index: 4; left: 50%; bottom: 14px; transform: translateX(-50%);
-      display: flex; gap: 3px; padding: 5px; border-radius: 999px;
+      display: flex; align-items: center; gap: 3px; padding: 5px; border-radius: 999px;
       background: rgba(16, 18, 26, 0.95); border: 1px solid var(--line); max-width: 97vw;
     }
     .nav-pill-bg {
@@ -413,22 +414,59 @@
       transition: transform 0.28s var(--ease-tg), width 0.28s var(--ease-tg); pointer-events: none; z-index: 0;
     }
     .nav-btn {
-      position: relative; z-index: 1; padding: 10px 10px; border-radius: 999px; border: none; background: transparent;
-      color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
-      transition: color 0.2s ease;
+      position: relative; z-index: 1; padding: 10px 9px; border-radius: 999px; border: none; background: transparent;
+      color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .nav-btn.center-poker {
+      padding: 12px 13px; font-size: 11px; font-weight: 700; color: var(--rim);
+      margin-top: -5px; background: rgba(255, 190, 107, 0.1); border: 1px solid rgba(255, 190, 107, 0.35);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
     }
     .nav-btn.active { color: var(--ink); }
+    .nav-btn.center-poker.active { background: rgba(255, 190, 107, 0.22); border-color: var(--rim); color: #fff; }
 
+    /* АЛЬБОМНЫЙ РЕЖИМ (LANDSCAPE) С ФИКСИРОВАННОЙ ВЫСОТОЙ */
     @media (orientation: landscape) and (max-height: 540px) {
-      body { padding: 8px 14px 58px; }
+      body { padding: 6px 14px 56px; }
       .wm, .hint { display: none; }
-      .card { width: min(760px, 96vw); max-height: calc(100vh - 68px); padding: 10px 14px; border-radius: 22px; }
-      .poster-title { font-size: 13px; margin-bottom: 4px; min-height: 16px; }
-      .durak-arena { height: 175px; }
-      .p-card { width: 32px; height: 44px; font-size: 12px; }
-      .av-circle { width: 42px; height: 42px; font-size: 21px; }
-      .bottom-nav { bottom: 8px; padding: 3px; }
-      .nav-btn { padding: 7px 12px; font-size: 10px; }
+      .card { width: min(820px, 96vw); height: calc(100vh - 64px); padding: 9px 14px; border-radius: 22px; transform: none !important; }
+      .card-top { margin-bottom: 3px; }
+      .poster-title { font-size: 12px; margin-bottom: 4px; min-height: 15px; }
+      .card-foot { display: none; }
+
+      .clicker-layout { flex-direction: row; gap: 12px; align-items: stretch; }
+      .clicker-side { flex: 1; justify-content: space-between; }
+      .counter-block { margin-bottom: 2px; }
+      .counter-value { font-size: 32px; height: 36px; margin: 0; }
+      .quote-wrap { min-height: 24px; }
+      .tusya-quote { font-size: 10.5px; padding: 3px 10px; }
+      .art-box { flex: 1.15; aspect-ratio: auto; height: 100%; min-height: 140px; }
+      .bottom-block { margin-top: 4px; gap: 5px; }
+      .purr-box { padding: 6px 10px; gap: 4px; }
+      .purr-wave { height: 14px; }
+      .claim-btn { padding: 8px 10px; font-size: 11.5px; }
+
+      .roulette-window { height: 86px; margin-bottom: 5px; }
+      .r-slot { height: 74px; }
+      .drop-result { min-height: 28px; padding: 3px 8px; margin-bottom: 5px; }
+      .box-open-btn { padding: 7px 8px; }
+
+      .reel-col { height: 64px; font-size: 28px; }
+      .bet-row { margin-bottom: 5px; }
+      .bet-chip { padding: 5px 4px; }
+
+      .durak-arena { min-height: 140px; margin-bottom: 4px; }
+      .p-card { width: 32px; height: 42px; font-size: 12px; }
+      .av-circle { width: 36px; height: 36px; font-size: 18px; }
+      .pk-btn { padding: 6px 8px; font-size: 11px; }
+
+      .leader-list { gap: 5px; }
+      .leader-item { padding: 7px 10px; }
+
+      .bottom-nav { bottom: 6px; padding: 3px; }
+      .nav-btn { padding: 6px 10px; font-size: 9.5px; }
+      .nav-btn.center-poker { padding: 8px 12px; font-size: 10.5px; margin-top: -3px; }
     }
   </style>
 </head>
@@ -440,8 +478,6 @@
   <div class="wm">by 404</div>
 
   <main class="card" id="card">
-    <div class="rotate-toast" id="rotateToast">📱 поверни экран горизонтально для большого стола</div>
-
     <div class="ghost-paw-wrap" id="ghostPaw">
       <div class="paw-ring" id="pawRing"></div>
       <svg viewBox="0 0 80 80">
@@ -457,8 +493,7 @@
       <div class="top-left-group">
         <span class="pill-id">404</span>
         <button type="button" class="icon-pill-btn" id="soundBtn">🔊</button>
-        <button type="button" class="icon-pill-btn" id="fsBtn" title="во весь экран">⛶</button>
-        <button type="button" class="icon-pill-btn" id="themeToggleBtn" style="display:none;">🎄 зима</button>
+        <button type="button" class="icon-pill-btn" id="themeToggleBtn" style="display:none;">🎄</button>
       </div>
       <span class="freq" id="limitText">лимит: 0 / 100</span>
     </div>
@@ -466,78 +501,7 @@
     <div class="poster-title" id="posterTitle">TUSYASTELLAR</div>
 
     <div class="tab-viewport">
-      <div class="tab-content active visible" id="tab-clicker">
-        <div class="counter-block">
-          <div class="counter-label">наглажено за сеанс</div>
-          <div class="counter-value"><span class="score-slot" id="scoreSlot">0</span><span>🐾</span></div>
-          <div class="quote-wrap"><div class="tusya-quote" id="quote">туся пристально смотрит и ждёт...</div></div>
-        </div>
-
-        <div class="art-box" id="catBtn">
-          <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fff" /><stop offset="22%" stop-color="#fff0cc" stop-opacity="0.85" />
-                <stop offset="55%" stop-color="var(--rim)" stop-opacity="0.28" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
-              </radialGradient>
-              <radialGradient id="rainbowG" cx="42%" cy="52%" r="52%">
-                <stop offset="0%" stop-color="#ff9e6d" stop-opacity="0.24" /><stop offset="40%" stop-color="#9b72ff" stop-opacity="0.18" />
-                <stop offset="75%" stop-color="#5ce1e6" stop-opacity="0.1" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="beamG" x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.65" /><stop offset="65%" stop-color="#fff" stop-opacity="0.25" /><stop offset="100%" stop-color="#fff" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <rect width="400" height="250" fill="#040509" />
-            <ellipse cx="165" cy="130" rx="155" ry="120" fill="url(#rainbowG)" />
-            <g id="lStars">
-              <circle cx="52" cy="40" r="1.2" fill="#fff" opacity="0.75" /><circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity="0.85" />
-              <circle cx="240" cy="44" r="1.1" fill="#fff" opacity="0.65" /><circle cx="355" cy="36" r="1.4" fill="#fff" opacity="0.8" />
-            </g>
-            <g id="lSun"><circle cx="322" cy="115" r="95" fill="url(#sunG)" /><circle cx="322" cy="115" r="16" fill="#fff" /></g>
-            <g id="lFlare"><circle cx="54" cy="126" r="14" fill="rgba(130,110,255,.18)" /><circle cx="54" cy="126" r="7" fill="none" stroke="#ff7eb3" stroke-width="1.5" opacity="0.85" /></g>
-            <g id="lCat">
-              <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
-              <path d="M 128 250 C 134 198,146 154,162 118 L 160 84 C 160 79,164 78,168 82 L 184 97 C 190 95,196 96,202 99 L 210 86 C 212 82,216 83,216 88 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 268 174,302 192,335 250 Z" fill="#06070d" />
-              <path d="M 161 84 L 184 97 C 190 95,196 96,202 99 L 211 86 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 260 172,284 183,308 215" fill="none" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
-              <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity="0.88" />
-              <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width="0.8" stroke-linecap="round" opacity="0.7" />
-              <g id="nyHat" style="display: none;">
-                <path d="M 176 96 Q 178 65 153 74 Q 168 85 198 97 Z" fill="#d93848" stroke="#ff758f" stroke-width="1" />
-                <rect x="174" y="92" width="26" height="5.5" rx="2.7" transform="rotate(14 187 95)" fill="#f8f9fa" />
-                <circle cx="151" cy="75" r="4.2" fill="#f8f9fa" />
-              </g>
-            </g>
-          </svg>
-        </div>
-
-        <div class="bottom-block">
-          <div class="purr-box">
-            <div class="purr-header"><span class="purr-label">шкала мурчания</span><span class="purr-pct" id="pctText">0%</span></div>
-            <div class="purr-wave" id="purrWave"></div>
-          </div>
-          <button type="button" class="claim-btn" id="claimBtn" disabled>забрать 0 🐾 в бота</button>
-        </div>
-      </div>
-
-      <!-- ВКЛАДКА 2: КОРОБКА -->
-      <div class="tab-content" id="tab-box">
-        <div class="box-head"><span class="box-title">📦 заначка туси</span><span class="bal-pill" id="boxBalPill">баланс: 0 🐾</span></div>
-        <div class="roulette-window">
-          <div class="roulette-pin"></div>
-          <div class="roulette-track" id="rouletteTrack"></div>
-        </div>
-        <div class="drop-result" id="dropResult"><span>выбери коробку ниже</span></div>
-        <div class="box-actions">
-          <div class="box-btn-row">
-            <button type="button" class="box-open-btn" id="btnOpenFree"><span>🎁 бесплатная</span><span class="box-sub" id="freeSubText">готова</span></button>
-            <button type="button" class="box-open-btn paid" id="btnOpenPaid"><span>🐾 за 25 лапок</span><span class="box-sub">шанс выше</span></button>
-          </div>
-          <button type="button" class="claim-btn" id="claimBoxBtn" disabled>забрать приз в бота</button>
-        </div>
-      </div>
-
-      <!-- ВКЛАДКА 3: УДАЧА -->
+      <!-- ВКЛАДКА 1: УДАЧА -->
       <div class="tab-content" id="tab-luck">
         <div class="box-head"><span class="box-title">✨ космическая удача</span><span class="bal-pill" id="luckBalPill">баланс: 0 🐾</span></div>
         <div class="reels-frame"><div class="reel-col" id="reel0">🐾</div><div class="reel-col" id="reel1">🌟</div><div class="reel-col" id="reel2">🐾</div></div>
@@ -554,7 +518,65 @@
         </div>
       </div>
 
-      <!-- ВКЛАДКА 4: ПОКЕР (ДУРАК ОНЛАЙН СТАЙЛ) -->
+      <!-- ВКЛАДКА 2: КЛИКЕР -->
+      <div class="tab-content active visible" id="tab-clicker">
+        <div class="clicker-layout">
+          <div class="clicker-side">
+            <div class="counter-block">
+              <div class="counter-label">наглажено за сеанс</div>
+              <div class="counter-value"><span class="score-slot" id="scoreSlot">0</span><span>🐾</span></div>
+              <div class="quote-wrap"><div class="tusya-quote" id="quote">туся пристально смотрит и ждёт...</div></div>
+            </div>
+            <div class="bottom-block">
+              <div class="purr-box">
+                <div class="purr-header"><span class="purr-label">шкала мурчания</span><span class="purr-pct" id="pctText">0%</span></div>
+                <div class="purr-wave" id="purrWave"></div>
+              </div>
+              <button type="button" class="claim-btn" id="claimBtn" disabled>забрать 0 🐾 в бота</button>
+            </div>
+          </div>
+
+          <div class="art-box" id="catBtn">
+            <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff" /><stop offset="22%" stop-color="#fff0cc" stop-opacity="0.85" />
+                  <stop offset="55%" stop-color="var(--rim)" stop-opacity="0.28" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="rainbowG" cx="42%" cy="52%" r="52%">
+                  <stop offset="0%" stop-color="#ff9e6d" stop-opacity="0.24" /><stop offset="40%" stop-color="#9b72ff" stop-opacity="0.18" />
+                  <stop offset="75%" stop-color="#5ce1e6" stop-opacity="0.1" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="beamG" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.65" /><stop offset="65%" stop-color="#fff" stop-opacity="0.25" /><stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <rect width="400" height="250" fill="#040509" />
+              <ellipse cx="165" cy="130" rx="155" ry="120" fill="url(#rainbowG)" />
+              <g id="lStars">
+                <circle cx="52" cy="40" r="1.2" fill="#fff" opacity="0.75" /><circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity="0.85" />
+                <circle cx="240" cy="44" r="1.1" fill="#fff" opacity="0.65" /><circle cx="355" cy="36" r="1.4" fill="#fff" opacity="0.8" />
+              </g>
+              <g id="lSun"><circle cx="322" cy="115" r="95" fill="url(#sunG)" /><circle cx="322" cy="115" r="16" fill="#fff" /></g>
+              <g id="lFlare"><circle cx="54" cy="126" r="14" fill="rgba(130,110,255,.18)" /><circle cx="54" cy="126" r="7" fill="none" stroke="#ff7eb3" stroke-width="1.5" opacity="0.85" /></g>
+              <g id="lCat">
+                <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
+                <path d="M 128 250 C 134 198,146 154,162 118 L 160 84 C 160 79,164 78,168 82 L 184 97 C 190 95,196 96,202 99 L 210 86 C 212 82,216 83,216 88 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 268 174,302 192,335 250 Z" fill="#06070d" />
+                <path d="M 161 84 L 184 97 C 190 95,196 96,202 99 L 211 86 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 260 172,284 183,308 215" fill="none" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+                <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity="0.88" />
+                <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width="0.8" stroke-linecap="round" opacity="0.7" />
+                <g id="nyHat" style="display: none;">
+                  <path d="M 176 96 Q 178 65 153 74 Q 168 85 198 97 Z" fill="#d93848" stroke="#ff758f" stroke-width="1" />
+                  <rect x="174" y="92" width="26" height="5.5" rx="2.7" transform="rotate(14 187 95)" fill="#f8f9fa" />
+                  <circle cx="151" cy="75" r="4.2" fill="#f8f9fa" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 3: ПОКЕР (ПО ЦЕНТРУ) -->
       <div class="tab-content" id="tab-poker">
         <div class="box-head"><span class="box-title">🃏 холдем туси</span><span class="bal-pill" id="pokerBalPill">баланс: 0 🐾</span></div>
         <div class="durak-arena" id="durakArena">
@@ -566,10 +588,11 @@
           <div id="pokerSeatsLayer"></div>
         </div>
         <div class="poker-quick-bar">
-          <button type="button" class="pq-chip" id="btnTogglePhrases">💬 фразы</button>
-          <button type="button" class="pq-chip" id="btnToggleAvatars">🎭 аватар</button>
-          <button type="button" class="pq-chip" id="btnInviteFriend">👥 позвать</button>
-          <span style="font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;" id="pokerStatus">ожидание...</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="pq-chip" id="btnTogglePhrases">💬 фразы</button>
+            <button type="button" class="pq-chip" id="btnToggleAvatars">🎭 аватар</button>
+          </div>
+          <span style="font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px;" id="pokerStatus">ожидание...</span>
         </div>
         <div class="drawer-box" id="phrasesDrawer"></div>
         <div class="drawer-box" id="avatarsDrawer"></div>
@@ -577,7 +600,7 @@
         <div class="poker-ctrl-grid" id="pokerControls"></div>
       </div>
 
-      <!-- ВКЛАДКА 5: ТОП И ПРОФИЛИ -->
+      <!-- ВКЛАДКА 4: ТОП И ПРОФИЛИ -->
       <div class="tab-content" id="tab-top">
         <div class="top-header">
           <div class="top-title" id="topHeaderTitle">🏆 топ поглаживаний</div>
@@ -586,6 +609,23 @@
         <div class="leader-list" id="leaderList"></div>
         <div id="myProfileView" style="display:none;flex:1;overflow-y:auto;"></div>
       </div>
+
+      <!-- ВКЛАДКА 5: КОРОБКА -->
+      <div class="tab-content" id="tab-box">
+        <div class="box-head"><span class="box-title">📦 заначка туси</span><span class="bal-pill" id="boxBalPill">баланс: 0 🐾</span></div>
+        <div class="roulette-window">
+          <div class="roulette-pin"></div>
+          <div class="roulette-track" id="rouletteTrack"></div>
+        </div>
+        <div class="drop-result" id="dropResult"><span>выбери коробку ниже</span></div>
+        <div class="box-actions">
+          <div class="box-btn-row">
+            <button type="button" class="box-open-btn" id="btnOpenFree"><span>🎁 бесплатная</span><span class="box-sub" id="freeSubText">готова</span></button>
+            <button type="button" class="box-open-btn paid" id="btnOpenPaid"><span>🐾 за 25 лапок</span><span class="box-sub">шанс выше</span></button>
+          </div>
+          <button type="button" class="claim-btn" id="claimBoxBtn" disabled>забрать приз в бота</button>
+        </div>
+      </div>
     </div>
 
     <div class="card-foot"><span id="modeName">tusya · 404.0 hz</span><span class="dot"></span></div>
@@ -593,11 +633,11 @@
 
   <nav class="bottom-nav" id="bottomNav">
     <div class="nav-pill-bg" id="navPillBg"></div>
-    <button type="button" class="nav-btn active" id="btnTabClicker">🐾 кликер</button>
-    <button type="button" class="nav-btn" id="btnTabBox">📦 коробка</button>
     <button type="button" class="nav-btn" id="btnTabLuck">✨ удача</button>
-    <button type="button" class="nav-btn" id="btnTabPoker">🃏 покер</button>
+    <button type="button" class="nav-btn active" id="btnTabClicker">🐾 кликер</button>
+    <button type="button" class="nav-btn center-poker" id="btnTabPoker">🃏 покер</button>
     <button type="button" class="nav-btn" id="btnTabTop">🏆 топ</button>
+    <button type="button" class="nav-btn" id="btnTabBox">📦 коробка</button>
   </nav>
   <script>
     var s = document.createElement("script");
@@ -607,6 +647,9 @@
       if (window.Telegram && window.Telegram.WebApp) {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
+        if (window.Telegram.WebApp.requestFullscreen) {
+          try { window.Telegram.WebApp.requestFullscreen(); } catch (e) {}
+        }
       }
     };
     document.body.appendChild(s);
@@ -619,23 +662,6 @@
           else window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
         }
       } catch (e) {}
-    }
-
-    var fsBtn = document.getElementById("fsBtn");
-    if (fsBtn) {
-      fsBtn.onclick = function () {
-        playCombClick(); haptic("light");
-        try {
-          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.requestFullscreen) {
-            if (window.Telegram.WebApp.isFullscreen) window.Telegram.WebApp.exitFullscreen();
-            else window.Telegram.WebApp.requestFullscreen();
-          } else if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(function () {});
-          } else {
-            document.exitFullscreen().catch(function () {});
-          }
-        } catch (e) {}
-      };
     }
 
     var audioCtx = null, soundOn = true, soundBtn = document.getElementById("soundBtn");
@@ -703,7 +729,7 @@
     var myUid = parseInt(params.get("uid") || "0", 10) || 0;
     var myNick = params.get("uname") || "игрок";
     var botUser = params.get("bot") || "tusya404bot";
-    var isOwnerUser = false;
+    var isOwnerUser = params.get("owner") === "1";
     var ownerBannerMode = "snow";
     var myAvatar = localStorage.getItem("tusya_av") || "🐱";
 
@@ -799,6 +825,8 @@
     function resize() {
       W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; stars = new Array();
       for (var k = 0; k < 72; k++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.5, d: Math.random() * 0.7 + 0.3, vy: 0.32 + Math.random() * 0.45 });
+      var activeBtn = document.querySelector(".nav-btn.active");
+      if (activeBtn) updateNavPill(activeBtn);
     }
     resize(); window.addEventListener("resize", resize);
     function spawnTapSparks(x, y) {
@@ -810,6 +838,7 @@
 
     var tx = 0, ty = 0, cx = 0, cy = 0;
     function onOrient(e) {
+      if (window.innerWidth > window.innerHeight) { tx = 0; ty = 0; return; }
       if (e.gamma === null || e.beta === null) return;
       tx = Math.max(-1, Math.min(1, e.gamma / 32)); ty = Math.max(-1, Math.min(1, (e.beta - 40) / 32));
       var h = document.getElementById("hint"); if (h) h.style.opacity = "0";
@@ -820,13 +849,21 @@
       } else window.addEventListener("deviceorientation", onOrient);
     }
     window.addEventListener("click", askGyro, { once: true }); window.addEventListener("touchstart", askGyro, { once: true });
-    window.addEventListener("mousemove", function (e) { tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2; });
+    window.addEventListener("mousemove", function (e) {
+      if (window.innerWidth > window.innerHeight) { tx = 0; ty = 0; return; }
+      tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
 
     var cardEl = document.getElementById("card"), lStars = document.getElementById("lStars"), lSun = document.getElementById("lSun"), lFlare = document.getElementById("lFlare"), lCat = document.getElementById("lCat");
     var nextMeteor = 2.5, t = 0;
     function loop() {
-      t += 0.016; cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
-      cardEl.style.transform = "perspective(900px) rotateY(" + (cx * 4.2).toFixed(2) + "deg) rotateX(" + (-cy * 4.2).toFixed(2) + "deg)";
+      t += 0.016;
+      var isLand = window.innerWidth > window.innerHeight;
+      if (isLand) { cx = 0; cy = 0; cardEl.style.transform = "none"; }
+      else {
+        cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
+        cardEl.style.transform = "perspective(900px) rotateY(" + (cx * 4.2).toFixed(2) + "deg) rotateX(" + (-cy * 4.2).toFixed(2) + "deg)";
+      }
       if (lStars) lStars.style.transform = "translate3d(" + (-cx * 5).toFixed(1) + "px," + (-cy * 4).toFixed(1) + "px,0)";
       if (lSun) lSun.style.transform = "translate3d(" + (-cx * 9).toFixed(1) + "px," + (-cy * 7).toFixed(1) + "px,0)";
       if (lFlare) lFlare.style.transform = "translate3d(" + (cx * 10).toFixed(1) + "px," + (cy * 8).toFixed(1) + "px,0)";
@@ -872,23 +909,16 @@
     }
     requestAnimationFrame(loop);
 
-    var tabOrder = new Array("clicker", "box", "luck", "poker", "top"), activeTabName = "clicker";
-    var tabs = { clicker: "tab-clicker", box: "tab-box", luck: "tab-luck", poker: "tab-poker", top: "tab-top" };
-    var navs = { clicker: "btnTabClicker", box: "btnTabBox", luck: "btnTabLuck", poker: "btnTabPoker", top: "btnTabTop" };
-    var navPillBg = document.getElementById("navPillBg"), rotateToast = document.getElementById("rotateToast"), rotateShownOnce = false;
+    var tabOrder = new Array("luck", "clicker", "poker", "top", "box"), activeTabName = "clicker";
+    var tabs = { luck: "tab-luck", clicker: "tab-clicker", poker: "tab-poker", top: "tab-top", box: "tab-box" };
+    var navs = { luck: "btnTabLuck", clicker: "btnTabClicker", poker: "btnTabPoker", top: "btnTabTop", box: "btnTabBox" };
+    var navPillBg = document.getElementById("navPillBg");
     function updateNavPill(btnEl) {
       if (!btnEl || !navPillBg) return;
       navPillBg.style.width = btnEl.offsetWidth + "px";
       navPillBg.style.transform = "translate3d(" + (btnEl.offsetLeft - 5) + "px, 0, 0)";
     }
-    setTimeout(function () { updateNavPill(document.getElementById("btnTabClicker")); }, 60);
-
-    function showRotateHintIfPortrait() {
-      if (rotateShownOnce || window.innerWidth > window.innerHeight) return;
-      rotateShownOnce = true;
-      rotateToast.classList.add("show");
-      setTimeout(function () { rotateToast.classList.remove("show"); }, 3200);
-    }
+    setTimeout(function () { updateNavPill(document.getElementById("btnTabClicker")); }, 80);
 
     function switchTab(target) {
       if (target === activeTabName) return;
@@ -903,14 +933,14 @@
           el.classList.add("active"); void el.offsetWidth; el.classList.add("visible");
         } else { btn.classList.remove("active"); el.classList.remove("active", "visible"); }
       }
-      if (target === "poker") { pollPokerState(); showRotateHintIfPortrait(); }
-      if (target === "top") { viewedProfileUser = null; renderTopSection(); }
+      if (target === "poker") pollPokerState();
+      if (target === "top") { viewedProfileUser = null; renderTopSection(); syncBalanceToServer({ action: "ping" }); }
     }
-    document.getElementById("btnTabClicker").onclick = function () { switchTab("clicker"); };
-    document.getElementById("btnTabBox").onclick = function () { switchTab("box"); };
     document.getElementById("btnTabLuck").onclick = function () { switchTab("luck"); };
+    document.getElementById("btnTabClicker").onclick = function () { switchTab("clicker"); };
     document.getElementById("btnTabPoker").onclick = function () { switchTab("poker"); };
     document.getElementById("btnTabTop").onclick = function () { switchTab("top"); };
+    document.getElementById("btnTabBox").onclick = function () { switchTab("box"); };
 
     var initialBalance = parseInt(params.get("bal") || params.get("total") || "0", 10) || 0;
     var userBalance = initialBalance, freeCooldownSec = parseInt(params.get("cd") || "0", 10) || 0;
@@ -933,7 +963,23 @@
       return "";
     }
 
+    function launchRespectFish(originBtn) {
+      var rect = originBtn.getBoundingClientRect();
+      var fish = document.createElement("div");
+      fish.textContent = "🐟";
+      fish.style.cssText = "position:fixed;font-size:32px;z-index:99;pointer-events:none;left:" + (rect.left + rect.width / 2 - 16) + "px;top:" + (rect.top - 6) + "px;transition:transform 0.9s cubic-bezier(0.22,1,0.36,1),opacity 0.35s ease;";
+      document.body.appendChild(fish);
+      void fish.offsetWidth;
+      fish.style.transform = "translate3d(0,-125px,0) scale(1.45) rotate(-14deg)";
+      setTimeout(function () {
+        fish.style.opacity = "0";
+        setTimeout(function () { if (fish.parentNode) fish.parentNode.removeChild(fish); }, 360);
+      }, 650);
+    }
+
+    var commonAvatars = new Array("🐱", "🐈‍⬛", "🦊", "🐺", "🐼", "🦝", "🦉", "👽");
     var viewedProfileUser = null, btnToggleProfile = document.getElementById("btnToggleProfile");
+
     function renderTopSection() {
       var listEl = document.getElementById("leaderList"), profEl = document.getElementById("myProfileView"), headTitle = document.getElementById("topHeaderTitle");
       if (viewedProfileUser) {
@@ -949,10 +995,14 @@
       listEl.innerHTML = "";
       if (!leaders || !leaders.length) {
         var emptyMsg = document.createElement("div"); emptyMsg.style.cssText = "text-align:center;color:#8b8f9a;margin-top:40px;font-size:13px;";
-        emptyMsg.textContent = "открой кликер из меню в боте, чтобы увидеть топ 🐾"; listEl.appendChild(emptyMsg); return;
+        emptyMsg.textContent = "загружаем список лидеров... 🐾"; listEl.appendChild(emptyMsg); return;
       }
       for (var idx = 0; idx < leaders.length; idx++) {
-        if (leaders.at(idx).me) { leaders.at(idx).c = userBalance; leaders.at(idx).av = myAvatar; if (isOwnerUser) leaders.at(idx).banner = ownerBannerMode; }
+        if (leaders.at(idx).me) {
+          leaders.at(idx).c = userBalance;
+          leaders.at(idx).av = myAvatar;
+          if (isOwnerUser) { leaders.at(idx).dev = true; leaders.at(idx).banner = ownerBannerMode; }
+        }
       }
       leaders.sort(function (a, b) { return b.c - a.c; });
       var medals = new Array("🥇", "🥈", "🥉");
@@ -966,7 +1016,7 @@
           var left = document.createElement("div"); left.className = "leader-left";
           var rankEl = document.createElement("div"); rankEl.className = "rank-num"; rankEl.textContent = medals.at(rankIdx) || String(rankIdx + 1);
           var info = document.createElement("div"), nameRow = document.createElement("div"); nameRow.className = "name-row";
-          if (item.online) { var od = document.createElement("span"); od.className = "online-dot"; nameRow.appendChild(od); }
+          var od = document.createElement("span"); od.className = "status-dot " + (item.online ? "on" : "off"); nameRow.appendChild(od);
           var uName = document.createElement("span"); uName.className = "user-name"; uName.textContent = item.n + (item.me ? " (ты)" : "");
           nameRow.appendChild(uName);
           if (item.dev) { var dv = document.createElement("span"); dv.className = "dev-tag"; dv.textContent = "dev"; nameRow.appendChild(dv); }
@@ -988,48 +1038,72 @@
       var card = document.createElement("div"); card.className = "profile-card";
       if (u.banner && u.banner !== "none") card.innerHTML = buildBannerSvg(u.banner);
 
-      var avBig = document.createElement("div"); avBig.className = "prof-av-big"; avBig.textContent = u.av || (u.me ? myAvatar : "🐱");
+      var avBig = document.createElement("div"); avBig.className = "prof-av-big"; avBig.textContent = u.me ? myAvatar : (u.av || "🐱");
       var nm = document.createElement("div"); nm.style.cssText = "position:relative;z-index:1;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;";
-      if (u.online) { var od = document.createElement("span"); od.className = "online-dot"; nm.appendChild(od); }
+      var od = document.createElement("span"); od.className = "status-dot " + (u.online ? "on" : "off"); nm.appendChild(od);
       var nTxt = document.createElement("span"); nTxt.textContent = u.n; nm.appendChild(nTxt);
-      if (u.dev) { var devB = document.createElement("span"); devB.className = "dev-tag"; devB.textContent = "dev"; nm.appendChild(devB); }
+      if (u.dev || (u.me && isOwnerUser)) { var devB = document.createElement("span"); devB.className = "dev-tag"; devB.textContent = "dev"; nm.appendChild(devB); }
       var spBadge = hasSpecialBadge(u.t);
       if (spBadge) { var sb = document.createElement("span"); sb.className = "special-badge" + (spBadge === "eye" ? " eye" : ""); sb.textContent = u.t; nm.appendChild(sb); }
 
       var ttl = document.createElement("div"); ttl.style.cssText = "position:relative;z-index:1;font-size:11.5px;color:var(--muted);";
       ttl.textContent = u.t + " • место #" + (u.rank || "—");
 
+      var artVal = u.got_404 ? "🌟 404" : ((u.cases || 0) >= 5 ? "🧶 клубок" : "—");
       var grid = document.createElement("div"); grid.className = "prof-grid";
       grid.innerHTML = '<div class="prof-stat-box"><div class="prof-stat-val">' + u.c + ' 🐾</div><div class="prof-stat-lbl">баланс</div></div>' +
-                       '<div class="prof-stat-box"><div class="prof-stat-val">' + (u.cases || 0) + ' 📦</div><div class="prof-stat-lbl">коробок открыто</div></div>' +
-                       '<div class="prof-stat-box"><div class="prof-stat-val">' + (u.got_404 ? '🌟 404' : '—') + '</div><div class="prof-stat-lbl">артефакт 404</div></div>' +
-                       '<div class="prof-stat-box"><div class="prof-stat-val">' + (u.online ? '🟢 в сети' : '⚪️ офлайн') + '</div><div class="prof-stat-lbl">статус</div></div>';
+                       '<div class="prof-stat-box"><div class="prof-stat-val">' + (u.cases || 0) + ' 📦</div><div class="prof-stat-lbl">коробок</div></div>' +
+                       '<div class="prof-stat-box"><div class="prof-stat-val">' + artVal + '</div><div class="prof-stat-lbl">артефакты</div></div>';
 
       card.appendChild(avBig); card.appendChild(nm); card.appendChild(ttl); card.appendChild(grid);
 
-      if (u.me && isOwnerUser) {
-        var bRow = document.createElement("div"); bRow.style.cssText = "position:relative;z-index:1;display:flex;gap:5px;margin-top:4px;";
-        var bOpts = new Array({ id: "snow", lbl: "❄️ снежинки" }, { id: "404", lbl: "👾 404" }, { id: "none", lbl: "без нашивки" });
-        for (var bo = 0; bo < bOpts.length; bo++) {
-          (function (opt) {
-            var bb = document.createElement("button"); bb.type = "button"; bb.className = "phrase-pill";
-            if (ownerBannerMode === opt.id) bb.style.borderColor = "var(--rim)";
-            bb.textContent = opt.lbl;
-            bb.onclick = function () {
-              ownerBannerMode = opt.id; playCombClick();
-              syncBalanceToServer({ action: "set_banner", banner: opt.id });
-              renderProfileCard(Object.assign({}, u, { banner: opt.id }));
+      if (u.me) {
+        var avStrip = document.createElement("div"); avStrip.className = "prof-av-strip";
+        var avPool = commonAvatars.slice();
+        if (isOwnerUser) avPool.unshift("👾");
+        for (var aIdx = 0; aIdx < avPool.length; aIdx++) {
+          (function (avItem) {
+            var ab = document.createElement("button"); ab.type = "button";
+            ab.className = "av-pick-btn" + (myAvatar === avItem ? " selected" : "");
+            ab.textContent = avItem;
+            ab.onclick = function () {
+              myAvatar = avItem; localStorage.setItem("tusya_av", avItem);
+              playCombClick(); haptic("light");
+              rebuildAvatarsDrawer();
+              syncBalanceToServer({ action: "set_avatar", avatar: avItem });
+              sendPokerPayload({ act: "avatar", avatar: avItem });
+              renderProfileCard(Object.assign({}, u, { av: avItem }));
             };
-            bRow.appendChild(bb);
-          })(bOpts.at(bo));
+            avStrip.appendChild(ab);
+          })(avPool.at(aIdx));
         }
-        card.appendChild(bRow);
-      } else if (!u.me && u.uid) {
+        card.appendChild(avStrip);
+
+        if (isOwnerUser) {
+          var bRow = document.createElement("div"); bRow.style.cssText = "position:relative;z-index:1;display:flex;gap:5px;margin-top:2px;";
+          var bOpts = new Array({ id: "snow", lbl: "❄️ снежинки" }, { id: "404", lbl: "👾 404" }, { id: "none", lbl: "без нашивки" });
+          for (var bo = 0; bo < bOpts.length; bo++) {
+            (function (opt) {
+              var bb = document.createElement("button"); bb.type = "button"; bb.className = "phrase-pill";
+              if (ownerBannerMode === opt.id) bb.style.borderColor = "var(--rim)";
+              bb.textContent = opt.lbl;
+              bb.onclick = function () {
+                ownerBannerMode = opt.id; playCombClick();
+                syncBalanceToServer({ action: "set_banner", banner: opt.id });
+                renderProfileCard(Object.assign({}, u, { banner: opt.id }));
+              };
+              bRow.appendChild(bb);
+            })(bOpts.at(bo));
+          }
+          card.appendChild(bRow);
+        }
+      } else if (u.uid) {
         var respBtn = document.createElement("button"); respBtn.type = "button"; respBtn.className = "claim-btn ready-glow";
-        respBtn.style.cssText = "position:relative;z-index:1;margin-top:4px;padding:9px 12px;font-size:12px;";
+        respBtn.style.cssText = "position:relative;z-index:1;margin-top:4px;padding:10px 12px;font-size:12px;";
         respBtn.textContent = "🐟 оставить рыбку-респект";
         respBtn.onclick = function () {
           respBtn.disabled = true; respBtn.textContent = "✅ рыбка отправлена!";
+          launchRespectFish(respBtn);
           playStarfallChord(); haptic("success");
           syncBalanceToServer({ action: "respect", target_uid: u.uid });
         };
@@ -1065,6 +1139,7 @@
             if (typeof res.is_owner === "boolean" && res.is_owner !== isOwnerUser) { isOwnerUser = res.is_owner; rebuildAvatarsDrawer(); applyGlobalTheme(isNYTheme ? "ny" : "cosmos"); }
             if (res.owner_banner) ownerBannerMode = res.owner_banner;
             if (res.global_theme) applyGlobalTheme(res.global_theme);
+            if (res.my_avatar && !localStorage.getItem("tusya_av")) { myAvatar = res.my_avatar; rebuildAvatarsDrawer(); }
             if (typeof res.new_bal === "number") { userBalance = res.new_bal; initialBalance = res.new_bal; }
             if (res.top && res.top.length) leaders = res.top;
             syncAllBalances();
@@ -1075,6 +1150,7 @@
         window.Telegram.WebApp.sendData(JSON.stringify(payloadObj));
       } else if (onDone) onDone(false);
     }
+
     var boxItems = new Array(
       { n: "фантик", b: 2, wf: 42, wp: 15, rar: "", svg: '<svg viewBox="0 0 36 36"><polygon points="18,4 28,18 18,32 8,18" fill="none" stroke="#cfd5e6" stroke-width="1.8"/><polygon points="18,10 23,18 18,26 13,18" fill="rgba(207,213,230,0.28)"/></svg>' },
       { n: "носок", b: 3, wf: 35, wp: 15, rar: "", svg: '<svg viewBox="0 0 36 36"><path d="M14 6 H23 V19 C23 24 19 29 13 29 C9 29 7 26 9 22 C11 19 14 18 14 15 Z" fill="rgba(168,199,255,0.22)" stroke="#a8c7ff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="12" r="1.5" fill="#ffd166"/></svg>' },
@@ -1122,11 +1198,7 @@
           var parts = mat.split(",");
           var txVal = parseFloat(parts.at(4)) || 0;
           var cellIdx = Math.floor(Math.abs(txVal) / 104);
-          if (cellIdx !== lastCell) {
-            lastCell = cellIdx;
-            playCombClick();
-            haptic("light");
-          }
+          if (cellIdx !== lastCell) { lastCell = cellIdx; playCombClick(); haptic("light"); }
         }
         requestAnimationFrame(step);
       }
@@ -1250,7 +1322,6 @@
     };
 
     var quickPhrases = new Array("ну что, погнали?", "чёт мутишь... 👀", "ой, да ладно!", "туся всё видит 🐾", "сильно сыграно", "не торопи, я думаю...");
-    var commonAvatars = new Array("🐱", "🐈‍⬛", "🦊", "🐺", "🐼", "🦝", "🦉", "👽");
     var throwEmojis = new Array("🍅", "🔥", "😹", "👏", "❤️", "🐟");
     var seenThrowIds = new Array(), prevTurnUid = 0;
 
@@ -1275,6 +1346,7 @@
           b.onclick = function () {
             myAvatar = av; localStorage.setItem("tusya_av", av);
             rebuildAvatarsDrawer(); avatarsDrawer.classList.remove("open");
+            syncBalanceToServer({ action: "set_avatar", avatar: av });
             sendPokerPayload({ act: "avatar", avatar: av });
           };
           avatarsDrawer.appendChild(b);
@@ -1291,7 +1363,8 @@
       playCombClick(); phrasesDrawer.classList.remove("open"); emojiTargetDrawer.classList.remove("open");
       rebuildAvatarsDrawer(); avatarsDrawer.classList.toggle("open");
     };
-    document.getElementById("btnInviteFriend").onclick = function () {
+
+    function inviteFriendToPoker() {
       playCombClick(); haptic("light");
       var shareUrl = "https://" + "t.me" + "/share/url?url=" + encodeURIComponent("https://" + "t.me" + "/" + botUser) + "&text=" + encodeURIComponent("залетай в холдем туси, я уже за покерным столом 🃏🐾");
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
@@ -1299,7 +1372,7 @@
       } else {
         window.open(shareUrl, "_blank");
       }
-    };
+    }
 
     function openThrowPicker(targetSeat) {
       playCombClick(); phrasesDrawer.classList.remove("open"); avatarsDrawer.classList.remove("open");
@@ -1326,7 +1399,7 @@
       document.body.appendChild(fly);
       void fly.offsetWidth;
       fly.style.transform = "translate3d(" + (r2.left - r1.left) + "px," + (r2.top - r1.top) + "px,0) scale(1.25)";
-      setTimeout(function () { fly.style.opacity = "0"; setTimeout(function () { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 260); }, 680);
+      setTimeout(function () { fly.style.opacity = "0"; setTimeout(function () { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 280); }, 700);
     }
 
     function sendPokerPayload(obj) {
@@ -1427,7 +1500,9 @@
         startB.textContent = seats.length >= 2 ? "▶️ начать раздачу" : "ждём 2-го игрока...";
         startB.disabled = seats.length < 2 || st.phase === "showdown"; startB.onclick = function () { sendPokerPayload({ act: "start" }); };
         var leaveB = document.createElement("button"); leaveB.type = "button"; leaveB.className = "pk-btn danger"; leaveB.textContent = "🚪 выйти со стола"; leaveB.onclick = function () { sendPokerPayload({ act: "leave" }); };
-        pokerControlsEl.appendChild(startB); pokerControlsEl.appendChild(leaveB);
+        var invB = document.createElement("button"); invB.type = "button"; invB.className = "pk-btn subtle"; invB.style.gridColumn = "span 2";
+        invB.textContent = "👥 позвать друга за стол"; invB.onclick = inviteFriendToPoker;
+        pokerControlsEl.appendChild(startB); pokerControlsEl.appendChild(leaveB); pokerControlsEl.appendChild(invB);
       } else {
         var isMyTurn = (st.turn_uid === myUid) && !meSeat.folded && !meSeat.allin;
         var toCall = Math.max(0, (st.current_bet || 0) - (meSeat.bet || 0));
