@@ -310,6 +310,7 @@
       50%  { transform: rotateY(180deg) scale(1.02); }
       100% { transform: rotateY(360deg) scale(1); }
     }
+
     .art-face {
       position: absolute; inset: 0; border-radius: 21px; overflow: hidden;
       backface-visibility: hidden; -webkit-backface-visibility: hidden; contain: layout paint;
@@ -415,6 +416,7 @@
     .odds-side-btn.active { border-color: var(--rim); background: var(--rim-glow); }
     .odds-side-btn:active { transform: scale(0.95); }
 
+
     .roulette-window {
       position: relative; flex: 1; height: 100%; border-radius: 20px; overflow: hidden;
       background: rgba(4, 5, 9, 0.92); border: 1px solid rgba(255, 255, 255, 0.11); display: flex; align-items: center;
@@ -456,7 +458,7 @@
     .odds-row.mythic { border-color: rgba(255, 117, 143, 0.4); color: #ff9ebb; }
     .odds-row.art404 { border-color: rgba(255, 209, 102, 0.55); color: #ffd166; font-weight: 700; }
 
-    /* ДОРОГОЙ УТОПЛЕННЫЙ ОБСИДИАНОВЫЙ ДИСПЛЕЙ РЕЗУЛЬТАТА (БЕЗ ДЕШЁВОЙ СВЕТЛОЙ ЗАЛИВКИ) */
+    /* ДОРОГОЙ УТОПЛЕННЫЙ ОБСИДИАНОВЫЙ ДИСПЛЕЙ РЕЗУЛЬТАТА */
     .drop-result {
       position: relative; overflow: hidden; text-align: center; min-height: 46px;
       display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
@@ -529,6 +531,7 @@
     .bet-chip.active { color: var(--ink); border-color: var(--rim); background: var(--rim-glow); box-shadow: 0 0 14px var(--rim-glow); }
     .bet-chip.allin { color: var(--rim); }
     .bet-chip:disabled { opacity: 0.35; cursor: default; }
+
 
     /* НЕОНОВЫЙ АЭРОХОККЕЙ: УДЛИНЁННЫЙ СТОЛ + ЭКРАН ФИНАЛА + МАТОВАЯ GPU-ШТОРКА */
     .hockey-arena-wrap {
@@ -617,7 +620,6 @@
     .pk-btn.subtle { background: rgba(255,255,255,0.035); border-color: var(--line); color: var(--muted); }
     .pk-btn:active:not(:disabled) { transform: scale(0.98); }
     .pk-btn:disabled:not(.btn-loading) { opacity: 0.38; cursor: default; }
-
     .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-shrink: 0; }
     .top-title { font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
     .profile-toggle-btn {
@@ -655,7 +657,7 @@
     .user-title { font-size: 11px; color: var(--muted); }
     .user-score { font-size: 13.5px; font-weight: 600; color: var(--rim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
-    /* АДАПТАЦИЯ ПОД АЛЬБОМНЫЙ ПЕРЕВОРОТ ЭКРАНА (LANDSCAPE) БЕЗ ИЗМЕНЕНИЯ ПОРТРЕТА */
+    /* АДАПТАЦИЯ ПОД АЛЬБОМНЫЙ ПЕРЕВОРОТ ЭКРАНА (LANDSCAPE) */
     @media (orientation: landscape) and (max-height: 540px) {
       body { padding: calc(6px + var(--safe-top)) 14px 68px; }
       .card { width: min(740px, 94vw); height: calc(100vh - 78px - var(--safe-top)); padding: 10px 16px; border-radius: 22px; }
@@ -810,6 +812,7 @@
       <path d="M 14 56 Q 88 8 162 56 Q 88 104 14 56 Z" fill="none" stroke="var(--rim)" stroke-width="1" opacity="0.32" />
     </svg>
   </div>
+
   <div class="stage-wrap" id="stageWrap">
     <main class="card" id="card">
       <div class="ghost-paw-wrap" id="ghostPaw">
@@ -1246,6 +1249,7 @@
     var ownerBannerMode = "snow";
     var myAvatar = localStorage.getItem("tusya_av") || "🐱";
     var myStreak = 1, canClaimDaily = false, dailyRewardVal = 10, botUsernameCache = "";
+
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
       var tgU = window.Telegram.WebApp.initDataUnsafe.user;
       if (!myUid && tgU.id) myUid = tgU.id;
@@ -1342,7 +1346,7 @@
           }, delay);
         })(i);
       }
-      setTimeout(function ()
+      setTimeout(function () {
         for (var j = 0; j < titleSpans.length; j++) {
           var ch2 = titleSpans.at(j); ch2.classList.remove("falling"); ch2.style.transition = "none";
           ch2.style.transform = "translate3d(0, -8px, 0) scale(0.95)"; ch2.style.opacity = "0"; ch2.style.textShadow = "0 0 18px var(--rim)";
@@ -1427,7 +1431,6 @@
       };
     }
 
-    /* ПАСХАЛКА: РЕАКЦИЯ ТУСИ НА ТРЯСКУ КОСМОСА ИЛИ СЕРИЮ ТАПОВ ПО ПУСТОМУ ФОНУ */
     var lastShakeAt = 0, bgTapTimes = new Array();
     function triggerCosmosShakeEasterEgg() {
       if (Date.now() - lastShakeAt < 6000) return;
@@ -1467,7 +1470,7 @@
     var cardEl = document.getElementById("card"), holoSheen = document.getElementById("holoSheen");
     var lStars = document.getElementById("lStars"), lSun = document.getElementById("lSun"), lFlare = document.getElementById("lFlare"), lCat = document.getElementById("lCat");
     var nextMeteor = 2.5, t = 0;
-    function loop()
+    function loop() {
       t += 0.016;
       var rimCol = getComputedStyle(document.documentElement).getPropertyValue("--rim").trim() || "#7ee8fa";
       var isLand = window.innerWidth > window.innerHeight;
@@ -1475,7 +1478,7 @@
       if (isLand) cardEl.style.transform = "none";
       else cardEl.style.transform = "perspective(900px) rotateY(" + (cx * 4.2).toFixed(2) + "deg) rotateX(" + (-cy * 4.2).toFixed(2) + "deg)";
       if (eyeGlint) eyeGlint.style.transform = "translate3d(" + (cx * 3.4).toFixed(1) + "px," + (cy * 2.8).toFixed(1) + "px,0)";
-      if (!isCardFlipping) {
+      if (!isCardFlipping && activeTabName === "clicker") {
         if (holoSheen) {
           var autoX = Math.sin(t * 0.9) * 16, autoY = Math.cos(t * 0.7) * 12, autoR = Math.sin(t * 0.55) * 20;
           holoSheen.style.setProperty("--gx", (cx * 36 + autoX).toFixed(1) + "px");
@@ -1487,6 +1490,7 @@
         if (lFlare) lFlare.style.transform = "translate3d(" + (cx * 10).toFixed(1) + "px," + (cy * 8).toFixed(1) + "px,0)";
         if (lCat) lCat.style.transform = "translate3d(" + (cx * 6).toFixed(1) + "px," + (cy * 5).toFixed(1) + "px,0)";
       }
+
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = isNYTheme ? "rgba(215,240,255,0.48)" : "rgba(235,238,248,0.68)";
       for (var i = 0; i < stars.length; i++) {
@@ -1536,7 +1540,7 @@
               if (Math.abs(gracePawObj.targetY - gracePawObj.y) < 3) gracePawObj.phase = "up";
             } else gracePawObj.y -= 4.2;
             ctx.save(); ctx.translate(gracePawObj.x, gracePawObj.y);
-            ctx.fillStyle = "rgba(5, 6, 11, 0.86)"; ctx.strokeStyle = rimCol; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.25;
+            ctx.fillStyle = "rgba(5, 6, 11, 0.86)"; ctx.strokeStyle = rimCol; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.25;
             ctx.beginPath();
             ctx.moveTo(-10, -130); ctx.bezierCurveTo(-11, -40, -14, -10, -8, 6);
             ctx.bezierCurveTo(-5, 13, 3, 14, 11, 9); ctx.bezierCurveTo(18, 4, 17, -4, 9, -8);
@@ -1574,7 +1578,8 @@
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
-    /* УМНАЯ НИЖНЯЯ ПАНЕЛЬ БЕЗ МЕРЦАНИЯ ПОДЛОЖКИ (60 FPS) */
+
+    /* НИЖНЯЯ НАВИГАЦИЯ БЕЗ МЕРЦАНИЯ ПОДЛОЖКИ */
     var tabOrder = new Array("luck", "poker", "clicker", "top", "box"), activeTabName = "clicker";
     var tabs = { luck: "tab-luck", poker: "tab-poker", clicker: "tab-clicker", top: "tab-top", box: "tab-box" };
     var navs = { luck: "btnTabLuck", poker: "btnTabPoker", clicker: "btnTabClicker", top: "btnTabTop", box: "btnTabBox" };
@@ -1617,14 +1622,13 @@
     document.getElementById("btnTabClicker").onclick = function () { switchTab("clicker"); };
     document.getElementById("btnTabTop").onclick = function () { switchTab("top"); };
     document.getElementById("btnTabBox").onclick = function () { switchTab("box"); };
-
     var initialBalance = parseInt(params.get("bal") || params.get("total") || "0", 10) || 0;
     var userBalance = initialBalance, freeCooldownSec = parseInt(params.get("cd") || "0", 10) || 0;
     var leaders = new Array(), friendsList = new Array(), openLobbies = new Array();
     var viewedProfileUser = null, btnToggleProfile = document.getElementById("btnToggleProfile");
     var adminSelectedUid = 0;
 
-    /* ПРАВАЯ ШТОРКА: НАСТРОЙКИ СЕРВЕРА (DEV), ПОДАРОК ДНЯ, ОТКРЫТЫЕ ЛОББИ И ДРУЗЬЯ */
+    /* ПРАВАЯ ШТОРКА: НАСТРОЙКИ СЕРВЕРА (DEV), ПОДАРОК ДНЯ, ПРИГЛАШЕНИЕ, ЛОББИ И ДРУЗЬЯ */
     var socialTrigger = document.getElementById("socialTrigger"), sideDrawer = document.getElementById("sideDrawer"), drawerBackdrop = document.getElementById("drawerBackdrop");
     function updateSocialAlertDot() {
       var hasUnpetted = friendsList.some(function (f) { return !f.petted_today; });
@@ -1755,19 +1759,21 @@
       dailyCard.appendChild(dClaimBtn);
       area.appendChild(dailyCard);
 
-      /* 3. ПРИГЛАШЕНИЕ ДРУГА И ОТКРЫТЫЕ ЛОББИ */
+      /* 3. ПРИГЛАШЕНИЕ ДРУГА (БЕЗ ID И БЕЗ ФЕЙКОВЫХ ЮЗЕРНЕЙМОВ) И ОТКРЫТЫЕ ЛОББИ */
       var lobSec = document.createElement("div");
       lobSec.innerHTML = '<div class="sd-sec-title"><span>открытые лобби</span><span>' + openLobbies.length + '</span></div>';
       var lList = document.createElement("div"); lList.className = "sd-list";
       var invCard = document.createElement("div"); invCard.className = "sd-card";
-      invCard.style.cssText = "flex-direction:row;align-items:center;justify-content:space-between;padding:9px 11px;";
-      invCard.innerHTML = '<div><div style="font-size:12px;font-weight:600;">твой id: ' + (myUid || "—") + '</div><div style="font-size:10px;color:var(--muted);">позови друга в бота</div></div>';
+      invCard.style.cssText = "flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px;";
+      invCard.innerHTML = '<div><div style="font-size:12.5px;font-weight:600;">пригласить друга</div><div style="font-size:10.5px;color:var(--muted);">позови в игру и получи бонус</div></div>';
       var invBtn = document.createElement("button"); invBtn.type = "button"; invBtn.className = "sd-btn accent";
-      invBtn.style.cssText = "width:auto;min-height:36px;padding:6px 12px;font-size:11px;"; invBtn.textContent = "пригласить";
+      invBtn.style.cssText = "width:auto;min-height:38px;padding:7px 14px;font-size:11.5px;";
+      invBtn.disabled = !botUsernameCache;
+      invBtn.textContent = botUsernameCache ? "отправить" : "загрузка...";
       invBtn.onclick = function () {
+        if (!botUsernameCache) return;
         playCombClick();
-        var bName = botUsernameCache || "tusya404bot";
-        var link = atob("aHR0cHM6Ly90Lm1lLw==") + bName + "?start=ref_" + myUid;
+        var link = atob("aHR0cHM6Ly90Lm1lLw==") + botUsernameCache + "?start=ref_" + myUid;
         var sh = atob("aHR0cHM6Ly90Lm1lL3NoYXJlL3VybD91cmw9") + encodeURIComponent(link) + "&text=" + encodeURIComponent("залетай гладить тусю и играть в аэрохоккей!");
         if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) window.Telegram.WebApp.openTelegramLink(sh);
         else window.open(sh, "_blank");
@@ -2218,7 +2224,6 @@
         }
       });
     };
-
     /* ВЕКТОРНЫЕ СИМВОЛЫ ДЛЯ «УДАЧИ» + УТОПЛЕННЫЙ ОБСИДИАНОВЫЙ ДИСПЛЕЙ РЕЗУЛЬТАТА */
     var luckSvgs = new Array(
       '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="28" rx="9" ry="7" fill="rgba(255,190,107,0.2)" stroke="#ffbe6b" stroke-width="2"/><ellipse cx="12" cy="18" rx="3.2" ry="4.5" transform="rotate(-18 12 18)" fill="none" stroke="#ffbe6b" stroke-width="1.8"/><ellipse cx="19" cy="13" rx="3.2" ry="4.8" fill="none" stroke="#ffbe6b" stroke-width="1.8"/><ellipse cx="26" cy="13" rx="3.2" ry="4.8" fill="none" stroke="#ffbe6b" stroke-width="1.8"/><ellipse cx="32" cy="18" rx="3.2" ry="4.5" transform="rotate(18 32 18)" fill="none" stroke="#ffbe6b" stroke-width="1.8"/></svg>',
@@ -2303,6 +2308,7 @@
         btnSaveLuck.classList.remove("btn-loading"); refreshLuckUI();
       });
     };
+
     /* ВЫРАЗИТЕЛЬНЫЕ РИСОВАННЫЕ СКЕТЧ-РЕАКЦИИ ДЛЯ АЭРОХОККЕЯ */
     var sketchReactions = new Array(
       { id: "tomato", svg: '<svg viewBox="0 0 36 36"><path d="M18 11 C10.5 11 6.5 16 7.5 23.5 C8.5 29.5 14 31.5 18 31.5 C22 31.5 27.5 29.5 28.5 23.5 C29.5 16 25.5 11 18 11 Z" fill="rgba(255,95,109,0.34)" stroke="#ff6b81" stroke-width="2" stroke-linecap="round"/><path d="M18 11 C15.5 6.5 12.5 6.5 11.5 9 M18 11 C20.5 6.5 23.5 6.5 24.5 9 M18 11 L18 5.5" fill="none" stroke="#7bed9f" stroke-width="1.9" stroke-linecap="round"/><path d="M11.5 18 Q13 14.5 16.5 14.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/></svg>' },
@@ -2312,7 +2318,6 @@
       { id: "heart", svg: '<svg viewBox="0 0 36 36"><path d="M18 29.5 C18 29.5 6.5 22 6.5 14 C6.5 10 10 7.5 13 7.5 C15.5 7.5 17 9.5 18 11 C19 9.5 20.5 7.5 23 7.5 C26 7.5 29.5 10 29.5 14 C29.5 22 18 29.5 18 29.5 Z" fill="rgba(255,117,143,0.34)" stroke="#ff758f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 13 Q12 11 14 11" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/></svg>' },
       { id: "fish", svg: '<svg viewBox="0 0 36 36"><path d="M6.5 18 Q16 8.5 26 18 Q16 27.5 6.5 18 Z" fill="rgba(92,225,230,0.3)" stroke="#5ce1e6" stroke-width="2" stroke-linecap="round"/><path d="M26 18 L32.5 11.5 L31 18 L32.5 24.5 Z" fill="rgba(92,225,230,0.34)" stroke="#5ce1e6" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="17" r="1.6" fill="#fff"/></svg>' }
     );
-
     var hkWrap = document.getElementById("hockeyWrap"), hkCanvas = document.getElementById("hockeyCanvas"), hkCtx = hkCanvas.getContext("2d");
     var hkOverlay = document.getElementById("hockeyOverlay"), hkFinishOverlay = document.getElementById("hkFinishOverlay");
     var pokerStatusEl = document.getElementById("pokerStatus"), pokerControlsEl = document.getElementById("pokerControls");
@@ -2385,7 +2390,6 @@
       };
     }
 
-    /* УНИКАЛЬНЫЕ ЖИВЫЕ ОТВЕТЫ ТУСИ НА КАЖДУЮ ФРАЗУ + АНТИСПАМ 3.5с */
     var quickPhrases = new Array(
       { q: "красивый отскок!", a: "это я ещё лапкой не размахнулась..." },
       { q: "не зевни шайбу", a: "у меня кошачья реакция, не надейся!" },
@@ -2443,7 +2447,6 @@
     }
     hkWrap.addEventListener("pointermove", function (e) { movePaddleByClientX(e.clientX); });
     hkWrap.addEventListener("touchmove", function (e) { if (e.touches && e.touches.item(0)) movePaddleByClientX(e.touches.item(0).clientX); }, { passive: true });
-
     function spawnHkSparks(nx, ny, col) {
       for (var i = 0; i < 7; i++) {
         var a = Math.random() * 6.283, sp = 0.006 + Math.random() * 0.011;
@@ -2507,10 +2510,9 @@
     }
 
     function shareHockeyInvite() {
-      if (!hkRoomCode) return;
+      if (!hkRoomCode || !botUsernameCache) return;
       playCombClick();
-      var bName = botUsernameCache || "tusya404bot";
-      var link = atob("aHR0cHM6Ly90Lm1lLw==") + bName + "?start=" + hkRoomCode;
+      var link = atob("aHR0cHM6Ly90Lm1lLw==") + botUsernameCache + "?start=" + hkRoomCode;
       var sh = atob("aHR0cHM6Ly90Lm1lL3NoYXJlL3VybD91cmw9") + encodeURIComponent(link) + "&text=" + encodeURIComponent("залетай в неоновый аэрохоккей туси! ставка " + hkBet);
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) window.Telegram.WebApp.openTelegramLink(sh);
       else window.open(sh, "_blank");
@@ -2572,7 +2574,9 @@
         pokerControlsEl.appendChild(b1);
       } else if (hkState === "waiting") {
         var inv = document.createElement("button"); inv.type = "button"; inv.className = "pk-btn gold";
-        inv.textContent = "ссылка другу"; inv.onclick = shareHockeyInvite;
+        inv.disabled = !botUsernameCache;
+        inv.textContent = botUsernameCache ? "ссылка другу" : "загрузка...";
+        inv.onclick = shareHockeyInvite;
         var ext = document.createElement("button"); ext.type = "button"; ext.className = "pk-btn danger";
         ext.textContent = "закрыть лобби"; ext.onclick = leaveHockeyMatch;
         pokerControlsEl.appendChild(inv); pokerControlsEl.appendChild(ext);
