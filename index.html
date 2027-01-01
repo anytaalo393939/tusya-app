@@ -1467,11 +1467,7 @@
     var cardEl = document.getElementById("card"), holoSheen = document.getElementById("holoSheen");
     var lStars = document.getElementById("lStars"), lSun = document.getElementById("lSun"), lFlare = document.getElementById("lFlare"), lCat = document.getElementById("lCat");
     var nextMeteor = 2.5, t = 0;
-    function loop() {
-      if (document.hidden || activeTabName !== "clicker") {
-        requestAnimationFrame(loop);
-        return;
-      }
+    function loop()
       t += 0.016;
       var rimCol = getComputedStyle(document.documentElement).getPropertyValue("--rim").trim() || "#7ee8fa";
       var isLand = window.innerWidth > window.innerHeight;
