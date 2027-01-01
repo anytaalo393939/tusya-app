@@ -15,6 +15,11 @@
       inherits: true;
       initial-value: rgba(255, 190, 107, 0.22);
     }
+    @property --spin-ang {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
     :root {
       --bg: #07080c;
       --ink: #f2f4f8;
@@ -42,32 +47,79 @@
       filter: blur(90px); opacity: 0.2; background: radial-gradient(circle, #2d3b59 0%, transparent 68%); top: -22vmax; left: -16vmax;
     }
     .glow.b { background: radial-gradient(circle, #59432d 0%, transparent 68%); top: auto; left: auto; bottom: -24vmax; right: -16vmax; opacity: 0.18; }
-    .wm, .ver-tag { position: fixed; z-index: 3; top: calc(10px + var(--safe-top)); font-size: 11px; color: rgba(255, 255, 255, 0.22); pointer-events: none; }
-    .ver-tag { left: 16px; letter-spacing: 1.5px; text-transform: lowercase; }
-    .wm { right: 16px; letter-spacing: 2px; text-transform: lowercase; }
+    .ver-tag { position: fixed; z-index: 6; top: calc(12px + var(--safe-top)); left: 16px; font-size: 11px; letter-spacing: 1.5px; text-transform: lowercase; color: rgba(255, 255, 255, 0.22); pointer-events: none; }
 
-    /* ГЛАЗ «ИЗ ГЛУБОКОЙ ТЬМЫ» (РАЗДЕЛЬНЫЙ МАСШТАБ ДЛЯ ТЕЛЕФОНА И ПК + РАСТВОРЕНИЕ К КРАЯМ) */
+    /* ПРАВЫЙ ВЕРХНИЙ УГОЛ: by 404 НАВЕРХУ + 3 НЕПРИМЕТНЫЕ ПОЛОСКИ ЧУТЬ НИЖЕ */
+    .wm { position: fixed; z-index: 6; top: calc(12px + var(--safe-top)); right: 16px; font-size: 11px; letter-spacing: 2px; text-transform: lowercase; color: rgba(255, 255, 255, 0.22); pointer-events: none; }
+    .social-trigger {
+      position: fixed; z-index: 8; top: calc(30px + var(--safe-top)); right: 12px;
+      width: 30px; height: 26px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.26); cursor: pointer;
+      transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    .social-trigger:hover, .social-trigger.active {
+      color: var(--ink); background: rgba(16, 18, 28, 0.88); border-color: rgba(255, 255, 255, 0.12);
+    }
+    .social-trigger.active { border-color: var(--rim); }
+    .st-lines { display: flex; flex-direction: column; gap: 3px; width: 13px; }
+    .st-lines span { display: block; height: 1.4px; width: 100%; background: currentColor; border-radius: 2px; transition: transform 0.28s var(--ease-out), opacity 0.2s ease; }
+    .social-trigger.active .st-lines span:nth-child(1) { transform: translateY(4.4px) rotate(45deg); }
+    .social-trigger.active .st-lines span:nth-child(2) { opacity: 0; }
+    .social-trigger.active .st-lines span:nth-child(3) { transform: translateY(-4.4px) rotate(-45deg); }
+
+    /* ВЫЕЗЖАЮЩАЯ ПРАВАЯ ШТОРКА (АКТИВНЫЕ ЛОББИ И СПИСОК ДРУЗЕЙ) */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 6; background: rgba(4, 5, 10, 0.52);
+      opacity: 0; pointer-events: none; transition: opacity 0.32s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .side-drawer {
+      position: fixed; top: calc(62px + var(--safe-top)); right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      width: min(312px, 84vw); z-index: 7; border-radius: 26px;
+      background: rgba(12, 14, 21, 0.96); border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: -24px 0 64px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 15px 13px 12px; display: flex; flex-direction: column; gap: 10px;
+      transform: translate3d(115%, 0, 0); opacity: 0; pointer-events: none; will-change: transform, opacity;
+      transition: transform 0.38s var(--ease-out), opacity 0.28s ease;
+    }
+    .side-drawer.open { transform: translate3d(0, 0, 0); opacity: 1; pointer-events: auto; }
+    .sd-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+    .sd-sec-title { font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .sd-list { display: flex; flex-direction: column; gap: 7px; }
+    .sd-empty { font-size: 11.5px; color: var(--muted); text-align: center; padding: 12px 8px; border-radius: 14px; background: rgba(255,255,255,0.025); border: 1px dashed rgba(255,255,255,0.08); }
+    .sd-foot { font-size: 10.5px; letter-spacing: 1.6px; text-transform: lowercase; color: rgba(255, 255, 255, 0.2); text-align: right; padding-top: 4px; }
+
+    /* ГЛАЗ «ИЗ ГЛУБОКОЙ ТЬМЫ» (ЗАТЕМНЕНИЕ ПО ВЕРХУ + ЖИВОЙ БЛИК ОТ ГИРОСКОПА) */
     .bg-cat-eye {
-      position: fixed; top: 3vh; left: -6vw; width: min(350px, 90vw); height: auto;
-      pointer-events: none; z-index: 1; opacity: 0.24;
+      position: fixed; top: -3.5vh; left: -6vw; width: min(350px, 90vw); height: auto;
+      pointer-events: none; z-index: 1; opacity: 0.28; contain: layout paint;
       transform: rotate(-14deg);
-      -webkit-mask-image: radial-gradient(ellipse 46% 44% at 50% 50%, rgba(0,0,0,0.95) 16%, rgba(0,0,0,0.4) 48%, transparent 74%);
-      mask-image: radial-gradient(ellipse 46% 44% at 50% 50%, rgba(0,0,0,0.95) 16%, rgba(0,0,0,0.4) 48%, transparent 74%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.42) 30%, #000 58%), radial-gradient(ellipse 46% 44% at 50% 50%, rgba(0,0,0,0.95) 16%, rgba(0,0,0,0.4) 48%, transparent 74%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.42) 30%, #000 58%), radial-gradient(ellipse 46% 44% at 50% 50%, rgba(0,0,0,0.95) 16%, rgba(0,0,0,0.4) 48%, transparent 74%);
+      mask-composite: intersect;
       transition: opacity 0.5s ease, transform 0.55s var(--ease-out);
     }
     @media (min-width: 768px) and (hover: hover) {
-      .bg-cat-eye {
-        top: 5vh; left: 8vw; width: min(620px, 50vw); opacity: 0.26;
-      }
+      .bg-cat-eye { top: -2vh; left: 8vw; width: min(620px, 50vw); opacity: 0.3; }
     }
     .bg-cat-eye.surprised { opacity: 0.44; transform: rotate(-12deg) scale(1.04); }
     .bg-cat-eye.purring .eye-lid-top { transform: scaleY(0.55); }
     .eye-pupil-group { transition: transform 0.65s var(--ease-out); transform-origin: 88px 56px; transform: translate3d(6px, 11px, 0); }
     .eye-slit { transition: transform 0.35s var(--ease-out); transform-origin: 88px 56px; }
-    .bg-cat-eye.surprised .eye-slit { transform: scaleX(0.42) scaleY(1.12); }
+    .bg-cat-eye.surprised .eye-slit { transform: scaleX(0.32) scaleY(1.14); }
     .eye-lid-top { transition: transform 0.16s ease-in-out; transform-origin: 88px 20px; transform: scaleY(0); }
     .bg-cat-eye.blinking .eye-lid-top { transform: scaleY(1); }
 
+    /* СДВИГ ГЛАВНОГО БЛОКА ВЛЕВО ПРИ ОТКРЫТИИ ШТОРКИ ДРУЗЕЙ */
+    .stage-wrap {
+      position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; align-items: center;
+      will-change: transform; transition: transform 0.38s var(--ease-out);
+    }
+    body.drawer-opened .stage-wrap { transform: translate3d(-115px, 0, 0) scale(0.955); }
+    body.drawer-opened .bottom-nav { transform: translate3d(calc(-50% - 95px), 0, 0) scale(0.95); }
     .card {
       position: relative; z-index: 2; width: min(416px, 100%);
       height: min(566px, calc(100vh - 112px - var(--safe-top)));
@@ -131,11 +183,11 @@
     .t-char.falling { transition: transform 0.78s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.68s ease; }
     .t-char.manifesting { transition: opacity 1.25s ease, transform 0.9s var(--ease-out), text-shadow 1.25s ease; }
 
-    .tab-viewport { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .tab-viewport { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; contain: layout paint; }
     .tab-content {
       display: none; flex-direction: column; flex: 1; min-height: 0; justify-content: space-between;
-      opacity: 0; transform: translate3d(14px, 0, 0);
-      transition: opacity 0.24s ease, transform 0.26s var(--ease-out);
+      opacity: 0; transform: translate3d(14px, 0, 0); will-change: transform, opacity;
+      transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
     }
     .tab-content.from-left { transform: translate3d(-14px, 0, 0); }
     .tab-content.active { display: flex; }
@@ -158,47 +210,49 @@
       opacity: 1; transform: translate3d(0, 0, 0); transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
     }
     .tusya-quote.fading { opacity: 0; transform: translate3d(0, 4px, 0); }
-
-    /* ПРЕМИАЛЬНЫЙ 3D-ПЕРЕВОРОТ, ТИТАНОВЫЙ БЛИК И СВЕТОВЫЕ КОЛЬЦА ПРИ ЗАЖАТИИ */
+    /* 3D-ПЕРЕВОРОТ, ТИТАНОВЫЙ БЛИК И GPU-РЯБЬ ПРИ ЗАЖАТИИ (60 FPS) */
     .art-perspective { position: relative; width: 100%; flex: 1; min-height: 155px; perspective: 1300px; }
     .art-box {
       position: relative; width: 100%; height: 100%; border-radius: 22px;
       background: #040509; border: 1px solid rgba(255, 255, 255, 0.12);
       cursor: pointer; transform-style: preserve-3d; will-change: transform;
-      transition: transform 0.14s ease, border-color 0.3s ease;
+      transition: transform 0.14s ease, border-color 0.25s ease;
     }
-    .art-box.tap-bounce { transform: scale3d(0.972, 0.972, 1); border-color: var(--rim); }
-    .art-box.holding-purr { transform: scale3d(0.985, 0.985, 1); border-color: var(--rim); box-shadow: 0 0 26px var(--rim-glow); }
+    .art-box.tap-bounce { transform: scale3d(0.975, 0.975, 1); border-color: var(--rim); }
+    .art-box.holding-purr { transform: scale3d(0.986, 0.986, 1); border-color: var(--rim); }
     .art-box.flipping-3d {
-      animation: tusyaCleanFlip3D 0.96s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+      animation: tusyaCleanFlip3D 0.68s cubic-bezier(0.22, 0.85, 0.35, 1) forwards;
       border-color: var(--rim);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.9), 0 0 28px var(--rim-glow);
+      box-shadow: none !important;
     }
+    .art-box.flipping-3d .holo-sheen { display: none; }
     @keyframes tusyaCleanFlip3D {
-      0%   { transform: translateZ(0px) rotateY(0deg) scale(1); }
-      50%  { transform: translateZ(34px) rotateY(180deg) scale(1.03); }
-      100% { transform: translateZ(0px) rotateY(360deg) scale(1); }
+      0%   { transform: rotateY(0deg) scale(1); }
+      50%  { transform: rotateY(180deg) scale(1.025); }
+      100% { transform: rotateY(360deg) scale(1); }
     }
     .art-face {
       position: absolute; inset: 0; border-radius: 21px; overflow: hidden;
-      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden; contain: layout paint;
     }
     .art-face::after {
       content: ""; position: absolute; inset: 5px; border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.06); pointer-events: none; z-index: 4;
     }
     .art-face.front svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-    .purr-ripple {
-      position: absolute; width: 28px; height: 28px; margin-left: -14px; margin-top: -14px;
+
+    /* ОДИН GPU-СЛОЙ СВЕТОВОГО КОЛЬЦА БЕЗ ТОРМОЗОВ DOM */
+    .purr-ring-gpu {
+      position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px;
       border-radius: 50%; border: 1.5px solid var(--rim);
-      box-shadow: 0 0 12px var(--rim-glow);
-      pointer-events: none; z-index: 4;
-      animation: purrRippleWave 1.15s cubic-bezier(0.16, 0.85, 0.32, 1) forwards;
+      pointer-events: none; z-index: 4; opacity: 0; will-change: transform, opacity;
     }
-    @keyframes purrRippleWave {
-      0%   { transform: scale(0.4); opacity: 0.78; }
-      100% { transform: scale(5.4); opacity: 0; }
+    .purr-ring-gpu.run { animation: purrGpuWave 0.95s cubic-bezier(0.16, 0.85, 0.32, 1) forwards; }
+    @keyframes purrGpuWave {
+      0%   { transform: translate3d(var(--rx, 150px), var(--ry, 100px), 0) scale(0.35); opacity: 0.78; }
+      100% { transform: translate3d(var(--rx, 150px), var(--ry, 100px), 0) scale(4.2); opacity: 0; }
     }
+
     .holo-sheen {
       position: absolute; inset: -60%; pointer-events: none; z-index: 3; opacity: 0.32;
       background:
@@ -208,7 +262,7 @@
       transform: translate3d(var(--gx, 0px), var(--gy, 0px), 0) rotate(var(--gr, 0deg));
       transition: opacity 0.3s ease;
     }
-    .art-box:hover .holo-sheen, .art-box.holding-purr .holo-sheen, .art-box.flipping-3d .holo-sheen { opacity: 0.46; }
+    .art-box:hover .holo-sheen, .art-box.holding-purr .holo-sheen { opacity: 0.44; }
     .art-face.back {
       transform: rotateY(180deg);
       background: radial-gradient(circle at 50% 45%, var(--rim-glow), #06080e 74%);
@@ -224,8 +278,7 @@
       transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
     }
     .purr-box.full-glow {
-      border-color: var(--rim);
-      background: rgba(255, 255, 255, 0.055);
+      border-color: var(--rim); background: rgba(255, 255, 255, 0.055);
       animation: purrFullBreathe 2.6s ease-in-out infinite;
     }
     @keyframes purrFullBreathe {
@@ -235,16 +288,26 @@
     .purr-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
     .purr-label { color: #9ea4b2; }
     .purr-pct { color: #f4f6fa; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .purr-wave { display: flex; align-items: center; justify-content: space-between; gap: 2.5px; height: 18px; transition: transform 0.13s ease; }
-    .purr-wave.pulse-wave { transform: scaleY(1.16); }
+    .purr-wave { display: flex; align-items: center; justify-content: space-between; gap: 2.5px; height: 18px; }
     .p-bar { flex: 1; border-radius: 99px; background: rgba(255, 255, 255, 0.15); }
     .p-bar.filled { background: var(--rim); }
-    .purr-box.full-glow .p-bar.filled {
-      animation: purrBarShimmer 2.6s ease-in-out infinite;
-    }
+    .purr-box.full-glow .p-bar.filled { animation: purrBarShimmer 2.6s ease-in-out infinite; }
     @keyframes purrBarShimmer {
       0%, 100% { opacity: 0.78; transform: scaleY(0.95); }
       50%      { opacity: 1; transform: scaleY(1.06); }
+    }
+
+    /* БЕГУЩИЙ СВЕТОВОЙ КОНТУР ЗАГРУЗКИ ВОКРУГ КНОПОК ОЖИДАНИЯ */
+    @keyframes borderOrbitSpin { to { --spin-ang: 360deg; } }
+    .btn-loading {
+      opacity: 1 !important;
+      color: var(--ink) !important;
+      border: 1.5px solid transparent !important;
+      background:
+        linear-gradient(#121520, #121520) padding-box,
+        conic-gradient(from var(--spin-ang), rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.08) 62%, var(--rim) 88%, #ffffff 96%, rgba(255,255,255,0.06) 100%) border-box !important;
+      animation: borderOrbitSpin 2.2s linear infinite;
+      box-shadow: 0 0 18px var(--rim-glow);
     }
 
     .claim-btn {
@@ -252,11 +315,11 @@
       background: rgba(255, 255, 255, 0.065); border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: 0.6px; text-transform: lowercase;
       cursor: pointer; outline: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.15s ease, box-shadow 0.3s ease;
+      transition: transform 0.15s ease, box-shadow 0.3s ease, border-color 0.25s ease;
     }
     .claim-btn.ready-glow { border-color: var(--rim); box-shadow: 0 0 20px var(--rim-glow); }
     .claim-btn:active:not(:disabled) { transform: scale(0.98); }
-    .claim-btn:disabled { opacity: 0.38; cursor: default; background: rgba(255, 255, 255, 0.025); border-color: var(--line); }
+    .claim-btn:disabled:not(.btn-loading) { opacity: 0.38; cursor: default; background: rgba(255, 255, 255, 0.025); border-color: var(--line); }
 
     .box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-shrink: 0; }
     .box-title { font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
@@ -318,10 +381,30 @@
     .odds-row.mythic { border-color: rgba(255, 117, 143, 0.4); color: #ff9ebb; }
     .odds-row.art404 { border-color: rgba(255, 209, 102, 0.55); color: #ffd166; font-weight: 700; }
 
+    /* ПРЕМИАЛЬНЫЙ ДИСПЛЕЙ РЕЗУЛЬТАТА В «КОРОБКЕ» И «УДАЧЕ» */
     .drop-result {
-      text-align: center; min-height: 38px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; margin-bottom: 8px; font-size: 12px; color: #cfd3de;
+      position: relative; overflow: hidden; text-align: center; min-height: 44px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(8,10,16,0.92));
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 15px; padding: 7px 14px; margin-bottom: 8px;
+      font-size: 12px; font-weight: 500; letter-spacing: 0.3px; color: #d5d9e4;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.6);
+      transition: border-color 0.32s ease, box-shadow 0.32s ease, background 0.32s ease;
     }
+    .drop-result::before {
+      content: ""; position: absolute; inset: 3px; border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.04); pointer-events: none;
+    }
+    .drop-result.win-flash {
+      border-color: var(--rim);
+      background: linear-gradient(180deg, var(--rim-glow), rgba(10,12,18,0.95));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 0 18px var(--rim-glow);
+    }
+    .res-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--rim-glow); border: 1px solid var(--rim); color: var(--ink);
+    }
+
     .box-actions { display: flex; flex-direction: column; gap: 8px; }
     .box-btn-row { display: flex; gap: 8px; }
     .box-open-btn {
@@ -334,25 +417,47 @@
     .box-open-btn:disabled { opacity: 0.42; cursor: default; }
     .box-sub { font-size: 10.5px; color: var(--muted); font-weight: 500; }
 
-    .reels-frame { display: flex; gap: 8px; padding: 12px; border-radius: 20px; background: rgba(4, 5, 9, 0.9); border: 1px solid rgba(255, 255, 255, 0.11); margin-bottom: 8px; }
+    /* ВКЛАДКА «УДАЧА» С ПЛАВНЫМ ЗАТУХАНИЕМ ВЫБОРА СТАВКИ */
+    .reels-frame {
+      position: relative; display: flex; gap: 8px; padding: 14px 12px; border-radius: 20px;
+      background: radial-gradient(circle at 50% 50%, rgba(16, 20, 32, 0.92), rgba(4, 5, 9, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.11); margin-bottom: 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .reels-frame::before {
+      content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rim-glow) 25%, var(--rim-glow) 75%, transparent);
+      pointer-events: none; z-index: 0;
+    }
     .reel-col {
-      flex: 1; height: 96px; border-radius: 15px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex; align-items: center; justify-content: center; transition: transform 0.18s ease, border-color 0.2s ease;
+      position: relative; z-index: 1; flex: 1; height: 100px; border-radius: 15px;
+      background: rgba(12, 14, 22, 0.88); border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.22s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease;
     }
     .reel-col svg { width: 44px; height: 44px; }
     .reel-col.spinning { transform: scale(0.95); border-color: rgba(255, 255, 255, 0.24); }
-    .reel-col.win { border-color: var(--rim); background: var(--rim-glow); transform: scale(1.04); }
+    .reel-col.win { border-color: var(--rim); background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 18px var(--rim-glow); transform: scale(1.035); }
     .bet-row { display: flex; gap: 6px; margin-bottom: 8px; }
-    .bet-chip { flex: 1; min-height: 40px; padding: 10px 4px; border-radius: 13px; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; }
-    .bet-chip.active { color: var(--ink); border-color: var(--rim); background: var(--rim-glow); }
+    .bet-chip {
+      flex: 1; min-height: 42px; padding: 10px 4px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+      box-shadow: 0 0 0 transparent;
+      transition: background 0.26s ease, border-color 0.26s ease, color 0.26s ease, box-shadow 0.26s ease;
+    }
+    .bet-chip.active {
+      color: var(--ink); border-color: var(--rim); background: var(--rim-glow);
+      box-shadow: 0 0 14px var(--rim-glow);
+    }
     .bet-chip.allin { color: var(--rim); }
     .bet-chip:disabled { opacity: 0.35; cursor: default; }
 
-    /* НЕОНОВЫЙ АЭРОХОККЕЙ + КРУПНЫЕ КНОПКИ С ПЕРЕТЕКАЮЩЕЙ ПОДСВЕТКОЙ */
+    /* НЕОНОВЫЙ АЭРОХОККЕЙ: ПРОСТОРНАЯ АРЕНА + ЭКРАН ФИНАЛА + GPU-ШТОРКА */
     .hockey-arena-wrap {
-      position: relative; width: 100%; flex: 1; min-height: 225px; border-radius: 22px; margin-bottom: 8px;
+      position: relative; width: 100%; flex: 1; min-height: 256px; border-radius: 22px; margin-bottom: 8px;
       background: radial-gradient(ellipse at 50% 50%, rgba(16, 20, 34, 0.92), rgba(4, 5, 10, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.12); overflow: hidden; touch-action: none;
+      border: 1px solid rgba(255, 255, 255, 0.12); overflow: hidden; touch-action: none; contain: layout paint;
     }
     #hockeyCanvas { width: 100%; height: 100%; display: block; }
     .hk-bubble {
@@ -369,12 +474,15 @@
     .hk-bubble.bottom { bottom: 14px; }
     .hk-bubble.show { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
 
-    .hockey-overlay {
+    .hockey-overlay, .hk-finish-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; padding: 16px; text-align: center; background: rgba(6, 8, 14, 0.86); z-index: 4;
-      transition: opacity 0.28s ease;
+      gap: 12px; padding: 16px; text-align: center; background: rgba(6, 8, 14, 0.88); z-index: 4;
+      will-change: opacity, transform; transition: opacity 0.32s ease, transform 0.34s var(--ease-out);
     }
-    .hockey-overlay.hidden { opacity: 0; pointer-events: none; }
+    .hockey-overlay.hidden, .hk-finish-overlay.hidden { opacity: 0; pointer-events: none; transform: scale(0.96); }
+    .hk-finish-title { font-size: 16px; font-weight: 700; letter-spacing: 0.6px; color: var(--ink); }
+    .hk-finish-score { font-size: 28px; font-weight: 800; color: var(--rim); font-variant-numeric: tabular-nums; }
+
     .hk-seg-group {
       position: relative; width: 100%; display: flex; align-items: center; padding: 4px;
       border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
@@ -394,36 +502,43 @@
     }
     .hk-pill.active { color: var(--ink); }
 
+    /* GPU-ШТОРКА ФРАЗ И РИСОВАННЫХ РЕАКЦИЙ (60 FPS БЕЗ СЖАТИЯ CANVAS) */
+    .drawer-box {
+      position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5;
+      padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; border-radius: 16px;
+      background: rgba(12, 14, 22, 0.96); border: 1px solid var(--rim);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
+      opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.22s ease, transform 0.26s var(--ease-out);
+    }
+    .drawer-box.open { opacity: 1; transform: translate3d(0, 0, 0) scale(1); pointer-events: auto; }
     .poker-quick-bar { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .pq-chip {
       min-height: 40px; padding: 8px 14px; border-radius: 13px;
       background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.3px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: border-color 0.25s ease, color 0.25s ease, background 0.2s ease, transform 0.14s ease;
+      transition: border-color 0.25s ease, color 0.25s ease, background 0.2s ease, opacity 0.25s ease, transform 0.14s ease;
     }
     .pq-chip.active { border-color: var(--rim); color: var(--ink); background: var(--rim-glow); }
-    .pq-chip:active { transform: scale(0.96); }
+    .pq-chip:active:not(:disabled) { transform: scale(0.96); }
+    .pq-chip:disabled { opacity: 0.32; cursor: default; pointer-events: none; }
 
-    .drawer-box {
-      max-height: 0; opacity: 0; overflow: hidden; margin-bottom: 0; padding: 0 7px;
-      display: flex; flex-wrap: wrap; gap: 6px; border-radius: 14px;
-      background: rgba(12, 14, 22, 0.96); border: 1px solid rgba(255,190,107,0);
-      transition: max-height 0.3s var(--ease-out), opacity 0.24s ease, padding 0.26s ease, margin-bottom 0.26s ease, border-color 0.26s ease;
-    }
-    .drawer-box.open { max-height: 98px; opacity: 1; padding: 8px; margin-bottom: 6px; border-color: var(--rim); }
-    .phrase-pill { padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: #d5d8e2; font-size: 11px; cursor: pointer; }
-    .av-pick-btn { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid var(--line); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .phrase-pill { padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,0.055); border: 1px solid var(--line); color: #d5d8e2; font-size: 11px; cursor: pointer; }
+    .av-pick-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid var(--line); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .av-pick-btn svg { width: 22px; height: 22px; }
     .av-pick-btn.selected { border-color: var(--rim); background: var(--rim-glow); }
 
-    .flying-emoji { position: fixed; font-size: 28px; z-index: 99; pointer-events: none; transition: transform 0.8s var(--ease-out), opacity 0.28s ease; }
+    .flying-sketch { position: fixed; width: 34px; height: 34px; z-index: 99; pointer-events: none; will-change: transform, opacity; transition: transform 0.82s var(--ease-out), opacity 0.28s ease; }
+    .flying-sketch svg { width: 100%; height: 100%; }
     .poker-ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
     .pk-btn { min-height: 46px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.065); color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: 0.6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s ease, box-shadow 0.3s ease; }
     .pk-btn.gold { border-color: var(--rim); color: var(--ink); background: var(--rim-glow); box-shadow: 0 0 20px var(--rim-glow); }
     .pk-btn.danger { border-color: rgba(255, 107, 107, 0.35); color: #ff8fa3; }
     .pk-btn.subtle { background: rgba(255,255,255,0.035); border-color: var(--line); color: var(--muted); }
     .pk-btn:active:not(:disabled) { transform: scale(0.98); }
-    .pk-btn:disabled { opacity: 0.38; cursor: default; }
+    .pk-btn:disabled:not(.btn-loading) { opacity: 0.38; cursor: default; }
 
     /* ЕДИНАЯ ОСНОВАТЕЛЬНАЯ ОБСИДИАНОВО-СТЕКЛЯННАЯ КНОПКА «МОЙ ПРОФИЛЬ» / «К ТОПУ» */
     .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-shrink: 0; }
@@ -460,9 +575,22 @@
     .streak-pill.s404 { background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(126, 232, 250, 0.22)); border-color: rgba(255, 209, 102, 0.65); color: #fff3b0; box-shadow: 0 0 12px rgba(255, 209, 102, 0.35); }
     @keyframes flameFlicker { 0%, 100% { transform: scaleY(1) skewX(0deg); } 50% { transform: scaleY(1.1) skewX(-3deg); } }
     .flame-svg { width: 11px; height: 13px; transform-origin: bottom center; animation: flameFlicker 1.3s ease-in-out infinite; }
-    .lobby-join-chip { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(92, 225, 230, 0.18); border: 1px solid #5ce1e6; color: #a8f5ff; }
     .user-title { font-size: 11px; color: var(--muted); }
     .user-score { font-size: 13.5px; font-weight: 600; color: var(--rim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+    /* АДАПТАЦИЯ ПОД ПЕРЕВОРОТ ЭКРАНА (LANDSCAPE) БЕЗ ИЗМЕНЕНИЯ ПОРТРЕТА */
+    @media (orientation: landscape) and (max-height: 540px) {
+      body { padding: calc(6px + var(--safe-top)) 14px 68px; }
+      .card { width: min(740px, 94vw); height: calc(100vh - 78px - var(--safe-top)); padding: 10px 16px; border-radius: 22px; }
+      .poster-title { margin-bottom: 4px; font-size: 13px; }
+      .clicker-layout { display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: auto 1fr; column-gap: 14px; align-items: stretch; }
+      .clicker-top-info { grid-column: 2; grid-row: 1; margin-bottom: 4px; }
+      .counter-value { font-size: 32px; height: 36px; }
+      .art-perspective { grid-column: 1; grid-row: 1 / span 2; min-height: 0; height: 100%; }
+      .bottom-block { grid-column: 2; grid-row: 2; margin-top: 0; justify-content: flex-end; }
+      .bottom-nav { bottom: 10px; padding: 4px; }
+      .nav-btn { min-height: 34px; padding: 6px 10px; }
+    }
 
     .profile-card { position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--rim); border-radius: 20px; padding: 13px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
     .prof-corner-btn { position: absolute; top: 10px; right: 10px; z-index: 4; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--rim); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease; }
@@ -476,7 +604,6 @@
     .prof-drawer { position: relative; z-index: 2; width: 100%; max-height: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column; gap: 7px; padding: 0 4px; transition: max-height 0.34s var(--ease-out), opacity 0.26s ease, padding 0.28s ease; }
     .prof-drawer.open { max-height: 220px; opacity: 1; padding: 6px 4px 2px; }
 
-    /* МОНОЛИТНАЯ СТЕКЛЯННАЯ КАПСУЛА ПРОМОКОДА */
     .promo-row {
       display: flex; align-items: center; width: 100%; padding: 3px 3px 3px 12px;
       border-radius: 14px; background: rgba(255, 255, 255, 0.035);
@@ -513,17 +640,19 @@
     .card-foot { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #6a6e78; letter-spacing: 1.5px; text-transform: uppercase; flex-shrink: 0; position: relative; z-index: 2; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rim); box-shadow: 0 0 10px var(--rim); }
 
-    /* ПОДНЯТАЯ НИЖНЯЯ НАВИГАЦИЯ С ИСЧЕЗАЮЩЕЙ ПОДЛОЖКОЙ НА ЦЕНТРАЛЬНОЙ КНОПКЕ */
+    /* ПОДНЯТАЯ НИЖНЯЯ НАВИГАЦИЯ БЕЗ МЕРЦАНИЯ ПОДЛОЖКИ НА КЛИКЕРЕ */
     .bottom-nav {
       position: fixed; z-index: 4; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px;
+      transform: translate3d(-50%, 0, 0); display: flex; align-items: center; gap: 4px; padding: 6px;
       border-radius: 999px; background: rgba(16, 18, 26, 0.96); border: 1px solid rgba(255, 255, 255, 0.11);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85); max-width: 97vw;
+      will-change: transform; transition: transform 0.38s var(--ease-out);
     }
     .nav-pill-bg {
       position: absolute; top: 6px; bottom: 6px; left: 6px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16);
-      opacity: 0; transition: transform 0.28s var(--ease-out), width 0.28s var(--ease-out), opacity 0.22s ease;
+      opacity: 0; will-change: transform, opacity;
+      transition: transform 0.26s var(--ease-out), width 0.26s var(--ease-out), opacity 0.18s ease;
       pointer-events: none; z-index: 0;
     }
     .nav-pill-bg.shown { opacity: 1; }
@@ -532,7 +661,7 @@
       border: none; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 600;
       letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      transition: color 0.2s ease, transform 0.2s ease;
+      transition: color 0.2s ease;
     }
     .nav-btn.center-main {
       min-height: 42px; padding: 10px 18px; font-size: 11.5px; font-weight: 700; letter-spacing: 1px;
@@ -549,8 +678,26 @@
   <div class="glow b" id="glowB"></div>
   <div class="ver-tag" id="verTag">v2.1</div>
   <div class="wm">by 404</div>
+  <button type="button" class="social-trigger" id="socialTrigger">
+    <div class="st-lines"><span></span><span></span><span></span></div>
+  </button>
 
-  <!-- ГЛАЗ «ИЗ ГЛУБОКОЙ ТЬМЫ» -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="side-drawer" id="sideDrawer">
+    <div class="sd-scroll">
+      <div>
+        <div class="sd-sec-title"><span>открытые лобби</span><span id="sdLobbyCount">0</span></div>
+        <div class="sd-list" id="sdLobbyList"></div>
+      </div>
+      <div>
+        <div class="sd-sec-title"><span>твои друзья</span><span id="sdFriendCount">0</span></div>
+        <div class="sd-list" id="sdFriendList"></div>
+      </div>
+    </div>
+    <div class="sd-foot">tusyastellar</div>
+  </aside>
+
+  <!-- ГЛАЗ «ИЗ ГЛУБОКОЙ ТЬМЫ» С ЖИВЫМ БЛИКОМ ОТ ГИРОСКОПА -->
   <div class="bg-cat-eye" id="bgCatEye">
     <svg viewBox="0 0 176 112">
       <defs>
@@ -565,7 +712,10 @@
         <g class="eye-pupil-group" id="eyePupilGroup">
           <circle cx="88" cy="56" r="34" fill="url(#irisGrad)" />
           <ellipse class="eye-slit" id="eyeSlit" cx="88" cy="56" rx="7.5" ry="27" fill="#030408" />
-          <circle cx="79" cy="45" r="3.2" fill="#ffffff" opacity="0.65" />
+          <g id="eyeGlint">
+            <circle cx="79" cy="45" r="3.2" fill="#ffffff" opacity="0.68" />
+            <circle cx="96" cy="64" r="1.4" fill="var(--rim)" opacity="0.55" />
+          </g>
         </g>
         <rect class="eye-lid-top" x="10" y="10" width="156" height="94" fill="#07080c" />
       </g>
@@ -573,216 +723,225 @@
     </svg>
   </div>
 
-  <main class="card" id="card">
-    <div class="ghost-paw-wrap" id="ghostPaw">
-      <div class="paw-ring" id="pawRing"></div>
-      <svg viewBox="0 0 80 80">
-        <ellipse cx="40" cy="50" rx="15" ry="12" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.2" />
-        <ellipse cx="22" cy="34" rx="5.5" ry="7.5" transform="rotate(-22 22 34)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
-        <ellipse cx="34" cy="26" rx="5.5" ry="8" transform="rotate(-7 34 26)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
-        <ellipse cx="47" cy="26" rx="5.5" ry="8" transform="rotate(8 47 26)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
-        <ellipse cx="58" cy="35" rx="5.5" ry="7.5" transform="rotate(24 58 35)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
-      </svg>
-    </div>
-
-    <div class="card-top">
-      <div class="top-left-group">
-        <span class="pill-id">404</span>
-        <button type="button" class="icon-pill-btn" id="soundBtn"></button>
-        <button type="button" class="icon-pill-btn" id="themeToggleBtn" style="display:none;"></button>
-      </div>
-      <span class="freq" id="limitText">лимит: <span class="limit-num" id="limitNum">0</span> / 100</span>
-    </div>
-
-    <div class="poster-title" id="posterTitle">TUSYASTELLAR</div>
-    <div class="tab-viewport">
-      <!-- 1. УДАЧА -->
-      <div class="tab-content" id="tab-luck">
-        <div class="box-head">
-          <span class="box-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"/></svg>космическая удача</span>
-          <span class="bal-pill" id="luckBalPill">баланс: 0</span>
-        </div>
-        <div class="reels-frame"><div class="reel-col" id="reel0"></div><div class="reel-col" id="reel1"></div><div class="reel-col" id="reel2"></div></div>
-        <div class="drop-result" id="luckResult"><span>2 одинаковых = <b>x2</b> • 3 = <b>x5</b></span></div>
-        <div class="bet-row" id="betRow">
-          <button type="button" class="bet-chip active" data-bet="5">5</button>
-          <button type="button" class="bet-chip" data-bet="15">15</button>
-          <button type="button" class="bet-chip" data-bet="50">50</button>
-          <button type="button" class="bet-chip allin" id="btnAllIn" data-bet="all">ва-банк</button>
-        </div>
-        <div class="box-actions">
-          <button type="button" class="claim-btn ready-glow" id="btnSpinLuck">испытать удачу на 5</button>
-          <button type="button" class="claim-btn" id="btnSaveLuck" disabled>баланс синхронизирован</button>
-        </div>
+  <div class="stage-wrap" id="stageWrap">
+    <main class="card" id="card">
+      <div class="ghost-paw-wrap" id="ghostPaw">
+        <div class="paw-ring" id="pawRing"></div>
+        <svg viewBox="0 0 80 80">
+          <ellipse cx="40" cy="50" rx="15" ry="12" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.2" />
+          <ellipse cx="22" cy="34" rx="5.5" ry="7.5" transform="rotate(-22 22 34)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
+          <ellipse cx="34" cy="26" rx="5.5" ry="8" transform="rotate(-7 34 26)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
+          <ellipse cx="47" cy="26" rx="5.5" ry="8" transform="rotate(8 47 26)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
+          <ellipse cx="58" cy="35" rx="5.5" ry="7.5" transform="rotate(24 58 35)" fill="rgba(255, 210, 145, 0.22)" stroke="var(--rim)" stroke-width="1.1" />
+        </svg>
       </div>
 
-      <!-- 2. НЕОНОВЫЙ АЭРОХОККЕЙ -->
-      <div class="tab-content" id="tab-poker">
-        <div class="box-head">
-          <span class="box-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>аэрохоккей туси</span>
-          <span class="bal-pill" id="pokerBalPill">баланс: 0</span>
+      <div class="card-top">
+        <div class="top-left-group">
+          <span class="pill-id">404</span>
+          <button type="button" class="icon-pill-btn" id="soundBtn"></button>
+          <button type="button" class="icon-pill-btn" id="themeToggleBtn" style="display:none;"></button>
         </div>
-        <div class="hockey-arena-wrap" id="hockeyWrap">
-          <canvas id="hockeyCanvas"></canvas>
-          <div class="hk-bubble top" id="hkBubbleOpp"></div>
-          <div class="hk-bubble bottom" id="hkBubbleMe"></div>
-          <div class="hockey-overlay" id="hockeyOverlay">
-            <div style="font-size:12.5px;font-weight:600;letter-spacing:0.6px;color:var(--ink);">выбери режим и ставку</div>
-            <div class="hk-seg-group" id="hkModeGroup">
-              <div class="hk-seg-glider" id="hkModeGlider"></div>
-              <button type="button" class="hk-pill active" id="hkModeBot">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-4.5 0-8 2.8-8 7.5 0 3.5 3.2 6.5 8 6.5s8-3 8-6.5C20 7.8 16.5 5 12 5z"/><path d="M5 8L4 3l4.5 2.5M19 8l1-5-4.5 2.5"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>
-                против туси (x2)
-              </button>
-              <button type="button" class="hk-pill" id="hkModeFriend">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                лобби с другом
-              </button>
+        <span class="freq" id="limitText">лимит: <span class="limit-num" id="limitNum">0</span> / 100</span>
+      </div>
+
+      <div class="poster-title" id="posterTitle">TUSYASTELLAR</div>
+      <div class="tab-viewport">
+        <!-- 1. УДАЧА -->
+        <div class="tab-content" id="tab-luck">
+          <div class="box-head">
+            <span class="box-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"/></svg>космическая удача</span>
+            <span class="bal-pill" id="luckBalPill">баланс: 0</span>
+          </div>
+          <div class="reels-frame"><div class="reel-col" id="reel0"></div><div class="reel-col" id="reel1"></div><div class="reel-col" id="reel2"></div></div>
+          <div class="drop-result" id="luckResult"><span>2 одинаковых = <span class="res-badge">x2</span> • 3 = <span class="res-badge">x5</span></span></div>
+          <div class="bet-row" id="betRow">
+            <button type="button" class="bet-chip active" data-bet="5">5</button>
+            <button type="button" class="bet-chip" data-bet="15">15</button>
+            <button type="button" class="bet-chip" data-bet="50">50</button>
+            <button type="button" class="bet-chip allin" id="btnAllIn" data-bet="all">ва-банк</button>
+          </div>
+          <div class="box-actions">
+            <button type="button" class="claim-btn ready-glow" id="btnSpinLuck">испытать удачу на 5</button>
+            <button type="button" class="claim-btn" id="btnSaveLuck" disabled>баланс синхронизирован</button>
+          </div>
+        </div>
+
+        <!-- 2. НЕОНОВЫЙ АЭРОХОККЕЙ -->
+        <div class="tab-content" id="tab-poker">
+          <div class="box-head">
+            <span class="box-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>аэрохоккей туси</span>
+            <span class="bal-pill" id="pokerBalPill">баланс: 0</span>
+          </div>
+          <div class="hockey-arena-wrap" id="hockeyWrap">
+            <canvas id="hockeyCanvas"></canvas>
+            <div class="hk-bubble top" id="hkBubbleOpp"></div>
+            <div class="hk-bubble bottom" id="hkBubbleMe"></div>
+            <div class="drawer-box" id="phrasesDrawer"></div>
+            <div class="drawer-box" id="emotionsDrawer"></div>
+            <div class="hk-finish-overlay hidden" id="hkFinishOverlay">
+              <div class="hk-finish-title" id="hkFinishTitle">победа!</div>
+              <div class="hk-finish-score" id="hkFinishScore">3 : 0</div>
+              <div style="font-size:12px;color:var(--muted);" id="hkFinishSub">+10 на баланс</div>
             </div>
-            <div class="hk-seg-group" id="hkBetPills">
-              <div class="hk-seg-glider" id="hkBetGlider"></div>
-              <button type="button" class="hk-pill active" data-hkbet="5">5</button>
-              <button type="button" class="hk-pill" data-hkbet="15">15</button>
-              <button type="button" class="hk-pill" data-hkbet="50">50</button>
-            </div>
-            <div style="font-size:11px;color:var(--muted);" id="hkSubHint">игра до 3 голов • води пальцем по своей половине</div>
-          </div>
-        </div>
-        <div class="poker-quick-bar">
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="pq-chip" id="btnTogglePhrases">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              фразы
-            </button>
-            <button type="button" class="pq-chip" id="btnToggleEmotions">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-              эмоции
-            </button>
-          </div>
-          <span style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:145px;" id="pokerStatus">готов к матчу</span>
-        </div>
-        <div class="drawer-box" id="phrasesDrawer"></div>
-        <div class="drawer-box" id="emotionsDrawer"></div>
-        <div class="poker-ctrl-grid" id="pokerControls"></div>
-      </div>
-
-      <!-- 3. КЛИКЕР (С ТИТАНОВЫМ БЛИКОМ, 3D-ПЕРЕВОРОТОМ И МУРЧАНИЕМ ПРИ ЗАЖАТИИ) -->
-      <div class="tab-content active visible" id="tab-clicker">
-        <div class="clicker-layout">
-          <div class="clicker-top-info">
-            <div class="counter-label">наглажено за сеанс</div>
-            <div class="counter-value"><span class="score-slot" id="scoreSlot">0</span><span>🐾</span></div>
-            <div class="quote-wrap"><div class="tusya-quote" id="quote">туся пристально смотрит и ждёт...</div></div>
-          </div>
-
-          <div class="art-perspective">
-            <div class="art-box" id="catBtn">
-              <div class="art-face front" id="artFrontFace">
-                <div class="holo-sheen" id="holoSheen"></div>
-                <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
-                  <defs>
-                    <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#fff" /><stop offset="22%" stop-color="#fff0cc" stop-opacity="0.85" />
-                      <stop offset="55%" stop-color="var(--rim)" stop-opacity="0.28" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
-                    </radialGradient>
-                    <radialGradient id="ambientG" cx="42%" cy="52%" r="54%">
-                      <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.16" /><stop offset="65%" stop-color="var(--rim)" stop-opacity="0.05" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
-                    </radialGradient>
-                    <linearGradient id="beamG" x1="0%" y1="50%" x2="100%" y2="50%">
-                      <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.65" /><stop offset="65%" stop-color="#fff" stop-opacity="0.25" /><stop offset="100%" stop-color="#fff" stop-opacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="400" height="250" fill="#040509" />
-                  <ellipse cx="165" cy="130" rx="165" ry="125" fill="url(#ambientG)" />
-                  <g id="lStars">
-                    <circle cx="52" cy="40" r="1.2" fill="#fff" opacity="0.75" /><circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity="0.85" />
-                    <circle cx="240" cy="44" r="1.1" fill="#fff" opacity="0.65" /><circle cx="355" cy="36" r="1.4" fill="#fff" opacity="0.8" />
-                  </g>
-                  <g id="lSun"><circle cx="322" cy="115" r="95" fill="url(#sunG)" /><circle cx="322" cy="115" r="16" fill="#fff" /></g>
-                  <g id="lFlare"><circle cx="54" cy="126" r="14" fill="rgba(255,255,255,.08)" /><circle cx="54" cy="126" r="7" fill="none" stroke="var(--rim)" stroke-width="1.5" opacity="0.85" /></g>
-                  <g id="lCat">
-                    <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
-                    <path d="M 128 250 C 134 198,146 154,162 118 L 160 84 C 160 79,164 78,168 82 L 184 97 C 190 95,196 96,202 99 L 210 86 C 212 82,216 83,216 88 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 268 174,302 192,335 250 Z" fill="#06070d" />
-                    <path d="M 161 84 L 184 97 C 190 95,196 96,202 99 L 211 86 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 260 172,284 183,308 215" fill="none" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
-                    <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity="0.88" />
-                    <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width="0.8" stroke-linecap="round" opacity="0.7" />
-                  </g>
-                </svg>
+            <div class="hockey-overlay" id="hockeyOverlay">
+              <div style="font-size:12.5px;font-weight:600;letter-spacing:0.6px;color:var(--ink);" id="hkOverlayTitle">выбери режим и ставку</div>
+              <div class="hk-seg-group" id="hkModeGroup">
+                <div class="hk-seg-glider" id="hkModeGlider"></div>
+                <button type="button" class="hk-pill active" id="hkModeBot">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-4.5 0-8 2.8-8 7.5 0 3.5 3.2 6.5 8 6.5s8-3 8-6.5C20 7.8 16.5 5 12 5z"/><path d="M5 8L4 3l4.5 2.5M19 8l1-5-4.5 2.5"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>
+                  против туси (x2)
+                </button>
+                <button type="button" class="hk-pill" id="hkModeFriend">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  лобби с другом
+                </button>
               </div>
-              <div class="art-face back">
-                <svg width="56" height="56" viewBox="0 0 80 80">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-dasharray="6 4" opacity="0.7" />
-                  <ellipse cx="40" cy="49" rx="13" ry="10" fill="none" stroke="var(--rim)" stroke-width="1.4" />
-                  <ellipse cx="24" cy="35" rx="4.5" ry="6.5" transform="rotate(-20 24 35)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
-                  <ellipse cx="35" cy="28" rx="4.5" ry="7" transform="rotate(-6 35 28)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
-                  <ellipse cx="46" cy="28" rx="4.5" ry="7" transform="rotate(6 46 28)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
-                  <ellipse cx="56" cy="35" rx="4.5" ry="6.5" transform="rotate(20 56 35)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
-                </svg>
-                <div class="back-emblem-txt">404 // TUSYA</div>
+              <div class="hk-seg-group" id="hkBetPills">
+                <div class="hk-seg-glider" id="hkBetGlider"></div>
+                <button type="button" class="hk-pill active" data-hkbet="5">5</button>
+                <button type="button" class="hk-pill" data-hkbet="15">15</button>
+                <button type="button" class="hk-pill" data-hkbet="50">50</button>
+              </div>
+              <div style="font-size:11px;color:var(--muted);" id="hkSubHint">игра до 3 голов • води пальцем по своей половине</div>
+            </div>
+          </div>
+          <div class="poker-quick-bar">
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="pq-chip" id="btnTogglePhrases" disabled>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                фразы
+              </button>
+              <button type="button" class="pq-chip" id="btnToggleEmotions" disabled>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                эмоции
+              </button>
+            </div>
+            <span style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;" id="pokerStatus">готов к матчу</span>
+          </div>
+          <div class="poker-ctrl-grid" id="pokerControls"></div>
+        </div>
+
+        <!-- 3. КЛИКЕР (С ТИТАНОВЫМ БЛИКОМ, 3D-ПЕРЕВОРОТОМ, GPU-РЯБЬЮ И МУРЧАНИЕМ) -->
+        <div class="tab-content active visible" id="tab-clicker">
+          <div class="clicker-layout">
+            <div class="clicker-top-info">
+              <div class="counter-label">наглажено за сеанс</div>
+              <div class="counter-value"><span class="score-slot" id="scoreSlot">0</span><span>🐾</span></div>
+              <div class="quote-wrap"><div class="tusya-quote" id="quote">туся пристально смотрит и ждёт...</div></div>
+            </div>
+
+            <div class="art-perspective">
+              <div class="art-box" id="catBtn">
+                <div class="art-face front" id="artFrontFace">
+                  <div class="purr-ring-gpu" id="purrRingGpu"></div>
+                  <div class="holo-sheen" id="holoSheen"></div>
+                  <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                      <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fff" /><stop offset="22%" stop-color="#fff0cc" stop-opacity="0.85" />
+                        <stop offset="55%" stop-color="var(--rim)" stop-opacity="0.28" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
+                      </radialGradient>
+                      <radialGradient id="ambientG" cx="42%" cy="52%" r="54%">
+                        <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.16" /><stop offset="65%" stop-color="var(--rim)" stop-opacity="0.05" /><stop offset="100%" stop-color="#040509" stop-opacity="0" />
+                      </radialGradient>
+                      <linearGradient id="beamG" x1="0%" y1="50%" x2="100%" y2="50%">
+                        <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.65" /><stop offset="65%" stop-color="#fff" stop-opacity="0.25" /><stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="400" height="250" fill="#040509" />
+                    <ellipse cx="165" cy="130" rx="165" ry="125" fill="url(#ambientG)" />
+                    <g id="lStars">
+                      <circle cx="52" cy="40" r="1.2" fill="#fff" opacity="0.75" /><circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity="0.85" />
+                      <circle cx="240" cy="44" r="1.1" fill="#fff" opacity="0.65" /><circle cx="355" cy="36" r="1.4" fill="#fff" opacity="0.8" />
+                    </g>
+                    <g id="lSun"><circle cx="322" cy="115" r="95" fill="url(#sunG)" /><circle cx="322" cy="115" r="16" fill="#fff" /></g>
+                    <g id="lFlare"><circle cx="54" cy="126" r="14" fill="rgba(255,255,255,.08)" /><circle cx="54" cy="126" r="7" fill="none" stroke="var(--rim)" stroke-width="1.5" opacity="0.85" /></g>
+                    <g id="lCat">
+                      <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity="0.65" />
+                      <path d="M 128 250 C 134 198,146 154,162 118 L 160 84 C 160 79,164 78,168 82 L 184 97 C 190 95,196 96,202 99 L 210 86 C 212 82,216 83,216 88 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 268 174,302 192,335 250 Z" fill="#06070d" />
+                      <path d="M 161 84 L 184 97 C 190 95,196 96,202 99 L 211 86 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 260 172,284 183,308 215" fill="none" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+                      <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity="0.88" />
+                      <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width="0.8" stroke-linecap="round" opacity="0.7" />
+                    </g>
+                  </svg>
+                </div>
+                <div class="art-face back">
+                  <svg width="56" height="56" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-dasharray="6 4" opacity="0.7" />
+                    <ellipse cx="40" cy="49" rx="13" ry="10" fill="none" stroke="var(--rim)" stroke-width="1.4" />
+                    <ellipse cx="24" cy="35" rx="4.5" ry="6.5" transform="rotate(-20 24 35)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
+                    <ellipse cx="35" cy="28" rx="4.5" ry="7" transform="rotate(-6 35 28)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
+                    <ellipse cx="46" cy="28" rx="4.5" ry="7" transform="rotate(6 46 28)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
+                    <ellipse cx="56" cy="35" rx="4.5" ry="6.5" transform="rotate(20 56 35)" fill="none" stroke="var(--rim)" stroke-width="1.3" />
+                  </svg>
+                  <div class="back-emblem-txt">404 // TUSYA</div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="bottom-block">
-            <div class="purr-box" id="purrBoxEl">
-              <div class="purr-header"><span class="purr-label">шкала мурчания</span><span class="purr-pct" id="pctText">0%</span></div>
-              <div class="purr-wave" id="purrWave"></div>
+            <div class="bottom-block">
+              <div class="purr-box" id="purrBoxEl">
+                <div class="purr-header"><span class="purr-label">шкала мурчания</span><span class="purr-pct" id="pctText">0%</span></div>
+                <div class="purr-wave" id="purrWave"></div>
+              </div>
+              <button type="button" class="claim-btn" id="claimBtn" disabled>забрать 0 в бота</button>
             </div>
-            <button type="button" class="claim-btn" id="claimBtn" disabled>забрать 0 в бота</button>
+          </div>
+        </div>
+
+        <!-- 4. ТОП И ПРОФИЛИ -->
+        <div class="tab-content" id="tab-top">
+          <div class="top-header">
+            <div class="top-title" id="topHeaderTitle"></div>
+            <button type="button" class="profile-toggle-btn" id="btnToggleProfile"></button>
+          </div>
+          <div class="top-sub-view" id="topSubView">
+            <div class="leader-list" id="leaderList"></div>
+            <div id="myProfileView" style="display:none;flex:1;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <!-- 5. КОРОБКА -->
+        <div class="tab-content" id="tab-box">
+          <div class="box-head">
+            <span class="box-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>заначка туси</span>
+            <span class="bal-pill" id="boxBalPill">баланс: 0</span>
+          </div>
+          <div class="roulette-row">
+            <button type="button" class="odds-side-btn" id="btnToggleOdds">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="11.5"/><circle cx="12" cy="8.2" r="0.8" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <div class="roulette-window"><div class="roulette-pin"></div><div class="roulette-track" id="rouletteTrack"></div></div>
+          </div>
+          <div class="odds-panel" id="oddsPanel">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:5px;text-align:center;">награды и шансы (бесплатная / за 25)</div>
+            <div class="odds-grid" id="oddsGrid"></div>
+          </div>
+          <div class="drop-result" id="dropResult"><span>выбери коробку ниже</span></div>
+          <div class="box-actions">
+            <div class="box-btn-row">
+              <button type="button" class="box-open-btn" id="btnOpenFree"><span>бесплатная</span><span class="box-sub" id="freeSubText">готова</span></button>
+              <button type="button" class="box-open-btn paid" id="btnOpenPaid"><span>за 25 лапок</span><span class="box-sub">шанс выше</span></button>
+            </div>
+            <button type="button" class="claim-btn" id="claimBoxBtn" disabled>забрать приз в бота</button>
           </div>
         </div>
       </div>
 
-      <!-- 4. ТОП И ПРОФИЛИ -->
-      <div class="tab-content" id="tab-top">
-        <div class="top-header">
-          <div class="top-title" id="topHeaderTitle"></div>
-          <button type="button" class="profile-toggle-btn" id="btnToggleProfile"></button>
-        </div>
-        <div class="top-sub-view" id="topSubView">
-          <div class="leader-list" id="leaderList"></div>
-          <div id="myProfileView" style="display:none;flex:1;overflow-y:auto;"></div>
-        </div>
-      </div>
-
-      <!-- 5. КОРОБКА С КРУГЛОЙ ВЕКТОРНОЙ КНОПКОЙ i -->
-      <div class="tab-content" id="tab-box">
-        <div class="box-head">
-          <span class="box-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>заначка туси</span>
-          <span class="bal-pill" id="boxBalPill">баланс: 0</span>
-        </div>
-        <div class="roulette-row">
-          <button type="button" class="odds-side-btn" id="btnToggleOdds">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="11.5"/><circle cx="12" cy="8.2" r="0.8" fill="currentColor" stroke="none"/></svg>
-          </button>
-          <div class="roulette-window"><div class="roulette-pin"></div><div class="roulette-track" id="rouletteTrack"></div></div>
-        </div>
-        <div class="odds-panel" id="oddsPanel">
-          <div style="font-size:10px;color:var(--muted);margin-bottom:5px;text-align:center;">награды и шансы (бесплатная / за 25)</div>
-          <div class="odds-grid" id="oddsGrid"></div>
-        </div>
-        <div class="drop-result" id="dropResult"><span>выбери коробку ниже</span></div>
-        <div class="box-actions">
-          <div class="box-btn-row">
-            <button type="button" class="box-open-btn" id="btnOpenFree"><span>бесплатная</span><span class="box-sub" id="freeSubText">готова</span></button>
-            <button type="button" class="box-open-btn paid" id="btnOpenPaid"><span>за 25 лапок</span><span class="box-sub">шанс выше</span></button>
-          </div>
-          <button type="button" class="claim-btn" id="claimBoxBtn" disabled>забрать приз в бота</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-foot"><span id="modeName">tusya · 404.0 hz</span><span class="dot"></span></div>
-  </main>
+      <div class="card-foot"><span id="modeName">tusya · 404.0 hz</span><span class="dot"></span></div>
+    </main>
+  </div>
 
   <nav class="bottom-nav" id="bottomNav">
     <div class="nav-pill-bg" id="navPillBg"></div>
     <button type="button" class="nav-btn" id="btnTabLuck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"/></svg>удача</button>
     <button type="button" class="nav-btn" id="btnTabPoker"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>игра</button>
     <button type="button" class="nav-btn center-main active" id="btnTabClicker">кликер</button>
-    <button type="button" class="nav-btn" id="btnTabTop"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>топ</button>
+    <button type="button" class="nav-btn" id="btnTabTop"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>топ</button>
     <button type="button" class="nav-btn" id="btnTabBox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>коробка</button>
   </nav>
+
   <script>
     var s = document.createElement("script");
     s.src = atob("aHR0cHM6Ly90ZWxlZ3JhbS5vcmcvanMvdGVsZWdyYW0td2ViLWFwcC5qcw==");
@@ -801,6 +960,8 @@
           if (type === "success") window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
           else if (type === "medium") window.Telegram.WebApp.HapticFeedback.impactOccurred("medium");
           else window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
+        } else if (navigator.vibrate) {
+          navigator.vibrate(type === "medium" ? 24 : 12);
         }
       } catch (e) {}
     }
@@ -877,7 +1038,6 @@
         }, 250);
       } catch (e) { purrOsc = null; purrLfo = null; purrMasterGain = null; }
     }
-
     function playCombClick() {
       if (!soundOn) return;
       var ctxA = initAudio(); if (!ctxA) return;
@@ -945,15 +1105,32 @@
       for (var i = 0; i < chord.length; i++) (function (st) { setTimeout(function () { playTone(chord.at(st), 0.85, "sine", 0.06); }, st * 95); })(i);
     }
 
-    var bgCatEye = document.getElementById("bgCatEye"), eyePupilGroup = document.getElementById("eyePupilGroup"), eyeSlit = document.getElementById("eyeSlit");
-    var eyeSurprisedLock = false, eyeLookTimer = null;
-    function setEyeLook(dx, dy) { if (eyePupilGroup) eyePupilGroup.style.transform = "translate3d(" + dx + "px, " + dy + "px, 0)"; }
-    function resetEyeToDefault() { if (!eyeSurprisedLock) setEyeLook(6, 11); }
+    var bgCatEye = document.getElementById("bgCatEye"), eyePupilGroup = document.getElementById("eyePupilGroup");
+    var eyeSlit = document.getElementById("eyeSlit"), eyeGlint = document.getElementById("eyeGlint");
+    var eyeSurprisedLock = false, eyeLookTimer = null, isEyeBusyTab = false;
+    function setEyeLook(dx, dy) { if (eyePupilGroup) eyePupilGroup.style.transform = "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0)"; }
+    function resetEyeToDefault() { isEyeBusyTab = false; if (!eyeSurprisedLock) setEyeLook(6, 11); }
     function glanceEyeTemporarily(dx, dy, ms) {
       if (eyeSurprisedLock) return;
+      isEyeBusyTab = true;
       if (eyeLookTimer) clearTimeout(eyeLookTimer);
       setEyeLook(dx, dy);
       eyeLookTimer = setTimeout(function () { resetEyeToDefault(); }, ms || 1400);
+    }
+    function triggerEyeFearReaction() {
+      if (eyeSurprisedLock) return;
+      eyeSurprisedLock = true;
+      if (bgCatEye) bgCatEye.classList.add("surprised");
+      setEyeLook(8, -9);
+      setTimeout(function () {
+        if (!bgCatEye) return;
+        bgCatEye.classList.add("blinking");
+        setTimeout(function () { bgCatEye.classList.remove("blinking"); }, 140);
+      }, 420);
+      setTimeout(function () {
+        if (bgCatEye) bgCatEye.classList.remove("surprised");
+        eyeSurprisedLock = false; updateEyeCircadian(); resetEyeToDefault();
+      }, 2200);
     }
     function updateEyeCircadian() {
       if (!eyeSlit || eyeSurprisedLock) return;
@@ -1039,6 +1216,7 @@
       }).catch(function () { setTimeout(loadGitHubConfig, 1200); });
     }
     loadGitHubConfig();
+
     var themeToggleBtn = document.getElementById("themeToggleBtn");
     if (themeToggleBtn) {
       themeToggleBtn.onclick = function () {
@@ -1133,18 +1311,25 @@
     }
 
     var cv = document.getElementById("space"), ctx = cv.getContext("2d"), W = 0, H = 0, stars = new Array(), meteors = new Array(), tapSparks = new Array();
-    var santaObj = null, nextSanta = 12;
+    var santaObj = null, nextSanta = 10, abyssPawObj = null;
     function resize() {
       W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; stars = new Array();
       for (var k = 0; k < 72; k++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.5, d: Math.random() * 0.7 + 0.3, vy: 0.32 + Math.random() * 0.45 });
       var activeBtn = document.querySelector(".nav-btn.active");
-      if (activeBtn) updateNavPill(activeBtn);
+      if (activeBtn && activeBtn.id !== "btnTabClicker") updateNavPill(activeBtn);
     }
     resize(); window.addEventListener("resize", resize);
     function spawnTapSparks(x, y) { for (var i = 0; i < 6; i++) { var ang = Math.random() * 6.283, spd = 1.6 + Math.random() * 2.4; tapSparks.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8, life: 1 }); } }
     function spawnMeteor(boost) { var spd = boost ? 7 : 4.5; meteors.push({ x: Math.random() * W * 1.2, y: -15, vx: -spd, vy: spd, len: boost ? 95 : 55, life: 1 }); }
     function triggerStarfall() { for (var sIdx = 0; sIdx < 7; sIdx++) (function (d) { setTimeout(function () { spawnMeteor(true); }, d * 220); })(sIdx); }
-    function spawnSanta() { santaObj = { x: -110, y: 45 + Math.random() * (H * 0.25), vx: 1.5 }; }
+    function spawnSanta() {
+      var watchChance = Math.random() < 0.42;
+      var snatchChance = Math.random() < 0.16;
+      santaObj = {
+        x: -110, y: 36 + Math.random() * (H * 0.28), vx: 1.5,
+        watched: watchChance, snatchAtX: snatchChance ? (W * (0.42 + Math.random() * 0.24)) : -1, snatched: false
+      };
+    }
 
     var tx = 0, ty = 0, cx = 0, cy = 0;
     function onOrient(e) {
@@ -1170,16 +1355,19 @@
       cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
       if (isLand) cardEl.style.transform = "none";
       else cardEl.style.transform = "perspective(900px) rotateY(" + (cx * 4.2).toFixed(2) + "deg) rotateX(" + (-cy * 4.2).toFixed(2) + "deg)";
-      if (holoSheen) {
-        var autoX = Math.sin(t * 0.9) * 16, autoY = Math.cos(t * 0.7) * 12, autoR = Math.sin(t * 0.55) * 20;
-        holoSheen.style.setProperty("--gx", (cx * 36 + autoX).toFixed(1) + "px");
-        holoSheen.style.setProperty("--gy", (cy * 28 + autoY).toFixed(1) + "px");
-        holoSheen.style.setProperty("--gr", (cx * 48 + cy * 30 + autoR).toFixed(1) + "deg");
+      if (eyeGlint) eyeGlint.style.transform = "translate3d(" + (cx * 3.4).toFixed(1) + "px," + (cy * 2.8).toFixed(1) + "px,0)";
+      if (!isCardFlipping) {
+        if (holoSheen) {
+          var autoX = Math.sin(t * 0.9) * 16, autoY = Math.cos(t * 0.7) * 12, autoR = Math.sin(t * 0.55) * 20;
+          holoSheen.style.setProperty("--gx", (cx * 36 + autoX).toFixed(1) + "px");
+          holoSheen.style.setProperty("--gy", (cy * 28 + autoY).toFixed(1) + "px");
+          holoSheen.style.setProperty("--gr", (cx * 48 + cy * 30 + autoR).toFixed(1) + "deg");
+        }
+        if (lStars) lStars.style.transform = "translate3d(" + (-cx * 5).toFixed(1) + "px," + (-cy * 4).toFixed(1) + "px,0)";
+        if (lSun) lSun.style.transform = "translate3d(" + (-cx * 9).toFixed(1) + "px," + (-cy * 7).toFixed(1) + "px,0)";
+        if (lFlare) lFlare.style.transform = "translate3d(" + (cx * 10).toFixed(1) + "px," + (cy * 8).toFixed(1) + "px,0)";
+        if (lCat) lCat.style.transform = "translate3d(" + (cx * 6).toFixed(1) + "px," + (cy * 5).toFixed(1) + "px,0)";
       }
-      if (lStars) lStars.style.transform = "translate3d(" + (-cx * 5).toFixed(1) + "px," + (-cy * 4).toFixed(1) + "px,0)";
-      if (lSun) lSun.style.transform = "translate3d(" + (-cx * 9).toFixed(1) + "px," + (-cy * 7).toFixed(1) + "px,0)";
-      if (lFlare) lFlare.style.transform = "translate3d(" + (cx * 10).toFixed(1) + "px," + (cy * 8).toFixed(1) + "px,0)";
-      if (lCat) lCat.style.transform = "translate3d(" + (cx * 6).toFixed(1) + "px," + (cy * 5).toFixed(1) + "px,0)";
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = isNYTheme ? "rgba(215,240,255,0.48)" : "rgba(235,238,248,0.68)";
       for (var i = 0; i < stars.length; i++) {
@@ -1190,9 +1378,23 @@
       if (isNYTheme) {
         if (!santaObj && t >= nextSanta) { spawnSanta(); nextSanta = t + 18 + Math.random() * 8; }
         if (santaObj) {
-          santaObj.x += santaObj.vx;
-          var syPos = santaObj.y + Math.sin(t * 2.5) * 4;
-          ctx.save(); ctx.translate(santaObj.x, syPos);
+          if (santaObj.snatchAtX > 0 && !santaObj.snatched && santaObj.x >= santaObj.snatchAtX) {
+            santaObj.snatched = true;
+            abyssPawObj = { x: santaObj.x + 28, y: -90, targetY: santaObj.y - 6, phase: "down" };
+            triggerEyeFearReaction();
+          }
+          if (!santaObj.snatched) {
+            santaObj.x += santaObj.vx;
+            santaObj.curY = santaObj.y + Math.sin(t * 2.5) * 4;
+          } else if (abyssPawObj && abyssPawObj.phase === "up") {
+            santaObj.curY = abyssPawObj.y + 8;
+          }
+          if (santaObj.watched && !santaObj.snatched && !eyeSurprisedLock && !isEyeBusyTab && !isHoldingCard) {
+            var relX = Math.max(-14, Math.min(22, ((santaObj.x + 30) / Math.max(300, W)) * 34 - 12));
+            var relY = Math.max(-13, Math.min(10, ((santaObj.curY - H * 0.14) / Math.max(180, H * 0.35)) * 18));
+            setEyeLook(relX, relY);
+          }
+          ctx.save(); ctx.translate(santaObj.x, santaObj.curY);
           ctx.strokeStyle = "rgba(180, 235, 255, 0.55)"; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.moveTo(0, 8); ctx.quadraticCurveTo(14, 10, 26, 4); ctx.moveTo(4, 8); ctx.lineTo(4, 2); ctx.lineTo(18, 2); ctx.lineTo(22, 6); ctx.stroke();
           ctx.fillStyle = "rgba(220, 245, 255, 0.65)"; ctx.beginPath(); ctx.arc(11, -1, 3.2, 0, 6.283); ctx.fill();
@@ -1200,7 +1402,25 @@
           ctx.beginPath(); ctx.arc(47, 0, 2.5, 0, 6.283); ctx.arc(60, -1, 2.5, 0, 6.283); ctx.fill();
           ctx.fillStyle = "#ff758f"; ctx.beginPath(); ctx.arc(63, -1, 1.4, 0, 6.283); ctx.fill();
           ctx.restore();
-          if (santaObj.x > W + 120) santaObj = null;
+          if (abyssPawObj) {
+            if (abyssPawObj.phase === "down") {
+              abyssPawObj.y += (abyssPawObj.targetY - abyssPawObj.y) * 0.16;
+              if (Math.abs(abyssPawObj.targetY - abyssPawObj.y) < 3) abyssPawObj.phase = "up";
+            } else {
+              abyssPawObj.y -= 4.2;
+            }
+            ctx.save(); ctx.translate(abyssPawObj.x, abyssPawObj.y);
+            ctx.fillStyle = "#040508"; ctx.strokeStyle = "rgba(126, 232, 250, 0.36)"; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(-22, -140); ctx.lineTo(-26, 0); ctx.arc(0, 4, 26, Math.PI, 0, true); ctx.lineTo(22, -140); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(0, 12, 14, 10, 0, 0, 6.283); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(-15, 24, 5, 7, 0.3, 0, 6.283); ctx.ellipse(-5, 29, 5, 8, 0.1, 0, 6.283);
+            ctx.ellipse(6, 29, 5, 8, -0.1, 0, 6.283); ctx.ellipse(16, 24, 5, 7, -0.3, 0, 6.283); ctx.stroke();
+            ctx.restore();
+            if (abyssPawObj.y < -120) { abyssPawObj = null; santaObj = null; resetEyeToDefault(); }
+          } else if (santaObj && santaObj.x > W + 120) {
+            if (santaObj.watched && !isEyeBusyTab && !isHoldingCard) resetEyeToDefault();
+            santaObj = null;
+          }
         }
       } else {
         if (t >= nextMeteor) { spawnMeteor(false); nextMeteor = t + 3.5 + Math.random() * 3; }
@@ -1220,35 +1440,53 @@
     }
     requestAnimationFrame(loop);
 
+    /* УМНАЯ НИЖНЯЯ ПАНЕЛЬ БЕЗ МЕРЦАНИЯ ПОДЛОЖКИ (60 FPS) */
     var tabOrder = new Array("luck", "poker", "clicker", "top", "box"), activeTabName = "clicker";
     var tabs = { luck: "tab-luck", poker: "tab-poker", clicker: "tab-clicker", top: "tab-top", box: "tab-box" };
     var navs = { luck: "btnTabLuck", poker: "btnTabPoker", clicker: "btnTabClicker", top: "btnTabTop", box: "btnTabBox" };
     var eyeTabTargets = { luck: new Array(-10, 14), poker: new Array(-3, 15), clicker: new Array(6, 11), top: new Array(13, 14), box: new Array(19, 13) };
-    var navPillBg = document.getElementById("navPillBg");
+    var navPillBg = document.getElementById("navPillBg"), navPillInitialized = false;
+
     function updateNavPill(btnEl) {
       if (!btnEl || !navPillBg) return;
-      navPillBg.style.width = btnEl.offsetWidth + "px";
-      navPillBg.style.transform = "translate3d(" + (btnEl.offsetLeft - 6) + "px, 0, 0)";
-      navPillBg.classList.toggle("shown", btnEl.id !== "btnTabClicker");
+      if (btnEl.id === "btnTabClicker") {
+        navPillBg.classList.remove("shown");
+        return;
+      }
+      var w = btnEl.offsetWidth, x = btnEl.offsetLeft - 6;
+      if (!navPillInitialized) {
+        navPillBg.style.transition = "none";
+        navPillBg.style.width = w + "px";
+        navPillBg.style.transform = "translate3d(" + x + "px, 0, 0)";
+        void navPillBg.offsetWidth;
+        navPillBg.style.transition = "";
+        navPillInitialized = true;
+      } else {
+        navPillBg.style.width = w + "px";
+        navPillBg.style.transform = "translate3d(" + x + "px, 0, 0)";
+      }
+      navPillBg.classList.add("shown");
     }
-    setTimeout(function () { updateNavPill(document.getElementById("btnTabClicker")); }, 80);
 
     function switchTab(target) {
       if (target === activeTabName) return;
       var goRight = tabOrder.indexOf(target) > tabOrder.indexOf(activeTabName);
-      activeTabName = target; playCombClick(); haptic("light"); stopPurrSound();
-      if (eyeTabTargets[target]) glanceEyeTemporarily(eyeTabTargets[target].at(0), eyeTabTargets[target].at(1), 1400);
+      activeTabName = target; playCombClick(); haptic("light"); stopPurrHold();
       for (var k in tabs) {
         var el = document.getElementById(tabs[k]), btn = document.getElementById(navs[k]);
         if (k === target) {
           btn.classList.add("active"); updateNavPill(btn);
           el.classList.remove("from-left", "visible");
           if (!goRight) el.classList.add("from-left");
-          el.classList.add("active"); void el.offsetWidth; el.classList.add("visible");
+          el.classList.add("active");
+          (function (activeEl) { requestAnimationFrame(function () { activeEl.classList.add("visible"); }); })(el);
         } else { btn.classList.remove("active"); el.classList.remove("active", "visible"); }
       }
-      if (target === "poker") initHockeyArenaSize();
-      if (target === "top") { viewedProfileUser = null; renderTopSection(false); syncBalanceToServer({ action: "ping" }); }
+      setTimeout(function () {
+        if (eyeTabTargets[target]) glanceEyeTemporarily(eyeTabTargets[target].at(0), eyeTabTargets[target].at(1), 1400);
+        if (target === "poker") initHockeyArenaSize();
+        if (target === "top") { viewedProfileUser = null; renderTopSection(false); syncBalanceToServer({ action: "ping" }); }
+      }, 45);
     }
     document.getElementById("btnTabLuck").onclick = function () { switchTab("luck"); };
     document.getElementById("btnTabPoker").onclick = function () { switchTab("poker"); };
@@ -1258,36 +1496,90 @@
 
     var initialBalance = parseInt(params.get("bal") || params.get("total") || "0", 10) || 0;
     var userBalance = initialBalance, freeCooldownSec = parseInt(params.get("cd") || "0", 10) || 0;
-    var leaders = new Array(), viewedProfileUser = null, btnToggleProfile = document.getElementById("btnToggleProfile");
+    var leaders = new Array(), friendsList = new Array(), openLobbies = new Array();
+    var viewedProfileUser = null, btnToggleProfile = document.getElementById("btnToggleProfile");
+
+    /* ПРАВАЯ ВЫЕЗЖАЮЩАЯ ШТОРКА (ОТКРЫТЫЕ ЛОББИ И ДРУЗЬЯ В СТИЛЕ ТОПА) */
+    var socialTrigger = document.getElementById("socialTrigger"), sideDrawer = document.getElementById("sideDrawer"), drawerBackdrop = document.getElementById("drawerBackdrop");
+    function setSocialDrawerOpen(isOpen) {
+      socialTrigger.classList.toggle("active", isOpen);
+      sideDrawer.classList.toggle("open", isOpen);
+      drawerBackdrop.classList.toggle("open", isOpen);
+      document.body.classList.toggle("drawer-opened", isOpen);
+      if (isOpen) { renderSocialDrawer(); syncBalanceToServer({ action: "ping" }); }
+    }
+    socialTrigger.onclick = function () { playCombClick(); haptic("light"); setSocialDrawerOpen(!sideDrawer.classList.contains("open")); };
+    drawerBackdrop.onclick = function () { setSocialDrawerOpen(false); };
+
+    function renderSocialDrawer() {
+      var lBox = document.getElementById("sdLobbyList"), fBox = document.getElementById("sdFriendList");
+      document.getElementById("sdLobbyCount").textContent = String(openLobbies.length);
+      document.getElementById("sdFriendCount").textContent = String(friendsList.length);
+      lBox.innerHTML = ""; fBox.innerHTML = "";
+      if (!openLobbies.length) {
+        lBox.innerHTML = '<div class="sd-empty">нет активных столов</div>';
+      } else {
+        for (var i = 0; i < openLobbies.length; i++) {
+          (function (lb) {
+            var row = document.createElement("div"); row.className = "leader-item";
+            row.onclick = function () { setSocialDrawerOpen(false); switchTab("poker"); joinInviteRoom(lb.code); };
+            var left = document.createElement("div"); left.className = "leader-left";
+            var od = document.createElement("span"); od.className = "status-dot on";
+            var info = document.createElement("div");
+            info.innerHTML = '<div class="user-name">' + lb.host_name + '</div><div class="user-title">ставка ' + lb.bet + ' • войти</div>';
+            left.appendChild(od); left.appendChild(info);
+            var sc = document.createElement("div"); sc.className = "user-score"; sc.textContent = "x2";
+            row.appendChild(left); row.appendChild(sc); lBox.appendChild(row);
+          })(openLobbies.at(i));
+        }
+      }
+      if (!friendsList.length) {
+        fBox.innerHTML = '<div class="sd-empty">открой профиль игрока в топе и нажми +</div>';
+      } else {
+        for (var j = 0; j < friendsList.length; j++) {
+          (function (fr) {
+            var row = document.createElement("div"); row.className = "leader-item";
+            if (fr.banner && fr.banner !== "none") row.innerHTML = buildBannerSvg(fr.banner);
+            row.onclick = function () {
+              setSocialDrawerOpen(false);
+              switchTab("top");
+              viewedProfileUser = Object.assign({ is_friend: true }, fr);
+              renderTopSection(false);
+            };
+            var left = document.createElement("div"); left.className = "leader-left";
+            var info = document.createElement("div"), nRow = document.createElement("div"); nRow.className = "name-row";
+            var od = document.createElement("span"); od.className = "status-dot " + (fr.online ? "on" : "off"); nRow.appendChild(od);
+            var nm = document.createElement("span"); nm.className = "user-name"; nm.textContent = fr.n; nRow.appendChild(nm);
+            if (fr.dev) { var dv = document.createElement("span"); dv.className = "dev-tag"; dv.textContent = "dev"; nRow.appendChild(dv); }
+            var fl = document.createElement("span"); fl.innerHTML = buildFlameHtml(fr.streak || 0); nRow.appendChild(fl);
+            var tt = document.createElement("div"); tt.className = "user-title"; tt.textContent = fr.t || "друг туси";
+            info.appendChild(nRow); info.appendChild(tt); left.appendChild(info);
+            var sc = document.createElement("div"); sc.className = "user-score"; sc.textContent = String(fr.c || 0);
+            row.appendChild(left); row.appendChild(sc); fBox.appendChild(row);
+          })(friendsList.at(j));
+        }
+      }
+    }
 
     function buildFlameHtml(streakNum) {
-      var is404 = (Number(streakNum) === 404);
+      var num = Number(streakNum) || 0;
+      if (num < 2) return "";
+      var is404 = (num === 404);
       var gradId = is404 ? "fGrad404" : "fGradNorm";
       var stops = is404
         ? '<stop offset="0%" stop-color="#7ee8fa"/><stop offset="55%" stop-color="#ffd166"/><stop offset="100%" stop-color="#ff758f"/>'
         : '<stop offset="0%" stop-color="#ff758f"/><stop offset="55%" stop-color="#ffbe6b"/><stop offset="100%" stop-color="#fff3b0"/>';
-      return '<span class="streak-pill' + (is404 ? ' s404' : '') + '"><svg class="flame-svg" viewBox="0 0 16 20"><defs><linearGradient id="' + gradId + '" x1="0" y1="1" x2="0" y2="0">' + stops + '</linearGradient></defs><path d="M8 1 C11 5, 15 8, 14 14 C13.5 17.5, 11 19, 8 19 C5 19, 2.5 17.5, 2 14 C1.5 10, 4.5 7.5, 5.5 5.5 C5.8 7.5, 7 8, 7.5 6.5 C8 4.5, 7.5 2.5, 8 1 Z" fill="url(#' + gradId + ')"/></svg>' + streakNum + '</span>';
+      return '<span class="streak-pill' + (is404 ? ' s404' : '') + '"><svg class="flame-svg" viewBox="0 0 16 20"><defs><linearGradient id="' + gradId + '" x1="0" y1="1" x2="0" y2="0">' + stops + '</linearGradient></defs><path d="M8 1 C11 5, 15 8, 14 14 C13.5 17.5, 11 19, 8 19 C5 19, 2.5 17.5, 2 14 C1.5 10, 4.5 7.5, 5.5 5.5 C5.8 7.5, 7 8, 7.5 6.5 C8 4.5, 7.5 2.5, 8 1 Z" fill="url(#' + gradId + ')"/></svg>' + num + '</span>';
     }
 
     function buildBannerSvg(mode) {
-      if (mode === "constellation") {
-        return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(255,190,107,0.14));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><g stroke="#ffbe6b" stroke-width="0.9" fill="none" opacity="0.7"><polyline points="242,26 250,12 262,21 278,21 290,12 298,26 286,42 254,42 242,26"/></g><g fill="#fff3b0" opacity="0.9"><circle cx="250" cy="12" r="2"/><circle cx="290" cy="12" r="2"/><circle cx="242" cy="26" r="1.6"/><circle cx="298" cy="26" r="1.6"/><circle cx="270" cy="31" r="2.2"/></g></svg></div>';
-      }
-      if (mode === "paw") {
-        return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(255,190,107,0.13));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><g fill="none" stroke="#ffbe6b" stroke-width="1.3" opacity="0.65" transform="translate(274,28) rotate(-18)"><ellipse cx="0" cy="7" rx="10" ry="8"/><ellipse cx="-12" cy="-4" rx="3.8" ry="5.5" transform="rotate(-20 -12 -4)"/><ellipse cx="-4" cy="-9" rx="3.8" ry="6"/><ellipse cx="5" cy="-9" rx="3.8" ry="6"/><ellipse cx="12" cy="-4" rx="3.8" ry="5.5" transform="rotate(20 12 -4)"/></g></svg></div>';
-      }
-      if (mode === "snow") {
-        return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(126,232,250,0.16));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><g stroke="#a8f5ff" stroke-width="1.2" opacity="0.7"><path d="M258 12 V28 M251 16 L265 24 M265 16 L251 24"/><path d="M292 26 V46 M284 31 L300 41 M300 31 L284 41"/></g></svg></div>';
-      }
-      if (mode === "lightning") {
-        return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(255,117,143,0.16));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><polyline points="236,46 264,22 256,22 288,4" fill="none" stroke="#ff758f" stroke-width="1.8" opacity="0.75"/><polyline points="262,50 286,28 279,28 308,10" fill="none" stroke="#ffd166" stroke-width="1.2" opacity="0.6"/></svg></div>';
-      }
-      if (mode === "orbit") {
-        return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(184,146,255,0.16));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><circle cx="276" cy="28" r="9" fill="rgba(184,146,255,0.22)" stroke="#b892ff" stroke-width="1.2"/><ellipse cx="276" cy="28" rx="22" ry="6.5" transform="rotate(-22 276 28)" fill="none" stroke="#e0c3fc" stroke-width="1.2"/></svg></div>';
-      }
+      if (mode === "constellation") return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(255,190,107,0.14));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><g stroke="#ffbe6b" stroke-width="0.9" fill="none" opacity="0.7"><polyline points="242,26 250,12 262,21 278,21 290,12 298,26 286,42 254,42 242,26"/></g><g fill="#fff3b0" opacity="0.9"><circle cx="250" cy="12" r="2"/><circle cx="290" cy="12" r="2"/><circle cx="242" cy="26" r="1.6"/><circle cx="298" cy="26" r="1.6"/><circle cx="270" cy="31" r="2.2"/></g></svg></div>';
+      if (mode === "paw") return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(255,190,107,0.13));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><g fill="none" stroke="#ffbe6b" stroke-width="1.3" opacity="0.65" transform="translate(274,28) rotate(-18)"><ellipse cx="0" cy="7" rx="10" ry="8"/><ellipse cx="-12" cy="-4" rx="3.8" ry="5.5" transform="rotate(-20 -12 -4)"/><ellipse cx="-4" cy="-9" rx="3.8" ry="6"/><ellipse cx="5" cy="-9" rx="3.8" ry="6"/><ellipse cx="12" cy="-4" rx="3.8" ry="5.5" transform="rotate(20 12 -4)"/></g></svg></div>';
+      if (mode === "snow") return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(126,232,250,0.16));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><g stroke="#a8f5ff" stroke-width="1.2" opacity="0.7"><path d="M258 12 V28 M251 16 L265 24 M265 16 L251 24"/><path d="M292 26 V46 M284 31 L300 41 M300 31 L284 41"/></g></svg></div>';
+      if (mode === "lightning") return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(255,117,143,0.16));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><polyline points="236,46 264,22 256,22 288,4" fill="none" stroke="#ff758f" stroke-width="1.8" opacity="0.75"/><polyline points="262,50 286,28 279,28 308,10" fill="none" stroke="#ffd166" stroke-width="1.2" opacity="0.6"/></svg></div>';
+      if (mode === "orbit") return '<div class="banner-layer" style="background:linear-gradient(90deg,transparent,rgba(184,146,255,0.16));"><svg width="100%" height="100%" viewBox="0 0 320 56" preserveAspectRatio="xMaxYMid slice"><circle cx="276" cy="28" r="9" fill="rgba(184,146,255,0.22)" stroke="#b892ff" stroke-width="1.2"/><ellipse cx="276" cy="28" rx="22" ry="6.5" transform="rotate(-22 276 28)" fill="none" stroke="#e0c3fc" stroke-width="1.2"/></svg></div>';
       return "";
     }
-
     function launchRespectFish(originBtn) {
       var rect = originBtn.getBoundingClientRect(), fish = document.createElement("div");
       fish.innerHTML = '<svg width="32" height="32" viewBox="0 0 44 44"><path d="M9 22 Q19 11 31 22 Q19 33 9 22 Z" fill="rgba(92,225,230,0.3)" stroke="#5ce1e6" stroke-width="2"/><polygon points="31,22 38,15 38,29" fill="rgba(92,225,230,0.35)" stroke="#5ce1e6" stroke-width="1.8" stroke-linejoin="round"/><circle cx="15" cy="21" r="1.6" fill="#fff"/></svg>';
@@ -1300,7 +1592,7 @@
     var commonAvatars = new Array("🐱", "🐈‍⬛", "🦊", "🐺", "🐼", "🦝", "🦉", "👽");
     var svgIconUser = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
     var svgIconBack = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
-    var svgIconTrophy = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+    var svgIconTrophy = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
 
     function renderTopSection(smooth) {
       var subView = document.getElementById("topSubView");
@@ -1342,12 +1634,7 @@
           var od = document.createElement("span"); od.className = "status-dot " + (item.online ? "on" : "off"); nameRow.appendChild(od);
           var uName = document.createElement("span"); uName.className = "user-name"; uName.textContent = item.n + (item.me ? " (ты)" : ""); nameRow.appendChild(uName);
           if (item.dev) { var dv = document.createElement("span"); dv.className = "dev-tag"; dv.textContent = "dev"; nameRow.appendChild(dv); }
-          var flameWrap = document.createElement("span"); flameWrap.innerHTML = buildFlameHtml(item.streak || 1); nameRow.appendChild(flameWrap);
-          if (item.lobby_code) {
-            var lbChip = document.createElement("span"); lbChip.className = "lobby-join-chip"; lbChip.textContent = "в лобби";
-            lbChip.onclick = function (ev) { ev.stopPropagation(); switchTab("poker"); joinInviteRoom(item.lobby_code); };
-            nameRow.appendChild(lbChip);
-          }
+          var flameWrap = document.createElement("span"); flameWrap.innerHTML = buildFlameHtml(item.streak || 0); nameRow.appendChild(flameWrap);
           var uTitle = document.createElement("div"); uTitle.className = "user-title"; uTitle.textContent = item.t;
           info.appendChild(nameRow); info.appendChild(uTitle); left.appendChild(rankEl); left.appendChild(info);
           var scoreEl = document.createElement("div"); scoreEl.className = "user-score"; scoreEl.textContent = String(item.c);
@@ -1384,7 +1671,7 @@
       var od = document.createElement("span"); od.className = "status-dot " + (u.online ? "on" : "off"); nm.appendChild(od);
       var nTxt = document.createElement("span"); nTxt.textContent = u.n; nm.appendChild(nTxt);
       if (u.dev || (u.me && isOwnerUser)) { var devB = document.createElement("span"); devB.className = "dev-tag"; devB.textContent = "dev"; nm.appendChild(devB); }
-      var flSp = document.createElement("span"); flSp.innerHTML = buildFlameHtml(u.streak || (u.me ? myStreak : 1)); nm.appendChild(flSp);
+      var flSp = document.createElement("span"); flSp.innerHTML = buildFlameHtml(u.streak || (u.me ? myStreak : 0)); nm.appendChild(flSp);
 
       var ttl = document.createElement("div"); ttl.style.cssText = "position:relative;z-index:1;font-size:11.5px;color:var(--muted);";
       ttl.textContent = u.t + " • место #" + (u.rank || "—");
@@ -1401,7 +1688,7 @@
           var dBtn = document.createElement("button"); dBtn.type = "button"; dBtn.className = "claim-btn ready-glow";
           dBtn.style.cssText = "position:relative;z-index:1;padding:9px 12px;font-size:11.5px;";
           dBtn.textContent = "забрать награду дня (+" + dailyRewardVal + ")";
-          dBtn.onclick = function () { dBtn.disabled = true; playStarfallChord(); haptic("success"); syncBalanceToServer({ action: "daily_claim" }); };
+          dBtn.onclick = function () { dBtn.disabled = true; dBtn.classList.add("btn-loading"); playStarfallChord(); haptic("success"); syncBalanceToServer({ action: "daily_claim" }); };
           card.appendChild(dBtn);
         }
 
@@ -1419,8 +1706,7 @@
               avBig.textContent = avItem;
               var allAvBtns = avStrip.querySelectorAll(".av-pick-btn");
               for (var k = 0; k < allAvBtns.length; k++) allAvBtns.item(k).classList.toggle("selected", allAvBtns.item(k) === ab);
-              cornerBtn.classList.remove("active");
-              drawer.classList.remove("open");
+              cornerBtn.classList.remove("active"); drawer.classList.remove("open");
               syncBalanceToServer({ action: "set_avatar", avatar: avItem });
             };
             avStrip.appendChild(ab);
@@ -1429,11 +1715,7 @@
         drawer.appendChild(avStrip);
 
         var bRow = document.createElement("div"); bRow.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;justify-content:center;";
-        var bOpts = new Array(
-          { id: "constellation", lbl: "созвездие" }, { id: "paw", lbl: "лапка" },
-          { id: "snow", lbl: "кристаллы" }, { id: "lightning", lbl: "тыгыдык" },
-          { id: "orbit", lbl: "орбита" }, { id: "none", lbl: "нет" }
-        );
+        var bOpts = new Array({ id: "constellation", lbl: "созвездие" }, { id: "paw", lbl: "лапка" }, { id: "snow", lbl: "кристаллы" }, { id: "lightning", lbl: "тыгыдык" }, { id: "orbit", lbl: "орбита" }, { id: "none", lbl: "нет" });
         for (var bo = 0; bo < bOpts.length; bo++) {
           (function (opt) {
             var bb = document.createElement("button"); bb.type = "button"; bb.className = "phrase-pill";
@@ -1441,13 +1723,11 @@
             bb.textContent = opt.lbl;
             bb.onclick = function () {
               ownerBannerMode = opt.id; playCombClick();
-              var oldB = card.querySelector(".banner-layer");
-              if (oldB) oldB.remove();
+              var oldB = card.querySelector(".banner-layer"); if (oldB) oldB.remove();
               if (opt.id !== "none") card.insertAdjacentHTML("afterbegin", buildBannerSvg(opt.id));
               var allBBtns = bRow.querySelectorAll(".phrase-pill");
               for (var k = 0; k < allBBtns.length; k++) allBBtns.item(k).style.borderColor = (allBBtns.item(k) === bb) ? "var(--rim)" : "";
-              cornerBtn.classList.remove("active");
-              drawer.classList.remove("open");
+              cornerBtn.classList.remove("active"); drawer.classList.remove("open");
               syncBalanceToServer({ action: "set_banner", banner: opt.id });
             };
             bRow.appendChild(bb);
@@ -1461,8 +1741,8 @@
         pBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
         pBtn.onclick = function () {
           var codeVal = pInp.value.trim(); if (!codeVal) return;
-          pBtn.disabled = true; playCombClick();
-          syncBalanceToServer({ action: "redeem_promo", code: codeVal }, function () { pBtn.disabled = false; pInp.value = ""; });
+          pBtn.disabled = true; pBtn.classList.add("btn-loading"); playCombClick();
+          syncBalanceToServer({ action: "redeem_promo", code: codeVal }, function () { pBtn.disabled = false; pBtn.classList.remove("btn-loading"); pInp.value = ""; });
         };
         pRow.appendChild(pInp); pRow.appendChild(pBtn); drawer.appendChild(pRow);
         card.appendChild(drawer);
@@ -1494,6 +1774,7 @@
       document.getElementById("pokerBalPill").textContent = "баланс: " + userBalance;
       refreshBoxUI(); refreshLuckUI();
       if (activeTabName === "top") renderTopSection(false);
+      if (sideDrawer.classList.contains("open")) renderSocialDrawer();
     }
 
     function syncBalanceToServer(payloadObj, onDone) {
@@ -1513,6 +1794,8 @@
               if (res.bot_username) botUsernameCache = res.bot_username;
               if (typeof res.new_bal === "number") { userBalance = res.new_bal; initialBalance = res.new_bal; }
               if (res.top && res.top.length) leaders = res.top;
+              if (Array.isArray(res.friends)) friendsList = res.friends;
+              if (Array.isArray(res.lobbies)) openLobbies = res.lobbies;
               if (res.promo_msg && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.showAlert) {
                 try { window.Telegram.WebApp.showAlert(res.promo_msg); } catch (e) {}
               }
@@ -1522,7 +1805,6 @@
           }).catch(function () { if (onDone) onDone(false); });
       } else if (onDone) onDone(false);
     }
-
     var boxItems = new Array(
       { n: "фантик", b: 2, wf: 42, wp: 15, rar: "", ocls: "", svg: '<svg viewBox="0 0 36 36"><polygon points="18,4 28,18 18,32 8,18" fill="none" stroke="#cfd5e6" stroke-width="1.8"/><polygon points="18,10 23,18 18,26 13,18" fill="rgba(207,213,230,0.28)"/></svg>' },
       { n: "носок", b: 3, wf: 35, wp: 15, rar: "", ocls: "", svg: '<svg viewBox="0 0 36 36"><path d="M14 6 H23 V19 C23 24 19 29 13 29 C9 29 7 26 9 22 C11 19 14 18 14 15 Z" fill="rgba(168,199,255,0.22)" stroke="#a8c7ff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="12" r="1.5" fill="#ffd166"/></svg>' },
@@ -1588,12 +1870,13 @@
       var isPaid = mode === "paid";
       if ((isPaid && userBalance < 25) || (!isPaid && freeCooldownSec > 0)) return;
       isSpinning = true; oddsPanel.classList.remove("open"); btnToggleOdds.classList.remove("active");
+      dropResult.classList.remove("win-flash");
       if (isPaid) userBalance -= 25;
       syncAllBalances(); playCombClick();
       var winItem = pickBoxItem(isPaid), winIndex = 24;
       rouletteTrack.innerHTML = ""; rouletteTrack.style.transition = "none"; rouletteTrack.style.transform = "translateX(-48px)";
       for (var i = 0; i < 30; i++) rouletteTrack.appendChild(createSlotCard(i === winIndex ? winItem : pickBoxItem(isPaid)));
-      dropResult.textContent = "туся раскручивает коробку..."; void rouletteTrack.offsetWidth;
+      dropResult.innerHTML = '<span>туся раскручивает коробку...</span>'; void rouletteTrack.offsetWidth;
       rouletteTrack.style.transition = "transform 3.6s cubic-bezier(0.12, 0.88, 0.22, 1)";
       rouletteTrack.style.transform = "translateX(" + (-(winIndex * 104 + 48)) + "px)";
       trackRouletteClicks();
@@ -1602,7 +1885,8 @@
         var slots = rouletteTrack.querySelectorAll(".r-slot");
         if (slots.item(winIndex)) slots.item(winIndex).classList.add("win-slot");
         wonBoxPayload = { action: "case_claim", mode: mode, bonus: winItem.b, name: winItem.n };
-        dropResult.textContent = "выпало: " + winItem.n + " (+" + winItem.b + ")";
+        dropResult.classList.add("win-flash");
+        dropResult.innerHTML = '<span>выпало: <b>' + winItem.n + '</b></span><span class="res-badge">+' + winItem.b + '</span>';
         claimBoxBtn.disabled = false; claimBoxBtn.classList.add("ready-glow");
         claimBoxBtn.textContent = "забрать +" + winItem.b + " в бота";
         haptic("success");
@@ -1613,19 +1897,20 @@
     btnOpenPaid.onclick = function () { spinBox("paid"); };
     claimBoxBtn.onclick = function () {
       if (!wonBoxPayload) return;
-      claimBoxBtn.disabled = true; claimBoxBtn.textContent = "зачисляем...";
+      claimBoxBtn.disabled = true; claimBoxBtn.classList.remove("ready-glow"); claimBoxBtn.classList.add("btn-loading"); claimBoxBtn.textContent = "зачисляем...";
       var payloadCopy = wonBoxPayload;
       syncBalanceToServer(payloadCopy, function (ok) {
+        claimBoxBtn.classList.remove("btn-loading");
         if (ok) {
           wonBoxPayload = null;
           if (payloadCopy.mode === "free") freeCooldownSec = 18000;
-          claimBoxBtn.classList.remove("ready-glow"); claimBoxBtn.textContent = "зачислено в баланс";
+          claimBoxBtn.textContent = "зачислено в баланс";
           syncAllBalances();
         }
       });
     };
 
-    /* ВЕКТОРНЫЕ СИМВОЛЫ ДЛЯ «УДАЧИ» + 8-БИТНОЕ КАЗИНО */
+    /* ВЕКТОРНЫЕ СИМВОЛЫ ДЛЯ «УДАЧИ» + ПРЕМИАЛЬНЫЙ ДИСПЛЕЙ РЕЗУЛЬТАТА */
     var luckSvgs = new Array(
       '<svg viewBox="0 0 44 44"><ellipse cx="22" cy="28" rx="9" ry="7" fill="rgba(255,190,107,0.2)" stroke="#ffbe6b" stroke-width="2"/><ellipse cx="12" cy="18" rx="3.2" ry="4.5" transform="rotate(-18 12 18)" fill="none" stroke="#ffbe6b" stroke-width="1.8"/><ellipse cx="19" cy="13" rx="3.2" ry="4.8" fill="none" stroke="#ffbe6b" stroke-width="1.8"/><ellipse cx="26" cy="13" rx="3.2" ry="4.8" fill="none" stroke="#ffbe6b" stroke-width="1.8"/><ellipse cx="32" cy="18" rx="3.2" ry="4.5" transform="rotate(18 32 18)" fill="none" stroke="#ffbe6b" stroke-width="1.8"/></svg>',
       '<svg viewBox="0 0 44 44"><path d="M9 22 Q19 11 31 22 Q19 33 9 22 Z" fill="rgba(92,225,230,0.2)" stroke="#5ce1e6" stroke-width="2"/><polygon points="31,22 38,15 38,29" fill="rgba(92,225,230,0.25)" stroke="#5ce1e6" stroke-width="1.8" stroke-linejoin="round"/><circle cx="15" cy="21" r="1.6" fill="#fff"/></svg>',
@@ -1662,9 +1947,10 @@
       var bet = getCurrentBet();
       if (isLuckSpinning || bet <= 0 || userBalance < bet) return;
       isLuckSpinning = true; userBalance -= bet; syncAllBalances(); play8BitBeep(330, 0.08, 0.06);
+      luckResult.classList.remove("win-flash");
       var reels = new Array(document.getElementById("reel0"), document.getElementById("reel1"), document.getElementById("reel2"));
       for (var r = 0; r < 3; r++) { reels.at(r).classList.remove("win"); reels.at(r).classList.add("spinning"); }
-      luckResult.textContent = "барабаны вращаются...";
+      luckResult.innerHTML = '<span>барабаны вращаются...</span>';
       var finalIdx = new Array(Math.floor(Math.random() * 5), Math.floor(Math.random() * 5), Math.floor(Math.random() * 5));
       var spinTick = 0, bitNotes = new Array(262, 330, 392, 523, 392, 330);
       var spinTimer = setInterval(function () {
@@ -1681,17 +1967,19 @@
           if (s0 === s1 && s1 === s2) {
             userBalance += bet * 5;
             for (var w = 0; w < 3; w++) reels.at(w).classList.add("win");
-            luckResult.textContent = "тройное x5! +" + (bet * 5);
+            luckResult.classList.add("win-flash");
+            luckResult.innerHTML = '<span>тройное совпадение</span><span class="res-badge">x5 • +' + (bet * 5) + '</span>';
             play8BitJackpot(true); triggerStarfall(); haptic("success");
           } else if (s0 === s1 || s1 === s2 || s0 === s2) {
             userBalance += bet * 2;
             if (s0 === s1) { reels.at(0).classList.add("win"); reels.at(1).classList.add("win"); }
             else if (s1 === s2) { reels.at(1).classList.add("win"); reels.at(2).classList.add("win"); }
             else { reels.at(0).classList.add("win"); reels.at(2).classList.add("win"); }
-            luckResult.textContent = "удвоение x2! +" + (bet * 2);
+            luckResult.classList.add("win-flash");
+            luckResult.innerHTML = '<span>удвоение ставки</span><span class="res-badge">x2 • +' + (bet * 2) + '</span>';
             play8BitJackpot(false); haptic("success");
           } else {
-            luckResult.textContent = "мимо! -" + bet;
+            luckResult.innerHTML = '<span>мимо • <b>-' + bet + '</b></span>';
             play8BitBeep(165, 0.18, 0.06);
           }
           syncAllBalances();
@@ -1699,22 +1987,50 @@
         }
       }, 70);
     };
-    btnSaveLuck.onclick = function () { if (userBalance !== initialBalance) syncBalanceToServer({ action: "casino_sync", new_bal: userBalance }); };
+    btnSaveLuck.onclick = function () {
+      if (userBalance === initialBalance) return;
+      btnSaveLuck.disabled = true; btnSaveLuck.classList.add("btn-loading"); btnSaveLuck.textContent = "сохраняем...";
+      syncBalanceToServer({ action: "casino_sync", new_bal: userBalance }, function () {
+        btnSaveLuck.classList.remove("btn-loading"); refreshLuckUI();
+      });
+    };
 
-    /* НЕОНОВЫЙ АЭРОХОККЕЙ + ОБЛАЧКА НА АРЕНЕ И ПЕРЕТЕКАЮЩИЕ КНОПКИ */
+    /* АВТОРСКИЕ РИСОВАННЫЕ СКЕТЧ-РЕАКЦИИ ДЛЯ АЭРОХОККЕЯ */
+    var sketchReactions = new Array(
+      { id: "tomato", svg: '<svg viewBox="0 0 36 36"><path d="M18 11 C11 11 7 16 8 23 C9 29 14 31 18 31 C22 31 27 29 28 23 C29 16 25 11 18 11 Z" fill="rgba(255,95,109,0.28)" stroke="#ff6b81" stroke-width="1.8" stroke-linecap="round"/><path d="M18 11 C16 7 13 7 12 9 M18 11 C20 7 23 7 24 9 M18 11 L18 6" fill="none" stroke="#7bed9f" stroke-width="1.7" stroke-linecap="round"/><path d="M12 18 Q13 15 16 15" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/></svg>' },
+      { id: "fire", svg: '<svg viewBox="0 0 36 36"><path d="M18 5 C22 11 28 15 26 24 C25 29 21 31 18 31 C14 31 10 28 10 23 C10 18 14 15 15 12 C16 15 18 16 19 14 C20 11 18 8 18 5 Z" fill="rgba(255,190,107,0.3)" stroke="#ffbe6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 20 C20 22 21 25 19 28 C17 29 15 27 16 24" fill="none" stroke="#ff758f" stroke-width="1.5" stroke-linecap="round"/></svg>' },
+      { id: "catlol", svg: '<svg viewBox="0 0 36 36"><path d="M9 14 L8 7 L14 11 Q18 10 22 11 L28 7 L27 14 C30 18 29 27 18 28 C7 27 6 18 9 14 Z" fill="rgba(255,209,102,0.22)" stroke="#ffd166" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 18 Q14 15 16 18 M20 18 Q22 15 24 18" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M15 22 Q18 25 21 22" fill="none" stroke="#ff9ebb" stroke-width="1.6" stroke-linecap="round"/></svg>' },
+      { id: "clap", svg: '<svg viewBox="0 0 36 36"><path d="M12 25 L8 18 C7 16 9 15 11 17 L15 21 L13 13 C12 11 15 10 16 12 L19 19 L19 11 C19 9 22 9 22 11 L22 20 L25 14 C26 12 28 13 27 15 L24 25 C22 29 15 29 12 25 Z" fill="rgba(126,232,250,0.22)" stroke="#7ee8fa" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 9 L8 6 M18 6 L18 3 M26 9 L28 6" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round"/></svg>' },
+      { id: "heart", svg: '<svg viewBox="0 0 36 36"><path d="M18 29 C18 29 7 22 7 14 C7 10 10 8 13 8 C15.5 8 17 9.5 18 11 C19 9.5 20.5 8 23 8 C26 8 29 10 29 14 C29 22 18 29 18 29 Z" fill="rgba(255,117,143,0.3)" stroke="#ff758f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 13 Q12 11 14 11" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/></svg>' },
+      { id: "fish", svg: '<svg viewBox="0 0 36 36"><path d="M7 18 Q16 9 26 18 Q16 27 7 18 Z" fill="rgba(92,225,230,0.24)" stroke="#5ce1e6" stroke-width="1.8" stroke-linecap="round"/><path d="M26 18 L32 12 L31 18 L32 24 Z" fill="rgba(92,225,230,0.28)" stroke="#5ce1e6" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="17" r="1.4" fill="#fff"/></svg>' }
+    );
     var hkWrap = document.getElementById("hockeyWrap"), hkCanvas = document.getElementById("hockeyCanvas"), hkCtx = hkCanvas.getContext("2d");
-    var hkOverlay = document.getElementById("hockeyOverlay"), pokerStatusEl = document.getElementById("pokerStatus"), pokerControlsEl = document.getElementById("pokerControls");
+    var hkOverlay = document.getElementById("hockeyOverlay"), hkFinishOverlay = document.getElementById("hkFinishOverlay");
+    var pokerStatusEl = document.getElementById("pokerStatus"), pokerControlsEl = document.getElementById("pokerControls");
     var hkMode = "bot", hkBet = 5, hkState = "idle", hkRoomCode = "", hkIsHost = true, hkSyncTimer = null;
-    var hkPuck = { x: 0.5, y: 0.5, vx: 0.013, vy: 0.017 }, hkMeX = 0.5, hkOppX = 0.5, hkScoreMe = 0, hkScoreOpp = 0;
+    var hkPuck = { x: 0.5, y: 0.5, vx: 0.0085, vy: 0.0105 }, hkPuckTrail = new Array();
+    var hkMeX = 0.5, hkTargetMeX = 0.5, hkOppX = 0.5, hkScoreMe = 0, hkScoreOpp = 0;
     var hkSparks = new Array(), hkOppName = "Туся";
+
+    var phrasesDrawer = document.getElementById("phrasesDrawer"), emotionsDrawer = document.getElementById("emotionsDrawer");
+    var btnTogglePhrases = document.getElementById("btnTogglePhrases"), btnToggleEmotions = document.getElementById("btnToggleEmotions");
+
+    function updateHockeyQuickButtons() {
+      var canUse = (hkState === "playing" || hkState === "waiting");
+      btnTogglePhrases.disabled = !canUse;
+      btnToggleEmotions.disabled = !canUse;
+      if (!canUse) {
+        phrasesDrawer.classList.remove("open"); btnTogglePhrases.classList.remove("active");
+        emotionsDrawer.classList.remove("open"); btnToggleEmotions.classList.remove("active");
+      }
+    }
 
     var hkBubbleTimers = { me: null, opp: null };
     function showHockeyBubble(who, text) {
       var el = document.getElementById(who === "me" ? "hkBubbleMe" : "hkBubbleOpp");
       if (!el || !text) return;
       if (hkBubbleTimers[who]) clearTimeout(hkBubbleTimers[who]);
-      el.textContent = text;
-      el.classList.add("show");
+      el.textContent = text; el.classList.add("show");
       hkBubbleTimers[who] = setTimeout(function () { el.classList.remove("show"); }, 2400);
     }
 
@@ -1731,7 +2047,7 @@
     function initHockeyArenaSize() {
       if (!hkWrap || !hkCanvas) return;
       hkCanvas.width = Math.max(240, hkWrap.clientWidth);
-      hkCanvas.height = Math.max(180, hkWrap.clientHeight);
+      hkCanvas.height = Math.max(200, hkWrap.clientHeight);
       refreshAllHkGliders();
     }
     window.addEventListener("resize", initHockeyArenaSize);
@@ -1760,10 +2076,7 @@
       };
     }
 
-    var phrasesDrawer = document.getElementById("phrasesDrawer"), emotionsDrawer = document.getElementById("emotionsDrawer");
-    var btnTogglePhrases = document.getElementById("btnTogglePhrases"), btnToggleEmotions = document.getElementById("btnToggleEmotions");
     var quickPhrases = new Array("красивый отскок!", "не зевни шайбу", "туся всё видит", "ну давай, жми!", "почти забил!");
-    var throwEmojis = new Array("🍅", "🔥", "😹", "👏", "❤️", "🐟");
     for (var qp = 0; qp < quickPhrases.length; qp++) {
       (function (txt) {
         var b = document.createElement("button"); b.type = "button"; b.className = "phrase-pill"; b.textContent = txt;
@@ -1779,42 +2092,49 @@
         phrasesDrawer.appendChild(b);
       })(quickPhrases.at(qp));
     }
-    for (var te = 0; te < throwEmojis.length; te++) {
-      (function (em) {
-        var b = document.createElement("button"); b.type = "button"; b.className = "av-pick-btn"; b.textContent = em;
+    for (var te = 0; te < sketchReactions.length; te++) {
+      (function (sk) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "av-pick-btn"; b.innerHTML = sk.svg;
         b.onclick = function () {
           emotionsDrawer.classList.remove("open"); btnToggleEmotions.classList.remove("active");
-          spawnHockeyThrowAnim(em);
-          if (hkRoomCode && pokerApiBase) fetch(pokerApiBase + "/api/hockey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ act: "throw", code: hkRoomCode, uid: myUid, emoji: em }) });
+          spawnHockeyThrowAnim(sk.svg);
+          if (hkRoomCode && pokerApiBase) fetch(pokerApiBase + "/api/hockey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ act: "throw", code: hkRoomCode, uid: myUid, emoji: sk.id }) });
         };
         emotionsDrawer.appendChild(b);
-      })(throwEmojis.at(te));
+      })(sketchReactions.at(te));
     }
-    btnTogglePhrases.onclick = function () { playCombClick(); emotionsDrawer.classList.remove("open"); btnToggleEmotions.classList.remove("active"); btnTogglePhrases.classList.toggle("active"); phrasesDrawer.classList.toggle("open"); };
-    btnToggleEmotions.onclick = function () { playCombClick(); phrasesDrawer.classList.remove("open"); btnTogglePhrases.classList.remove("active"); btnToggleEmotions.classList.toggle("active"); emotionsDrawer.classList.toggle("open"); };
+    btnTogglePhrases.onclick = function () { if (this.disabled) return; playCombClick(); emotionsDrawer.classList.remove("open"); btnToggleEmotions.classList.remove("active"); btnTogglePhrases.classList.toggle("active"); phrasesDrawer.classList.toggle("open"); };
+    btnToggleEmotions.onclick = function () { if (this.disabled) return; playCombClick(); phrasesDrawer.classList.remove("open"); btnTogglePhrases.classList.remove("active"); btnToggleEmotions.classList.toggle("active"); emotionsDrawer.classList.toggle("open"); };
 
-    function spawnHockeyThrowAnim(em) {
+    function spawnHockeyThrowAnim(svgMarkup) {
       var r = hkWrap.getBoundingClientRect(), fly = document.createElement("div");
-      fly.className = "flying-emoji"; fly.textContent = em;
-      fly.style.left = (r.left + r.width / 2 - 14) + "px"; fly.style.top = (r.bottom - 42) + "px";
+      fly.className = "flying-sketch"; fly.innerHTML = svgMarkup;
+      fly.style.left = (r.left + r.width / 2 - 17) + "px"; fly.style.top = (r.bottom - 44) + "px";
       document.body.appendChild(fly); void fly.offsetWidth;
-      fly.style.transform = "translate3d(0," + (-(r.height - 76)) + "px,0) scale(1.25)";
+      fly.style.transform = "translate3d(0," + (-(r.height - 78)) + "px,0) scale(1.22) rotate(-8deg)";
       setTimeout(function () { fly.style.opacity = "0"; setTimeout(function () { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 280); }, 650);
     }
 
     function movePaddleByClientX(clientX) {
       if (hkState !== "playing") return;
       var rect = hkCanvas.getBoundingClientRect();
-      hkMeX = Math.max(0.13, Math.min(0.87, (clientX - rect.left) / rect.width));
+      hkTargetMeX = Math.max(0.13, Math.min(0.87, (clientX - rect.left) / rect.width));
     }
     hkWrap.addEventListener("pointermove", function (e) { movePaddleByClientX(e.clientX); });
     hkWrap.addEventListener("touchmove", function (e) { if (e.touches && e.touches.item(0)) movePaddleByClientX(e.touches.item(0).clientX); }, { passive: true });
 
     function spawnHkSparks(nx, ny, col) {
-      for (var i = 0; i < 8; i++) {
-        var a = Math.random() * 6.283, sp = 0.008 + Math.random() * 0.015;
+      for (var i = 0; i < 7; i++) {
+        var a = Math.random() * 6.283, sp = 0.006 + Math.random() * 0.011;
         hkSparks.push({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col: col });
       }
+    }
+
+    function showHockeyFinishScreen(isWin, scoreStr, subStr) {
+      document.getElementById("hkFinishTitle").textContent = isWin ? "победа!" : "матч окончен";
+      document.getElementById("hkFinishScore").textContent = scoreStr;
+      document.getElementById("hkFinishSub").textContent = subStr;
+      hkFinishOverlay.classList.remove("hidden");
     }
 
     function startBotHockeyMatch() {
@@ -1822,16 +2142,18 @@
       userBalance -= hkBet; syncAllBalances();
       syncBalanceToServer({ action: "casino_sync", new_bal: userBalance });
       hkMode = "bot"; hkState = "playing"; hkOppName = "Туся";
-      hkScoreMe = 0; hkScoreOpp = 0; hkMeX = 0.5; hkOppX = 0.5;
-      hkPuck = { x: 0.5, y: 0.5, vx: (Math.random() > 0.5 ? 1 : -1) * 0.011, vy: 0.015 };
-      hkOverlay.classList.add("hidden");
-      pokerStatusEl.textContent = "матч против туси • ставка " + hkBet;
-      playCombClick(); haptic("medium"); renderHockeyControls();
+      hkScoreMe = 0; hkScoreOpp = 0; hkMeX = 0.5; hkTargetMeX = 0.5; hkOppX = 0.5; hkPuckTrail = new Array();
+      hkPuck = { x: 0.5, y: 0.5, vx: (Math.random() > 0.5 ? 1 : -1) * 0.0075, vy: 0.0102 };
+      hkOverlay.classList.add("hidden"); hkFinishOverlay.classList.add("hidden");
+      pokerStatusEl.textContent = "матч • ставка " + hkBet;
+      playCombClick(); haptic("medium"); updateHockeyQuickButtons(); renderHockeyControls();
     }
 
     function createFriendHockeyLobby() {
       if (!pokerApiBase || !myUid || userBalance < hkBet) return;
-      playCombClick(); pokerStatusEl.textContent = "создаём приватное лобби...";
+      playCombClick(); pokerStatusEl.textContent = "создаём лобби...";
+      var createBtn = pokerControlsEl.querySelector("button");
+      if (createBtn) { createBtn.disabled = true; createBtn.classList.add("btn-loading"); }
       fetch(pokerApiBase + "/api/hockey", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ act: "create", uid: myUid, name: myNick, bet: hkBet })
@@ -1839,8 +2161,10 @@
         if (res && res.ok && res.room) {
           hkRoomCode = res.room.code; hkIsHost = true; hkState = "waiting";
           if (res.bot_username) botUsernameCache = res.bot_username;
-          pokerStatusEl.textContent = "лобби " + hkRoomCode + " открыто для друзей";
-          startHockeyNetSync(); renderHockeyControls();
+          document.getElementById("hkOverlayTitle").textContent = "лобби " + hkRoomCode + " открыто";
+          document.getElementById("hkSubHint").textContent = "отправь ссылку другу или жди подключения";
+          pokerStatusEl.textContent = "код: " + hkRoomCode;
+          startHockeyNetSync(); updateHockeyQuickButtons(); renderHockeyControls();
         }
       }).catch(function () {});
     }
@@ -1854,8 +2178,8 @@
         if (res && res.ok && res.room) {
           hkRoomCode = res.room.code; hkIsHost = (res.room.host_uid === myUid);
           hkOppName = hkIsHost ? (res.room.guest_name || "друг") : res.room.host_name;
-          hkState = res.room.phase; hkOverlay.classList.add("hidden");
-          startHockeyNetSync(); renderHockeyControls();
+          hkState = res.room.phase; hkOverlay.classList.add("hidden"); hkFinishOverlay.classList.add("hidden");
+          startHockeyNetSync(); updateHockeyQuickButtons(); renderHockeyControls();
         } else if (res && res.msg) pokerStatusEl.textContent = res.msg;
       }).catch(function () {});
     }
@@ -1874,8 +2198,11 @@
       playCombClick();
       if (hkSyncTimer) { clearInterval(hkSyncTimer); hkSyncTimer = null; }
       if (hkRoomCode && pokerApiBase) fetch(pokerApiBase + "/api/hockey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ act: "leave", code: hkRoomCode, uid: myUid }) });
-      hkRoomCode = ""; hkState = "idle"; hkOverlay.classList.remove("hidden");
-      pokerStatusEl.textContent = "готов к матчу"; renderHockeyControls();
+      hkRoomCode = ""; hkState = "idle"; hkPuckTrail = new Array();
+      document.getElementById("hkOverlayTitle").textContent = "выбери режим и ставку";
+      document.getElementById("hkSubHint").textContent = hkMode === "bot" ? "игра до 3 голов • води пальцем по своей половине" : "приватное лобби для друзей или по свежей ссылке";
+      hkFinishOverlay.classList.add("hidden"); hkOverlay.classList.remove("hidden");
+      pokerStatusEl.textContent = "готов к матчу"; updateHockeyQuickButtons(); renderHockeyControls();
     }
 
     var lastNetChatTs = 0;
@@ -1888,7 +2215,7 @@
           body: JSON.stringify({ act: "move", code: hkRoomCode, uid: myUid, x: hkMeX })
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (!res || !res.ok || !res.room) return;
-          var rm = res.room; hkState = rm.phase;
+          var rm = res.room; hkState = rm.phase; updateHockeyQuickButtons();
           if (hkIsHost) {
             hkOppX = rm.guest_x; hkOppName = rm.guest_name || "ожидание...";
             hkPuck.x = rm.px; hkPuck.y = rm.py; hkScoreMe = rm.score_h; hkScoreOpp = rm.score_g;
@@ -1904,7 +2231,8 @@
           if (rm.phase === "finished") {
             clearInterval(hkSyncTimer); hkSyncTimer = null;
             var won = hkScoreMe >= 3;
-            pokerStatusEl.textContent = won ? ("победа! +" + (rm.bet * 2)) : "победил соперник";
+            pokerStatusEl.textContent = won ? "победа!" : "матч завершён";
+            showHockeyFinishScreen(won, hkScoreMe + " : " + hkScoreOpp, won ? ("+" + (rm.bet * 2) + " на баланс") : ("победил " + hkOppName));
             if (won) { playStarfallChord(); haptic("success"); }
             syncBalanceToServer({ action: "ping" }); renderHockeyControls();
           }
@@ -1927,8 +2255,8 @@
         ext.textContent = "закрыть лобби"; ext.onclick = leaveHockeyMatch;
         pokerControlsEl.appendChild(inv); pokerControlsEl.appendChild(ext);
       } else {
-        var ext2 = document.createElement("button"); ext2.type = "button"; ext2.className = "pk-btn subtle"; ext2.style.gridColumn = "span 2";
-        ext2.textContent = hkState === "finished" ? "новый матч" : "завершить матч";
+        var ext2 = document.createElement("button"); ext2.type = "button"; ext2.className = "pk-btn gold"; ext2.style.gridColumn = "span 2";
+        ext2.textContent = hkState === "finished" ? "играть снова" : "завершить матч";
         ext2.onclick = leaveHockeyMatch;
         pokerControlsEl.appendChild(ext2);
       }
@@ -1940,35 +2268,40 @@
         if (hkCanvas.width !== hkWrap.clientWidth && hkWrap.clientWidth > 0) initHockeyArenaSize();
         var w = hkCanvas.width, h = hkCanvas.height;
         var rimCol = getComputedStyle(document.documentElement).getPropertyValue("--rim").trim() || "#ffbe6b";
+        hkMeX += (hkTargetMeX - hkMeX) * 0.28;
         if (hkState === "playing" && hkMode === "bot") {
           hkPuck.x += hkPuck.vx; hkPuck.y += hkPuck.vy;
-          var targetBot = hkPuck.y < 0.55 ? hkPuck.x : 0.5;
-          hkOppX += (targetBot - hkOppX) * 0.075;
+          hkPuckTrail.push({ x: hkPuck.x, y: hkPuck.y });
+          if (hkPuckTrail.length > 8) hkPuckTrail.shift();
+          var targetBot = hkPuck.y < 0.52 ? hkPuck.x : 0.5;
+          hkOppX += (targetBot - hkOppX) * 0.052;
           hkOppX = Math.max(0.14, Math.min(0.86, hkOppX));
           if (hkPuck.x <= 0.07 || hkPuck.x >= 0.93) { hkPuck.vx = -hkPuck.vx; playCombClick(); spawnHkSparks(hkPuck.x, hkPuck.y, rimCol); }
           if (hkPuck.y >= 0.87 && Math.abs(hkPuck.x - hkMeX) < 0.16 && hkPuck.vy > 0) {
-            hkPuck.vy = -Math.min(0.028, Math.abs(hkPuck.vy) * 1.05); hkPuck.vx += (hkPuck.x - hkMeX) * 0.08;
+            hkPuck.vy = -Math.min(0.019, Math.abs(hkPuck.vy) * 1.025); hkPuck.vx += (hkPuck.x - hkMeX) * 0.055;
             play8BitBeep(520, 0.04, 0.05); haptic("light"); spawnHkSparks(hkPuck.x, hkPuck.y, "#5ce1e6");
           }
           if (hkPuck.y <= 0.13 && Math.abs(hkPuck.x - hkOppX) < 0.16 && hkPuck.vy < 0) {
-            hkPuck.vy = Math.min(0.028, Math.abs(hkPuck.vy) * 1.05); hkPuck.vx += (hkPuck.x - hkOppX) * 0.08;
+            hkPuck.vy = Math.min(0.019, Math.abs(hkPuck.vy) * 1.025); hkPuck.vx += (hkPuck.x - hkOppX) * 0.055;
             play8BitBeep(390, 0.04, 0.05); spawnHkSparks(hkPuck.x, hkPuck.y, "#ff758f");
           }
           if (hkPuck.y > 0.98) {
-            hkScoreOpp++; play8BitBeep(180, 0.15, 0.07);
-            hkPuck = { x: 0.5, y: 0.5, vx: (Math.random() > 0.5 ? 1 : -1) * 0.011, vy: -0.015 };
+            hkScoreOpp++; play8BitBeep(180, 0.15, 0.07); hkPuckTrail = new Array();
+            hkPuck = { x: 0.5, y: 0.5, vx: (Math.random() > 0.5 ? 1 : -1) * 0.0075, vy: -0.0102 };
           } else if (hkPuck.y < 0.02) {
-            hkScoreMe++; play8BitBeep(780, 0.12, 0.07); haptic("medium");
-            hkPuck = { x: 0.5, y: 0.5, vx: (Math.random() > 0.5 ? 1 : -1) * 0.011, vy: 0.015 };
+            hkScoreMe++; play8BitBeep(780, 0.12, 0.07); haptic("medium"); hkPuckTrail = new Array();
+            hkPuck = { x: 0.5, y: 0.5, vx: (Math.random() > 0.5 ? 1 : -1) * 0.0075, vy: 0.0102 };
           }
           if (hkScoreMe >= 3 || hkScoreOpp >= 3) {
-            hkState = "finished";
-            if (hkScoreMe >= 3) {
+            hkState = "finished"; updateHockeyQuickButtons();
+            var isWinBot = hkScoreMe >= 3;
+            if (isWinBot) {
               userBalance += hkBet * 2; syncAllBalances();
               syncBalanceToServer({ action: "casino_sync", new_bal: userBalance });
-              pokerStatusEl.textContent = "победа над тусей! +" + (hkBet * 2);
+              pokerStatusEl.textContent = "победа!";
               playStarfallChord(); triggerStarfall(); haptic("success");
-            } else pokerStatusEl.textContent = "туся обыграла тебя (" + hkScoreMe + ":" + hkScoreOpp + ")";
+            } else pokerStatusEl.textContent = "матч завершён";
+            showHockeyFinishScreen(isWinBot, hkScoreMe + " : " + hkScoreOpp, isWinBot ? ("+" + (hkBet * 2) + " на баланс") : "туся оказалась быстрее");
             renderHockeyControls();
           }
         }
@@ -1978,10 +2311,15 @@
         hkCtx.beginPath(); hkCtx.arc(w / 2, h / 2, 26, 0, 6.283); hkCtx.stroke();
         hkCtx.fillStyle = "rgba(255,255,255,0.22)"; hkCtx.font = "700 18px sans-serif"; hkCtx.textAlign = "right";
         hkCtx.fillText(String(hkScoreOpp), w - 16, h / 2 - 10); hkCtx.fillText(String(hkScoreMe), w - 16, h / 2 + 24);
+        for (var tr = 0; tr < hkPuckTrail.length; tr++) {
+          var tp = hkPuckTrail.at(tr), al = (tr + 1) / hkPuckTrail.length * 0.25;
+          hkCtx.fillStyle = rimCol; hkCtx.globalAlpha = al;
+          hkCtx.beginPath(); hkCtx.arc(tp.x * w, tp.y * h, 6.5 * (tr / hkPuckTrail.length), 0, 6.283); hkCtx.fill();
+        }
+        hkCtx.globalAlpha = 1;
         hkCtx.strokeStyle = "#ff758f"; hkCtx.lineWidth = 3; hkCtx.beginPath(); hkCtx.arc(hkOppX * w, h * 0.11, 16, 0, 6.283); hkCtx.stroke();
         hkCtx.strokeStyle = rimCol; hkCtx.lineWidth = 3; hkCtx.beginPath(); hkCtx.arc(hkMeX * w, h * 0.89, 16, 0, 6.283); hkCtx.stroke();
-        hkCtx.fillStyle = "#ffffff"; hkCtx.shadowColor = rimCol; hkCtx.shadowBlur = 12;
-        hkCtx.beginPath(); hkCtx.arc(hkPuck.x * w, hkPuck.y * h, 8.5, 0, 6.283); hkCtx.fill(); hkCtx.shadowBlur = 0;
+        hkCtx.fillStyle = "#ffffff"; hkCtx.beginPath(); hkCtx.arc(hkPuck.x * w, hkPuck.y * h, 8.5, 0, 6.283); hkCtx.fill();
         for (var s = hkSparks.length - 1; s >= 0; s--) {
           var sp = hkSparks.at(s); sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.06;
           if (sp.life <= 0) { hkSparks.splice(s, 1); continue; }
@@ -1993,23 +2331,22 @@
     }
     requestAnimationFrame(hockeyLoop);
 
-    /* КЛИКЕР СО СВЕТОВЫМИ КОЛЬЦАМИ ПРИ ЗАЖАТИИ, ТИХИМ МУРЧАНИЕМ И 3D-ПЕРЕВОРОТОМ */
+    /* КЛИКЕР С 60 FPS GPU-РЯБЬЮ, ЧЁТКОЙ ВИБРАЦИЕЙ И БАРХАТНЫМ МУРЧАНИЕМ */
     var scoreSlot = document.getElementById("scoreSlot"), quoteEl = document.getElementById("quote"),
         catBtn = document.getElementById("catBtn"), artFrontFace = document.getElementById("artFrontFace"),
-        claimBtn = document.getElementById("claimBtn"), pctText = document.getElementById("pctText"),
-        limitNumEl = document.getElementById("limitNum"), purrWaveEl = document.getElementById("purrWave");
+        purrRingGpu = document.getElementById("purrRingGpu"), claimBtn = document.getElementById("claimBtn"),
+        pctText = document.getElementById("pctText"), limitNumEl = document.getElementById("limitNum");
     var count = 0, MAX_PER_SESSION = 100, quoteTimer = null, isCardFlipping = false;
     var phrases = new Array("ладно, продолжай, мне нравится...", "только этому наглому мультику не рассказывай", "о да, прямо за ушком, не останавливайся", "мур-мур... ты неплохо справляешься", "ошибка 404: предел милоты не найден");
 
-    function spawnPurrRipple(clientX, clientY) {
-      if (!artFrontFace) return;
+    function triggerGpuPurrRing(clientX, clientY) {
+      if (!artFrontFace || !purrRingGpu) return;
       var rect = artFrontFace.getBoundingClientRect();
-      var rip = document.createElement("div");
-      rip.className = "purr-ripple";
-      rip.style.left = Math.max(16, Math.min(rect.width - 16, clientX - rect.left)) + "px";
-      rip.style.top = Math.max(16, Math.min(rect.height - 16, clientY - rect.top)) + "px";
-      artFrontFace.appendChild(rip);
-      setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 1180);
+      var rx = Math.max(18, Math.min(rect.width - 18, clientX - rect.left));
+      var ry = Math.max(18, Math.min(rect.height - 18, clientY - rect.top));
+      purrRingGpu.style.setProperty("--rx", rx.toFixed(0) + "px");
+      purrRingGpu.style.setProperty("--ry", ry.toFixed(0) + "px");
+      purrRingGpu.classList.remove("run"); void purrRingGpu.offsetWidth; purrRingGpu.classList.add("run");
     }
 
     function setSmoothQuote(newTxt) {
@@ -2027,8 +2364,8 @@
         var pool = isNYTheme ? nyPalettes : cosmicPalettes;
         mIdx = (mIdx + 1) % pool.length;
         setCardPalette(pool.at(mIdx));
-      }, 460);
-      setTimeout(function () { catBtn.classList.remove("flipping-3d"); isCardFlipping = false; }, 980);
+      }, 240);
+      setTimeout(function () { catBtn.classList.remove("flipping-3d"); isCardFlipping = false; }, 700);
     }
 
     var holdTickCounter = 0;
@@ -2043,27 +2380,26 @@
         try { window.Telegram.WebApp.enableClosingConfirmation(); } catch (err) {}
       }
       scoreSlot.textContent = String(count);
-      scoreSlot.classList.remove("pop"); void scoreSlot.offsetWidth; scoreSlot.classList.add("pop");
-      setTimeout(function () { scoreSlot.classList.remove("pop"); }, 140);
-
       if (limitNumEl) limitNumEl.textContent = String(count);
 
-      if (!isHoldTick && !isCardFlipping) {
-        catBtn.classList.add("tap-bounce");
-        setTimeout(function () { catBtn.classList.remove("tap-bounce"); }, 120);
-      }
-      if (isHoldTick) {
+      if (!isHoldTick) {
+        scoreSlot.classList.remove("pop"); void scoreSlot.offsetWidth; scoreSlot.classList.add("pop");
+        setTimeout(function () { scoreSlot.classList.remove("pop"); }, 140);
+        if (!isCardFlipping) {
+          catBtn.classList.add("tap-bounce");
+          setTimeout(function () { catBtn.classList.remove("tap-bounce"); }, 120);
+        }
+        spawnTapSparks(clientX || (W / 2), clientY || (H / 2));
+        playCombClick(); haptic("light");
+      } else {
         holdTickCounter++;
-        if (holdTickCounter % 2 === 1) spawnPurrRipple(clientX, clientY);
+        if (holdTickCounter % 3 === 1) {
+          triggerGpuPurrRing(clientX, clientY);
+          haptic("medium");
+        }
       }
-      purrWaveEl.classList.add("pulse-wave");
-      setTimeout(function () { purrWaveEl.classList.remove("pulse-wave"); }, 120);
 
-      spawnTapSparks(clientX || (W / 2), clientY || (H / 2));
       updatePurrWave(count);
-      if (!isHoldTick) playCombClick();
-      haptic("light");
-
       pctText.textContent = count + "%";
       claimBtn.disabled = false; claimBtn.textContent = "забрать +" + count + " в бота";
       if (count % 25 === 0) switchCosmicModeWithFlip();
@@ -2091,15 +2427,16 @@
     catBtn.addEventListener("pointerdown", function (e) {
       if (count >= MAX_PER_SESSION) return;
       lastHoldPt = { x: e.clientX || (W / 2), y: e.clientY || (H / 2) };
+      haptic("light");
       holdDelayTimer = setTimeout(function () {
         if (count >= MAX_PER_SESSION) return;
         isHoldingCard = true; holdTickCounter = 0;
         catBtn.classList.add("holding-purr");
         if (bgCatEye) bgCatEye.classList.add("purring");
-        startPurrSound();
-        spawnPurrRipple(lastHoldPt.x, lastHoldPt.y);
+        startPurrSound(); haptic("medium");
+        triggerGpuPurrRing(lastHoldPt.x, lastHoldPt.y);
         setSmoothQuote("мррр... туся прикрыла глаза и тихо мурчит");
-        holdTickTimer = setInterval(function () { registerPetPoint(lastHoldPt.x, lastHoldPt.y, true); }, 210);
+        holdTickTimer = setInterval(function () { registerPetPoint(lastHoldPt.x, lastHoldPt.y, true); }, 215);
       }, 220);
     });
     catBtn.addEventListener("pointermove", function (e) {
@@ -2120,17 +2457,15 @@
       count = 0; scoreSlot.textContent = "0"; updatePurrWave(0); pctText.textContent = "0%";
       if (limitNumEl) {
         limitNumEl.classList.add("fading");
-        setTimeout(function () {
-          limitNumEl.textContent = "0";
-          limitNumEl.classList.remove("fading");
-        }, 320);
+        setTimeout(function () { limitNumEl.textContent = "0"; limitNumEl.classList.remove("fading"); }, 320);
       }
       cardEl.classList.remove("supernova"); claimBtn.classList.remove("ready-glow");
-      claimBtn.disabled = true; claimBtn.textContent = "зачисляем...";
+      claimBtn.disabled = true; claimBtn.classList.add("btn-loading"); claimBtn.textContent = "зачисляем...";
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.disableClosingConfirmation) {
         try { window.Telegram.WebApp.disableClosingConfirmation(); } catch (err) {}
       }
       syncBalanceToServer({ action: "clicker_claim", pets: claimed }, function (ok) {
+        claimBtn.classList.remove("btn-loading");
         if (ok) { claimBtn.textContent = "+" + claimed + " зачислено!"; haptic("success"); }
       });
     };
