@@ -304,7 +304,7 @@
       animation: tusyaCleanFlip3D 0.68s cubic-bezier(0.22, 0.85, 0.35, 1) forwards;
       border-color: var(--rim); box-shadow: none !important;
     }
-    .art-box.flipping-3d .holo-sheen { display: none; }
+    .art-box.flipping-3d .holo-sheen { opacity: 0 !important; }
     @keyframes tusyaCleanFlip3D {
       0%   { transform: rotateY(0deg) scale(1); }
       50%  { transform: rotateY(180deg) scale(1.02); }
@@ -1249,6 +1249,32 @@
     var ownerBannerMode = "snow";
     var myAvatar = localStorage.getItem("tusya_av") || "🐱";
     var myStreak = 1, canClaimDaily = false, dailyRewardVal = 10, botUsernameCache = "";
+    function loadGitHubConfig() {
+      if (pokerApiBase && myUid) {
+        syncBalanceToServer({ action: "ping" });
+        if (inviteRoomCode) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
+      }
+      var apiUrl = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy9hbnl0YWFsbzM5MzkzOS90dXN5YS1hcHAvY29udGVudHMvY29uZmlnLmpzb24=") + "?t=" + Date.now();
+      fetch(apiUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (data) {
+        var cfg = data && data.content ? JSON.parse(atob(data.content.replace(/\s/g, ""))) : data;
+        if (cfg) {
+          if (cfg.api) pokerApiBase = cfg.api;
+          if (!myUid && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+            myUid = window.Telegram.WebApp.initDataUnsafe.user.id || 0;
+            if (window.Telegram.WebApp.initDataUnsafe.user.first_name) myNick = window.Telegram.WebApp.initDataUnsafe.user.first_name.slice(0, 14);
+          }
+          if (cfg.owner_id && myUid === Number(cfg.owner_id)) isOwnerUser = true;
+          if (cfg.theme && !localStorage.getItem("tusya_personal_theme")) {
+            serverDefaultTheme = cfg.theme; applyGlobalTheme(cfg.theme);
+          }
+          if (myUid) {
+            syncBalanceToServer({ action: "ping" });
+            if (inviteRoomCode) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
+          } else setTimeout(loadGitHubConfig, 400);
+        }
+      }).catch(function () { setTimeout(loadGitHubConfig, 1200); });
+    }
+    loadGitHubConfig();
 
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
       var tgU = window.Telegram.WebApp.initDataUnsafe.user;
@@ -1474,7 +1500,21 @@
       t += 0.016;
       var rimCol = getComputedStyle(document.documentElement).getPropertyValue("--rim").trim() || "#7ee8fa";
       var isLand = window.innerWidth > window.innerHeight;
-      cx += (tx - cx) * 0.07; cy += (ty - cy) * 0.07;
+         cx += (tx - cx) * 0.28; cy += (ty - cy) * 0.28;
+   if (isLand) cardEl.style.transform = "none";
+   else cardEl.style.transform = "perspective(900px) rotateY(" + (cx * 4.2).toFixed(2) + "deg) rotateX(" + (-cy * 4.2).toFixed(2) + "deg)";
+   if (eyeGlint) eyeGlint.style.transform = "translate3d(" + (cx * 3.4).toFixed(1) + "px," + (cy * 2.8).toFixed(1) + "px,0)";
+   if (activeTabName === "clicker") {
+     if (holoSheen) {
+       var autoX = Math.sin(t * 0.9) * 12, autoY = Math.cos(t * 0.7) * 9, autoR = Math.sin(t * 0.55) * 14;
+       holoSheen.style.transform = "translate3d(" + (cx * 44 + autoX).toFixed(1) + "px," + (cy * 34 + autoY).toFixed(1) + "px,0) rotate(" + (cx * 52 + cy * 32 + autoR).toFixed(1) + "deg)";
+     }
+     if (lStars) lStars.style.transform = "translate3d(" + (-cx * 5).toFixed(1) + "px," + (-cy * 4).toFixed(1) + "px,0)";
+     if (lSun) lSun.style.transform = "translate3d(" + (-cx * 9).toFixed(1) + "px," + (-cy * 7).toFixed(1) + "px,0)";
+     if (lFlare) lFlare.style.transform = "translate3d(" + (cx * 10).toFixed(1) + "px," + (cy * 8).toFixed(1) + "px,0)";
+     if (lCat) lCat.style.transform = "translate3d(" + (cx * 6).toFixed(1) + "px," + (cy * 5).toFixed(1) + "px,0)";
+   }
+    
       if (isLand) cardEl.style.transform = "none";
       else cardEl.style.transform = "perspective(900px) rotateY(" + (cx * 4.2).toFixed(2) + "deg) rotateX(" + (-cy * 4.2).toFixed(2) + "deg)";
       if (eyeGlint) eyeGlint.style.transform = "translate3d(" + (cx * 3.4).toFixed(1) + "px," + (cy * 2.8).toFixed(1) + "px,0)";
