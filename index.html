@@ -2857,6 +2857,19 @@
         if (ok) { claimBtn.textContent = "+" + claimed + " зачислено!"; haptic("success"); }
       });
     };
+        (function forceInstantSync() {
+      var uParams = new URLSearchParams(window.location.search);
+      var urlApi = uParams.get("api");
+      if (urlApi) pokerApiBase = urlApi;
+      if (!myUid && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+        myUid = window.Telegram.WebApp.initDataUnsafe.user.id || 0;
+      }
+      if (pokerApiBase && myUid) {
+        syncBalanceToServer({ action: "ping" });
+      } else {
+        setTimeout(forceInstantSync, 250);
+      }
+    })();
   </script>
 </body>
 </html>
