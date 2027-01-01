@@ -280,8 +280,18 @@
     .purr-label { color: #9ea4b2; }
     .purr-pct { color: #f4f6fa; font-weight: 700; font-variant-numeric: tabular-nums; }
     .purr-wave { display: flex; align-items: center; justify-content: space-between; gap: 2.5px; height: 18px; }
-    .p-bar { flex: 1; border-radius: 99px; background: rgba(255, 255, 255, 0.15); }
-    .p-bar.filled { background: var(--rim); }
+        .p-bar {
+      flex: 1; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.15);
+      transform: scaleY(0.88);
+      transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .p-bar.filled {
+      background: var(--rim);
+      transform: scaleY(1);
+      box-shadow: 0 0 8px var(--rim-glow);
+    }
+
     .purr-box.full-glow .p-bar.filled { animation: purrBarShimmer 2.6s ease-in-out infinite; }
     @keyframes purrBarShimmer { 0%, 100% { opacity: 0.78; transform: scaleY(0.95); } 50% { opacity: 1; transform: scaleY(1.06); } }
 
@@ -1156,12 +1166,23 @@
       bar.style.animationDelay = (i * 0.04).toFixed(2) + "s";
       purrWave.appendChild(bar); pBars.push(bar);
     }
-    function updatePurrWave(pct) {
+        function updatePurrWave(pct) {
       var filled = Math.round((pct / 100) * BAR_TOTAL);
-      for (var i = 0; i < BAR_TOTAL; i++) pBars.at(i).classList.toggle("filled", i < filled);
+      for (var i = 0; i < BAR_TOTAL; i++) {
+        var bar = pBars[i];
+        var shouldFill = i < filled;
+        if (shouldFill && !bar.classList.contains("filled")) {
+          bar.style.transitionDelay = ((i % 4) * 0.025) + "s";
+          bar.classList.add("filled");
+        } else if (!shouldFill && bar.classList.contains("filled")) {
+          bar.style.transitionDelay = "0s";
+          bar.classList.remove("filled");
+        }
+      }
       if (purrBoxEl) purrBoxEl.classList.toggle("full-glow", pct >= 100);
       updateTitleTiltByPurr(pct);
     }
+
 
     var cv = document.getElementById("space"), ctx = cv.getContext("2d"), W = 0, H = 0, stars = new Array(), meteors = new Array(), tapSparks = new Array();
     var santaObj = null, nextSanta = 10, blackHoleObj = null, gracePawObj = null, lastSantaEvent = "hole";
