@@ -45,9 +45,9 @@
     #space { position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none; }
     .glow {
       position: fixed; z-index: 1; pointer-events: none; width: 65vmax; height: 65vmax; border-radius: 50%;
-      filter: blur(90px); opacity: 0.2; background: radial-gradient(circle, #2d3b59 0%, transparent 68%); top: -22vmax; left: -16vmax;
+      opacity: 0.2; background: radial-gradient(circle closest-side, #2d3b59 0%, rgba(45,59,89,0.55) 40%, rgba(45,59,89,0.18) 72%, transparent 100%); top: -22vmax; left: -16vmax;
     }
-    .glow.b { background: radial-gradient(circle, #59432d 0%, transparent 68%); top: auto; left: auto; bottom: -24vmax; right: -16vmax; opacity: 0.18; }
+    .glow.b { background: radial-gradient(circle closest-side, #59432d 0%, rgba(89,67,45,0.55) 40%, rgba(89,67,45,0.18) 72%, transparent 100%); top: auto; left: auto; bottom: -24vmax; right: -16vmax; opacity: 0.18; }
     .ver-tag { position: fixed; z-index: 6; top: calc(12px + var(--safe-top)); left: 16px; font-size: 11px; letter-spacing: 1.5px; text-transform: lowercase; color: rgba(255, 255, 255, 0.22); pointer-events: none; }
     .wm { position: fixed; z-index: 6; top: calc(12px + var(--safe-top)); right: 16px; font-size: 11px; letter-spacing: 2px; text-transform: lowercase; color: rgba(255, 255, 255, 0.22); pointer-events: none; }
 
@@ -505,11 +505,14 @@
     .nav-btn.center-main { min-height: 42px; padding: 10px 18px; font-size: 11.5px; font-weight: 700; letter-spacing: 1px; color: var(--rim); background: var(--rim-glow); border: 1px solid var(--rim); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45); }
     .nav-btn.active { color: var(--ink); }
     .nav-btn.center-main.active { color: #fff; }
+    .nav-lbl { display: none; }
+    .nav-btn.active .nav-lbl { display: inline-block; animation: navLblIn 0.24s var(--ease-out); }
+    @keyframes navLblIn { from { opacity: 0; transform: translate3d(-6px, 0, 0); } }
         /* ЭКРАН ТЕХНИЧЕСКОГО ПЕРЕРЫВА */
     .maint-overlay {
       position: fixed; inset: 0; z-index: 999;
       background: rgba(6, 7, 12, 0.92);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center; gap: 12px;
       opacity: 0; pointer-events: none;
@@ -616,7 +619,7 @@
   </div>
     <div class="maint-overlay" id="maintOverlay">
     <div class="maint-card">
-      <button type="button" class="maint-close" onclick="playCombClick();document.getElementById('maintOverlay').classList.remove('show')" aria-label="закрыть">
+      <button type="button" class="maint-close" onclick="playCombClick();dismissMaintenance()" aria-label="закрыть">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -868,11 +871,11 @@
 
   <nav class="bottom-nav" id="bottomNav">
     <div class="nav-pill-bg" id="navPillBg"></div>
-    <button type="button" class="nav-btn" id="btnTabLuck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"/></svg>удача</button>
-    <button type="button" class="nav-btn" id="btnTabPoker"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>игра</button>
+    <button type="button" class="nav-btn" id="btnTabLuck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"/></svg><span class="nav-lbl">удача</span></button>
+    <button type="button" class="nav-btn" id="btnTabPoker"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="nav-lbl">игра</span></button>
     <button type="button" class="nav-btn center-main active" id="btnTabClicker">кликер</button>
-    <button type="button" class="nav-btn" id="btnTabTop"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>топ</button>
-    <button type="button" class="nav-btn" id="btnTabBox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>коробка</button>
+    <button type="button" class="nav-btn" id="btnTabTop"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="nav-lbl">топ</span></button>
+    <button type="button" class="nav-btn" id="btnTabBox"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg><span class="nav-lbl">коробка</span></button>
   </nav>
 
   <script>
@@ -1061,7 +1064,7 @@
     var pokerApiBase = params.get("api") || "";
     var myUid = parseInt(params.get("uid") || "0", 10) || 0;
     var myNick = params.get("uname") || "игрок";
-    var inviteRoomCode = params.get("room") || "";
+    var inviteRoomCode = params.get("room") || "", inviteTries = 0;
         var OWNER_TG_ID = 1371821398;
     var isOwnerUser = (myUid === OWNER_TG_ID);
 
@@ -1114,7 +1117,7 @@
 
     (function initGpuSnow() {
       var layer = document.getElementById("gpuSnowLayer");
-      if (!layer) return;
+      if (!layer) { applyGlobalTheme(isNYTheme ? "ny" : "cosmos"); return; }
       for (var i = 0; i < 42; i++) {
         var f = document.createElement("span");
         f.className = "gpu-flake";
@@ -1145,7 +1148,7 @@
       }
       if (pokerApiBase && myUid) {
             syncBalanceToServer({ action: "ping" });
-            if (inviteRoomCode) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
+            if (inviteRoomCode && inviteTries++ < 2) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
           }
                       var rawUrl = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy9hbnl0YWFsbzM5MzkzOS90dXN5YS1hcHAvY29udGVudHMvY29uZmlnLmpzb24=") + "?t=" + Date.now();
         fetch(rawUrl, { cache: "no-store", headers: { "Accept": "application/vnd.github.v3.raw" } }).then(function (r) { return r.json(); }).then(function (cfg) {
@@ -1157,12 +1160,12 @@
           }
           if (pokerApiBase && myUid) {
             syncBalanceToServer({ action: "ping" });
-            if (inviteRoomCode) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
-          } else setTimeout(loadGitHubConfig, 450);
+            if (inviteRoomCode && inviteTries++ < 2) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
+          } else setTimeout(loadGitHubConfig, pokerApiBase ? 1500 : 8000);
         }
       }).catch(function () { setTimeout(loadGitHubConfig, 1200); });
     }
-    loadGitHubConfig();
+    setTimeout(loadGitHubConfig, 0);
 
     var titleEl = document.getElementById("posterTitle"), rawTitleStr = "TUSYASTELLAR", titleSpans = new Array();
     var charSeeds = new Array(-1.2, 0.8, -0.6, 1.3, -1.0, 0.7, -1.4, 1.1, -0.7, 1.2, -0.9, 1.0);
@@ -1258,7 +1261,7 @@
     }
 
 
-    var cv = document.getElementById("space"), ctx = cv.getContext("2d"), W = 0, H = 0, stars = new Array(), meteors = new Array(), tapSparks = new Array();
+    var cv = document.getElementById("space"), ctx = cv.getContext("2d", { alpha: false }), W = 0, H = 0, stars = new Array(), meteors = new Array(), tapSparks = new Array();
     var santaObj = null, nextSanta = 10, blackHoleObj = null, gracePawObj = null, lastSantaEvent = "hole";
     function resize() {
       W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; stars = new Array();
@@ -1318,8 +1321,7 @@
 
     var cardEl = document.getElementById("card"), holoSheen = document.getElementById("holoSheen");
     var lStars = document.getElementById("lStars"), lSun = document.getElementById("lSun"), lFlare = document.getElementById("lFlare"), lCat = document.getElementById("lCat");
-              var nextMeteor = 2.5;
-        var nextMeteor = 2.5, lastLoopTs = performance.now();
+              var nextMeteor = 2.5, lastLoopTs = performance.now();
     function loop(nowTs) {
       requestAnimationFrame(loop);
       var dt = Math.min(0.05, Math.max(0.005, ((nowTs || performance.now()) - lastLoopTs) / 1000));
@@ -1350,7 +1352,7 @@
         if (lCat) lCat.style.transform = "translate3d(" + (effX * 6).toFixed(1) + "px," + (effY * 5).toFixed(1) + "px,0)";
       }
 
-      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#07080c"; ctx.fillRect(0, 0, W, H);
 
       // 1. СНЕГ И ЗВЁЗДЫ РИСУЮТСЯ ПЕРВЫМИ (НЕ ЗАВИСЯТ ОТ СОБЫТИЙ)
             ctx.fillStyle = isNYTheme ? "rgba(215, 240, 255, 0.62)" : "rgba(235, 238, 248, 0.68)";
@@ -1459,7 +1461,7 @@
               ctx.scale(santaObj.scale, santaObj.scale);
               ctx.rotate(santaObj.rot);
               ctx.strokeStyle = "rgba(180, 235, 255, 0.55)"; ctx.lineWidth = 1.4;
-              ctx.beginPath(); ctx.moveTo(0, 8); ctx.quadraticTo(14, 10, 26, 4); ctx.moveTo(4, 8); ctx.lineTo(4, 2); ctx.lineTo(18, 2); ctx.lineTo(22, 6); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(0, 8); ctx.quadraticCurveTo(14, 10, 26, 4); ctx.moveTo(4, 8); ctx.lineTo(4, 2); ctx.lineTo(18, 2); ctx.lineTo(22, 6); ctx.stroke();
               ctx.fillStyle = "rgba(220, 245, 255, 0.65)"; ctx.beginPath(); ctx.arc(11, -1, 3.2, 0, 6.283); ctx.fill();
               ctx.beginPath(); ctx.moveTo(26, 4); ctx.lineTo(44, 1); ctx.stroke();
               ctx.beginPath(); ctx.arc(47, 0, 2.5, 0, 6.283); ctx.arc(60, -1, 2.5, 0, 6.283); ctx.fill();
@@ -1559,10 +1561,14 @@
     socialTrigger.onclick = function () { playCombClick(); haptic("light"); setSocialDrawerOpen(!sideDrawer.classList.contains("open")); };
     drawerBackdrop.onclick = function () { setSocialDrawerOpen(false); };
 
+    var lastDrawerSig = "";
+    function drawerSig() {
+      return JSON.stringify([friendsList, openLobbies, canClaimDaily, dailyRewardVal, botUsernameCache, isOwnerUser, isOwnerUser ? leaders : 0]);
+    }
     function renderSocialDrawer() {
             if (myUid !== OWNER_TG_ID) isOwnerUser = false;
       updateSocialAlertDot();
-      var area = document.getElementById("sdScrollArea"); area.innerHTML = "";
+      var area = document.getElementById("sdScrollArea"), keepTop = area.scrollTop; lastDrawerSig = drawerSig(); area.innerHTML = "";
 
             if (isOwnerUser) {
         var isDevOpen = localStorage.getItem("tusya_dev_open") === "1";
@@ -1777,7 +1783,7 @@
           })(friendsList.at(fi));
         }
       }
-      frSec.appendChild(fList); area.appendChild(frSec);
+      frSec.appendChild(fList); area.appendChild(frSec); area.scrollTop = keepTop;
     }
 
     function buildFlameHtml(streakNum) {
@@ -2018,13 +2024,25 @@
       document.getElementById("pokerBalPill").textContent = "баланс: " + userBalance;
       refreshBoxUI(); refreshLuckUI(); updateSocialAlertDot();
       if (activeTabName === "top") renderTopSection(false);
-      if (sideDrawer.classList.contains("open")) renderSocialDrawer();
+      if (sideDrawer.classList.contains("open") && drawerSig() !== lastDrawerSig) renderSocialDrawer();
     }
 
         var maintOverlay = document.getElementById("maintOverlay"), btnRetryConn = document.getElementById("btnRetryConn");
+    var maintFails = 0, maintMutedUntil = 0;
+    function dismissMaintenance() {
+      maintMutedUntil = Date.now() + 30000;
+      maintOverlay.classList.remove("show");
+    }
     function setMaintenanceMode(isOffline) {
       if (!maintOverlay) return;
-      maintOverlay.classList.toggle("show", isOffline);
+      if (!isOffline) {
+        maintFails = 0; maintMutedUntil = 0;
+        maintOverlay.classList.remove("show");
+        return;
+      }
+      maintFails++;
+      if (maintFails >= 2 && Date.now() >= maintMutedUntil) maintOverlay.classList.add("show");
+      if (maintFails % 10 === 2) loadGitHubConfig();
     }
     if (btnRetryConn) {
       btnRetryConn.onclick = function () {
@@ -2163,12 +2181,12 @@
     for (var bIdx = 0; bIdx < 6; bIdx++) rouletteTrack.appendChild(createSlotCard(boxItems.at(bIdx % boxItems.length)));
 
     function trackRouletteClicks() {
-      var lastCell = -1;
+      var lastCell = 0;
       function step() {
         if (!isSpinning) return;
         var mat = window.getComputedStyle(rouletteTrack).transform;
         if (mat && mat !== "none") {
-          var parts = mat.split(","), txVal = parseFloat(parts.at(4)) || 0, cellIdx = Math.floor(Math.abs(txVal) / 104);
+          var parts = mat.split(","), txVal = parseFloat(parts.at(4)) || 0, cellIdx = Math.floor((Math.abs(txVal) - 47) / 104);
           if (cellIdx !== lastCell) { lastCell = cellIdx; playCombClick(); haptic("light"); }
         }
         requestAnimationFrame(step);
@@ -2610,7 +2628,7 @@
       if (activeTabName === "poker" && hkCanvas && hkCtx && !document.hidden) {
         if (hkCanvas.width !== hkWrap.clientWidth && hkWrap.clientWidth > 0) initHockeyArenaSize();
         var w = hkCanvas.width, h = hkCanvas.height;
-        var rimCol = getComputedStyle(document.documentElement).getPropertyValue("--rim").trim() || "#ffbe6b";
+        var rimCol = currentRimHex;
         hkMeX += (hkTargetMeX - hkMeX) * 0.28;
         var nowMs = Date.now(), inGoalPause = (nowMs < hkGoalPauseUntil);
 
