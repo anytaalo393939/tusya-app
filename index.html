@@ -1996,23 +1996,37 @@
             }
             if (onDone) setTimeout(function () { onDone(true); }, 1100);
           })
-                    .catch(function (err) {
+                              .catch(function (err) {
             clearTimeout(timerId);
-            if (err && err.name === "AbortError") {
-              setMaintenanceMode(true);
-            } else if (!leaders || leaders.length === 0) {
-              setTimeout(function () {
-                if (!leaders || leaders.length === 0) setMaintenanceMode(true);
-              }, 2500);
-            }
+            setMaintenanceMode(true);
             if (onDone) setTimeout(function () { onDone(false); }, 650);
           });
-
-
       } else if (onDone) {
         setTimeout(function () { onDone(false); }, 650);
       }
     }
+
+    setInterval(function () {
+      if (document.hidden || !pokerApiBase || !myUid) return;
+      var ctrl = new AbortController();
+      var tId = setTimeout(function () { ctrl.abort(); }, 6000);
+      fetch(pokerApiBase + "/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "ping", uid: myUid }),
+        signal: ctrl.signal
+      })
+        .then(function (r) {
+          clearTimeout(tId);
+          if (!r.ok) throw new Error("down");
+          setMaintenanceMode(false);
+        })
+        .catch(function () {
+          clearTimeout(tId);
+          setMaintenanceMode(true);
+        });
+    }, 12000);
+
 
 
     var boxItems = new Array(
