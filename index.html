@@ -223,11 +223,16 @@
     .t-char.manifesting { transition: opacity 1.25s ease, transform 0.9s var(--ease-out), text-shadow 1.25s ease; }
 
     .tab-viewport { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; contain: layout paint; }
-    .tab-content { display: none; flex-direction: column; flex: 1; min-height: 0; justify-content: space-between; opacity: 0; transform: translate3d(14px, 0, 0); will-change: transform, opacity; transition: opacity 0.22s ease, transform 0.24s var(--ease-out); }
-    .tab-content.from-left { transform: translate3d(-14px, 0, 0); }
-    .tab-content.active { display: flex; }
-    .tab-content.visible { opacity: 1; transform: translate3d(0, 0, 0); }
-
+    .tab-content {
+  display: none; flex-direction: column; flex: 1; min-height: 0; justify-content: space-between;
+  opacity: 0; transform: translate3d(14px, 0, 0);
+  will-change: transform, opacity;
+  transition: opacity 0.34s var(--ease-out), transform 0.38s var(--ease-out), display 0.34s allow-discrete;
+}
+.tab-content.from-left { transform: translate3d(-14px, 0, 0); }
+.tab-content.active { display: flex; }
+.tab-content.visible { opacity: 1; transform: translate3d(0, 0, 0); }
+@starting-style { .tab-content.active { opacity: 0; transform: translate3d(14px, 0, 0); } }
     .clicker-layout { display: flex; flex-direction: column; flex: 1; min-height: 0; justify-content: space-between; }
     .clicker-top-info { text-align: center; margin-bottom: 6px; flex-shrink: 0; }
     .counter-label { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
