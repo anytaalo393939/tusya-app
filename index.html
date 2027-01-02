@@ -1081,8 +1081,8 @@
             syncBalanceToServer({ action: "ping" });
             if (inviteRoomCode) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
           }
-      var rawUrl = atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2FueXRhYWxvMzkzOTM5L3R1c3lhLWFwcC9tYWluL2NvbmZpZy5qc29u") + "?t=" + Date.now();
-      fetch(rawUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (cfg) {
+              var rawUrl = "https://github.com" + Date.now();
+        fetch(rawUrl, { cache: "no-store", headers: { "Accept": "application/vnd.github.v3.raw" } }).then(function (r) { return r.json(); }).then(function (cfg) {
         if (cfg) {
           if (cfg.api && cfg.api !== pokerApiBase) pokerApiBase = cfg.api;
           if (cfg.owner_id && myUid === Number(cfg.owner_id)) isOwnerUser = true;
