@@ -558,28 +558,10 @@
     }
     .dev-fold-body.open { display: flex; }
 
-    /* 3. ВЕЧНЫЙ GPU-СНЕГ НА ВИДЕОКАРТЕ (0% НАГРУЗКИ НА ПРОЦЕССОР) */
-    .gpu-snow-layer {
-      position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
-      opacity: 0; transition: opacity 0.4s ease;
-    }
-    body.ny-snow-on .gpu-snow-layer { opacity: 1; }
-    .gpu-flake {
-      position: absolute; top: -15px; border-radius: 50%;
-      background: rgba(215, 240, 255, 0.72);
-      will-change: transform;
-      animation: gpuSnowFall linear infinite;
-    }
-    @keyframes gpuSnowFall {
-      0%   { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(var(--sway, 14px), calc(100vh + 30px), 0); }
-    }
-
-  </style>
+   
 </head>
 <body>
   <canvas id="space"></canvas>
-    <div class="gpu-snow-layer" id="gpuSnowLayer"></div>
   <div class="glow" id="glowA"></div>
   <div class="glow b" id="glowB"></div>
   <div class="ver-tag" id="verTag">v2.1</div>
@@ -1355,22 +1337,21 @@
       ctx.clearRect(0, 0, W, H);
 
       // 1. СНЕГ И ЗВЁЗДЫ РИСУЮТСЯ ПЕРВЫМИ (НЕ ЗАВИСЯТ ОТ СОБЫТИЙ)
-      ctx.fillStyle = isNYTheme ? "rgba(215, 240, 255, 0.55)" : "rgba(235, 238, 248, 0.68)";
-            if (!isNYTheme) {
-        ctx.fillStyle = "rgba(235, 238, 248, 0.68)";
-        for (var i = 0; i < stars.length; i++) {
-          var st = stars[i];
-          var sx = st.x - effX * 24 * st.d;
-          var sy = st.y - effY * 24 * st.d;
-          if (sx < 0) sx += W;
-          if (sx > W) sx -= W;
-          if (sy < 0) sy += H;
-          if (sy > H) sy -= H;
-          ctx.beginPath();
-          ctx.arc(sx, sy, st.r, 0, 6.283);
-          ctx.fill();
-        }
+            ctx.fillStyle = isNYTheme ? "rgba(215, 240, 255, 0.62)" : "rgba(235, 238, 248, 0.68)";
+      var fallSpeed = (isNYTheme ? 48 : 3.5) * dt;
+      ctx.beginPath();
+      for (var i = 0; i < stars.length; i++) {
+        var st = stars[i];
+        st.y += st.vy * fallSpeed;
+        if (st.y > H) { st.y = -4; st.x = Math.random() * W; }
+        var sx = st.x - effX * 20 * st.d;
+        var sy = st.y - effY * 20 * st.d;
+        if (sx < 0) sx += W; else if (sx > W) sx -= W;
+        ctx.moveTo(sx + st.r, sy);
+        ctx.arc(sx, sy, st.r, 0, 6.283);
       }
+      ctx.fill();
+
 
       // 2. СОБЫТИЯ ЗИМЫ (САНТА, ЧЁРНАЯ ДЫРА И ЛАПКА) С ЗАЩИТОЙ ОТ ЗАВИСАНИЯ
       if (isNYTheme) {
