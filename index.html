@@ -516,12 +516,25 @@
       transition: opacity 0.35s ease;
     }
     .maint-overlay.show { opacity: 1; pointer-events: auto; }
-    .maint-card {
+        .maint-card {
+      position: relative;
       width: min(340px, 90vw); padding: 24px 20px; border-radius: 26px;
       background: rgba(14, 16, 24, 0.96); border: 1px solid var(--rim);
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95), 0 0 28px var(--rim-glow);
       display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
+    .maint-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .maint-close:active { transform: scale(0.92); color: var(--rim); border-color: var(--rim); }
+
     .maint-title { font-size: 16px; font-weight: 700; letter-spacing: 0.6px; color: var(--ink); }
     .maint-desc { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
     /* 1. ФИКС МЕРЦАНИЯ СПИСКА ДРУЗЕЙ И ПРОСАДКИ FPS ШТОРКИ */
@@ -601,8 +614,11 @@
       <path d="M 14 56 Q 88 8 162 56 Q 88 104 14 56 Z" fill="none" stroke="var(--rim)" stroke-width="1" opacity="0.32" />
     </svg>
   </div>
-  <div class="maint-overlay" id="maintOverlay">
+    <div class="maint-overlay" id="maintOverlay">
     <div class="maint-card">
+      <button type="button" class="maint-close" onclick="playCombClick();document.getElementById('maintOverlay').classList.remove('show')" aria-label="закрыть">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
       <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="var(--rim)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
         <path d="M19 3v4"/><path d="M21 5h-4"/>
@@ -610,9 +626,9 @@
       <div class="maint-title">туся закрылась на тех. перерыв</div>
       <div class="maint-desc">сервер сейчас отдыхает или обновляется.<br>попробуй заглянуть чуть позже!</div>
       <button type="button" class="claim-btn ready-glow" id="btnRetryConn" style="margin-top:6px;">проверить связь</button>
-            <button type="button" class="sd-btn" onclick="document.getElementById('maintOverlay').classList.remove('show')" style="margin-top:2px;font-size:11px;opacity:0.7;">продолжить без сети</button>
     </div>
   </div>
+
 
   <div class="stage-wrap" id="stageWrap">
     <main class="card" id="card">
