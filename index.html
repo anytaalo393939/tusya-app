@@ -579,6 +579,7 @@
 </head>
 <body>
   <canvas id="space"></canvas>
+    <div class="gpu-snow-layer" id="gpuSnowLayer"></div>
   <div class="glow" id="glowA"></div>
   <div class="glow b" id="glowB"></div>
   <div class="ver-tag" id="verTag">v2.1</div>
@@ -1101,8 +1102,9 @@
     var svgThemeSnow = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>';
     var svgThemeCosmos = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 
-        function applyGlobalTheme(themeName) {
+            function applyGlobalTheme(themeName) {
       isNYTheme = (themeName === "ny");
+      document.body.classList.toggle("ny-snow-on", isNYTheme);
       if (!isNYTheme) { santaObj = null; blackHoleObj = null; gracePawObj = null; }
       else { nextSanta = t + 6; }
       var pool = isNYTheme ? nyPalettes : cosmicPalettes;
@@ -1111,7 +1113,23 @@
       var thBtn = document.getElementById("themeToggleBtn");
       if (thBtn) thBtn.innerHTML = isNYTheme ? svgThemeSnow : svgThemeCosmos;
     }
-    applyGlobalTheme(isNYTheme ? "ny" : "cosmos");
+
+    (function initGpuSnow() {
+      var layer = document.getElementById("gpuSnowLayer");
+      if (!layer) return;
+      for (var i = 0; i < 42; i++) {
+        var f = document.createElement("span");
+        f.className = "gpu-flake";
+        var sz = (1.5 + Math.random() * 2.2).toFixed(1);
+        var dur = (8 + Math.random() * 8).toFixed(2);
+        var del = (-Math.random() * 15).toFixed(2);
+        var sway = (Math.random() * 30 - 15).toFixed(0);
+        f.style.cssText = "left:" + (Math.random() * 100).toFixed(1) + "%;width:" + sz + "px;height:" + sz + "px;opacity:" + (0.35 + Math.random() * 0.45).toFixed(2) + ";--sway:" + sway + "px;animation-duration:" + dur + "s;animation-delay:" + del + "s;";
+        layer.appendChild(f);
+      }
+      applyGlobalTheme(isNYTheme ? "ny" : "cosmos");
+    })();
+
 
     var themeToggleBtn = document.getElementById("themeToggleBtn");
     if (themeToggleBtn) {
