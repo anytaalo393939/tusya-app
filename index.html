@@ -142,12 +142,14 @@
     }
     .adm-preset-pill:active { border-color: var(--rim); color: var(--ink); }
 
-    .friend-pet-btn {
-      width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+        .friend-pet-btn {
+      height: 30px; padding: 0 10px; flex-shrink: 0; border-radius: 999px;
       background: var(--rim-glow); border: 1px solid var(--rim); color: var(--rim);
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
       transition: transform 0.15s ease, opacity 0.25s ease, background 0.25s ease;
     }
+
     .friend-pet-btn:active:not(:disabled) { transform: scale(0.9); }
     .friend-pet-btn:disabled { opacity: 0.35; border-color: var(--line); background: rgba(255,255,255,0.03); color: var(--muted); cursor: default; }
 
@@ -1278,17 +1280,15 @@
         if (lCat) lCat.style.transform = "translate3d(" + (effX * 6).toFixed(1) + "px," + (effY * 5).toFixed(1) + "px,0)";
       }
 
-           ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = isNYTheme ? "rgba(215, 240, 255, 0.55)" : "rgba(235, 238, 248, 0.68)";
-      var fallSpeed = (isNYTheme ? 42 : 8) * dt;
+      ctx.clearRect(0, 0, W, H);
 
+      // 1. СНЕГ И ЗВЁЗДЫ РИСУЮТСЯ ПЕРВЫМИ (НЕ ЗАВИСЯТ ОТ СОБЫТИЙ)
+      ctx.fillStyle = isNYTheme ? "rgba(215, 240, 255, 0.55)" : "rgba(235, 238, 248, 0.68)";
+      var fallStep = (isNYTheme ? 42 : 8) * dt;
       for (var i = 0; i < stars.length; i++) {
         var st = stars[i];
-        st.y += st.vy * fallSpeed;
-        if (st.y > H) {
-          st.y = -5;
-          st.x = Math.random() * W;
-        }
+        st.y += st.vy * fallStep;
+        if (st.y > H) { st.y = -5; st.x = Math.random() * W; }
         var sx = st.x - effX * 24 * st.d;
         var sy = st.y - effY * 24 * st.d;
         if (sx < 0) sx += W;
@@ -1298,184 +1298,129 @@
         ctx.fill();
       }
 
-      if (!isNYTheme) {
-        if (t >= nextMeteor) { spawnMeteor(false); nextMeteor = t + 3.5 + Math.random() * 3; }
-        ctx.strokeStyle = "rgba(255, 190, 107, 0.65)";
-        ctx.lineWidth = 1.5;
-        for (var m = meteors.length - 1; m >= 0; m--) {
-          var mt = meteors[m];
-          mt.x += mt.vx * (dt * 60);
-          mt.y += mt.vy * (dt * 60);
-          mt.life -= 0.015 * (dt * 60);
-          if (mt.life <= 0) { meteors.splice(m, 1); continue; }
-          ctx.beginPath();
-          ctx.moveTo(mt.x, mt.y);
-          ctx.lineTo(mt.x + mt.len, mt.y - mt.len);
-          ctx.stroke();
-        }
-      }
-
-      for (var sp = tapSparks.length - 1; sp >= 0; sp--) {
-        var pk = tapSparks[sp];
-        pk.x += pk.vx * (dt * 60);
-        pk.y += pk.vy * (dt * 60);
-        pk.life -= 0.045 * (dt * 60);
-        if (pk.life <= 0) { tapSparks.splice(sp, 1); continue; }
-        ctx.fillStyle = "rgba(255, 205, 130, " + pk.life + ")";
-        ctx.beginPath();
-        ctx.arc(pk.x, pk.y, 2.2 * pk.life, 0, 6.283);
-        ctx.fill();
-      }
-
-
-
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = isNYTheme ? "rgba(215,240,255,0.48)" : "rgba(235,238,248,0.68)";
-      for (var i = 0; i < stars.length; i++) {
-        var st = stars.at(i); st.y += isNYTheme ? st.vy : (st.vy * 0.18); if (st.y > H) st.y = 0;
-        var sx = ((st.x - effX * 28 * st.d) % W + W) % W, sy = ((st.y - effY * 28 * st.d) % H + H) % H;
-        ctx.beginPath(); ctx.arc(sx, sy, st.r, 0, 6.283); ctx.fill();
-      }      if (isNYTheme) {
+      // 2. СОБЫТИЯ ЗИМЫ (САНТА, ЧЁРНАЯ ДЫРА И ЛАПКА) С ЗАЩИТОЙ ОТ ЗАВИСАНИЯ
+      if (isNYTheme) {
         if (!santaObj && t >= nextSanta) {
           spawnSanta();
-          if (santaObj) santaObj.curY = santaObj.y;
+          if (santaObj) {
+            santaObj.curY = santaObj.y;
+            santaObj.bornAt = t;
+          }
           nextSanta = t + 18 + Math.random() * 8;
         }
         if (santaObj) {
-          if (!santaObj.caught) {
-            santaObj.x += santaObj.vx * (dt * 60);
-            santaObj.curY = santaObj.y + Math.sin(t * 2.5) * 4;
-          }
-          if (santaObj.eventAtX > 0 && !santaObj.caught && santaObj.x >= santaObj.eventAtX) {
-            santaObj.caught = true;
-            if (santaObj.eventType === "hole") {
-              blackHoleObj = { x: santaObj.x + 56, y: santaObj.curY - 4, r: 1, phase: "open" };
-            } else {
-              gracePawObj = { x: santaObj.x + 28, y: -95, targetY: santaObj.curY - 4, phase: "down" };
+          // Аварийный сброс через 10 секунд, чтобы событие никогда не зависало навечно
+          if (t - (santaObj.bornAt || t) > 10) {
+            santaObj = null; blackHoleObj = null; gracePawObj = null;
+            if (!isEyeBusyTab && !isHoldingCard) resetEyeToDefault();
+          } else {
+            if (!santaObj.caught) {
+              santaObj.x += santaObj.vx * (dt * 60);
+              santaObj.curY = santaObj.y + Math.sin(t * 2.5) * 4;
             }
-            triggerEyeFearReaction();
-          }
-          if (santaObj.caught && blackHoleObj) {
-            santaObj.x += (blackHoleObj.x - 16 - santaObj.x) * 0.09;
-            santaObj.curY += (blackHoleObj.y - santaObj.curY) * 0.09;
-            santaObj.scale *= 0.94;
-            santaObj.rot += 0.14;
-          } else if (santaObj.caught && gracePawObj && gracePawObj.phase === "up") {
-            santaObj.curY = gracePawObj.y + 8;
-            santaObj.scale *= 0.96;
-          }
-          if (santaObj.watched && !santaObj.caught && !eyeSurprisedLock && !isEyeBusyTab && !isHoldingCard && Number.isFinite(santaObj.curY)) {
-            var relX = Math.max(-14, Math.min(22, ((santaObj.x + 30) / Math.max(300, W)) * 34 - 12));
-            var relY = Math.max(-13, Math.min(10, ((santaObj.curY - H * 0.14) / Math.max(180, H * 0.35)) * 18));
-            setEyeLook(relX, relY);
-          }
-          if (blackHoleObj) {
-            if (blackHoleObj.phase === "open") {
-              blackHoleObj.r += (24 - blackHoleObj.r) * 0.14;
-              if (santaObj.scale < 0.08) blackHoleObj.phase = "close";
-            } else {
-              blackHoleObj.r *= 0.84;
+            if (santaObj.eventAtX > 0 && !santaObj.caught && santaObj.x >= santaObj.eventAtX) {
+              santaObj.caught = true;
+              if (santaObj.eventType === "hole") {
+                blackHoleObj = { x: santaObj.x + 56, y: santaObj.curY - 4, r: 1, phase: "open" };
+              } else {
+                gracePawObj = { x: santaObj.x + 28, y: -95, targetY: santaObj.curY - 4, phase: "down" };
+              }
+              triggerEyeFearReaction();
             }
-            var safeR = Math.max(0.2, blackHoleObj.r);
-            ctx.save();
-            ctx.translate(blackHoleObj.x, blackHoleObj.y);
-            ctx.rotate(t * 3.2);
-            ctx.strokeStyle = rimCol;
-            ctx.globalAlpha = 0.52;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, safeR * 1.45, safeR * 0.55, 0, 0, 6.283);
-            ctx.stroke();
-            ctx.fillStyle = "#030408";
-            ctx.globalAlpha = 0.95;
-            ctx.beginPath();
-            ctx.arc(0, 0, safeR * 0.78, 0, 6.283);
-            ctx.fill();
-            ctx.strokeStyle = rimCol;
-            ctx.lineWidth = 1.1;
-            ctx.stroke();
-            ctx.restore();
-            if (blackHoleObj.phase === "close" && blackHoleObj.r < 0.8) {
-              blackHoleObj = null;
+            if (santaObj.caught && blackHoleObj) {
+              santaObj.x += (blackHoleObj.x - 16 - santaObj.x) * 0.09;
+              santaObj.curY += (blackHoleObj.y - santaObj.curY) * 0.09;
+              santaObj.scale *= 0.94;
+              santaObj.rot += 0.14;
+            } else if (santaObj.caught && gracePawObj && gracePawObj.phase === "up") {
+              santaObj.curY = gracePawObj.y + 8;
+              santaObj.scale *= 0.96;
+            }
+            if (santaObj.watched && !santaObj.caught && !eyeSurprisedLock && !isEyeBusyTab && !isHoldingCard && Number.isFinite(santaObj.curY)) {
+              var relX = Math.max(-14, Math.min(22, ((santaObj.x + 30) / Math.max(300, W)) * 34 - 12));
+              var relY = Math.max(-13, Math.min(10, ((santaObj.curY - H * 0.14) / Math.max(180, H * 0.35)) * 18));
+              setEyeLook(relX, relY);
+            }
+            if (blackHoleObj) {
+              if (blackHoleObj.phase === "open") {
+                blackHoleObj.r += (24 - blackHoleObj.r) * 0.14;
+                if (santaObj.scale < 0.08) blackHoleObj.phase = "close";
+              } else {
+                blackHoleObj.r *= 0.84;
+              }
+              var safeR = Math.max(0.5, blackHoleObj.r);
+              ctx.save();
+              ctx.translate(blackHoleObj.x, blackHoleObj.y);
+              ctx.rotate(t * 3.2);
+              ctx.strokeStyle = rimCol; ctx.globalAlpha = 0.52; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.ellipse(0, 0, safeR * 1.45, safeR * 0.55, 0, 0, 6.283); ctx.stroke();
+              ctx.fillStyle = "#030408"; ctx.globalAlpha = 0.95;
+              ctx.beginPath(); ctx.arc(0, 0, safeR * 0.78, 0, 6.283); ctx.fill();
+              ctx.strokeStyle = rimCol; ctx.lineWidth = 1.1; ctx.stroke();
+              ctx.restore();
+              if (blackHoleObj.phase === "close" && blackHoleObj.r < 0.8) {
+                blackHoleObj = null; santaObj = null; resetEyeToDefault();
+              }
+            }
+            if (gracePawObj) {
+              if (gracePawObj.phase === "down") {
+                gracePawObj.y += (gracePawObj.targetY - gracePawObj.y) * 0.15;
+                if (Math.abs(gracePawObj.targetY - gracePawObj.y) < 3) gracePawObj.phase = "up";
+              } else {
+                gracePawObj.y -= 4.2 * (dt * 60);
+              }
+              ctx.save();
+              ctx.translate(gracePawObj.x, gracePawObj.y);
+              ctx.fillStyle = "rgba(5, 6, 11, 0.86)"; ctx.strokeStyle = rimCol; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.25;
+              ctx.beginPath();
+              ctx.moveTo(-10, -130); ctx.bezierCurveTo(-11, -40, -14, -10, -8, 6);
+              ctx.bezierCurveTo(-5, 13, 3, 14, 11, 9); ctx.bezierCurveTo(18, 4, 17, -4, 9, -8);
+              ctx.bezierCurveTo(5, -35, 6, -80, 5, -130); ctx.closePath();
+              ctx.fill(); ctx.stroke();
+              ctx.restore();
+              if (gracePawObj.y < -125) {
+                gracePawObj = null; santaObj = null; resetEyeToDefault();
+              }
+            }
+            if (santaObj && santaObj.scale > 0.04) {
+              ctx.save();
+              ctx.translate(santaObj.x, santaObj.curY);
+              ctx.scale(santaObj.scale, santaObj.scale);
+              ctx.rotate(santaObj.rot);
+              ctx.strokeStyle = "rgba(180, 235, 255, 0.55)"; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.moveTo(0, 8); ctx.quadraticTo(14, 10, 26, 4); ctx.moveTo(4, 8); ctx.lineTo(4, 2); ctx.lineTo(18, 2); ctx.lineTo(22, 6); ctx.stroke();
+              ctx.fillStyle = "rgba(220, 245, 255, 0.65)"; ctx.beginPath(); ctx.arc(11, -1, 3.2, 0, 6.283); ctx.fill();
+              ctx.beginPath(); ctx.moveTo(26, 4); ctx.lineTo(44, 1); ctx.stroke();
+              ctx.beginPath(); ctx.arc(47, 0, 2.5, 0, 6.283); ctx.arc(60, -1, 2.5, 0, 6.283); ctx.fill();
+              ctx.fillStyle = "#ff758f"; ctx.beginPath(); ctx.arc(63, -1, 1.4, 0, 6.283); ctx.fill();
+              ctx.restore();
+            }
+            if (santaObj && !santaObj.caught && santaObj.x > W + 120) {
+              if (santaObj.watched && !isEyeBusyTab && !isHoldingCard) resetEyeToDefault();
               santaObj = null;
-              resetEyeToDefault();
             }
-          }
-          if (gracePawObj) {
-            if (gracePawObj.phase === "down") {
-              gracePawObj.y += (gracePawObj.targetY - gracePawObj.y) * 0.15;
-              if (Math.abs(gracePawObj.targetY - gracePawObj.y) < 3) gracePawObj.phase = "up";
-            } else {
-              gracePawObj.y -= 4.2 * (dt * 60);
-            }
-            ctx.save();
-            ctx.translate(gracePawObj.x, gracePawObj.y);
-            ctx.fillStyle = "rgba(5, 6, 11, 0.86)";
-            ctx.strokeStyle = rimCol;
-            ctx.globalAlpha = 0.42;
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            ctx.moveTo(-10, -130);
-            ctx.bezierCurveTo(-11, -40, -14, -10, -8, 6);
-            ctx.bezierCurveTo(-5, 13, 3, 14, 11, 9);
-            ctx.bezierCurveTo(18, 4, 17, -4, 9, -8);
-            ctx.bezierCurveTo(5, -35, 6, -80, 5, -130);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-            if (gracePawObj.y < -125) {
-              gracePawObj = null;
-              santaObj = null;
-              resetEyeToDefault();
-            }
-          }
-          if (santaObj && santaObj.scale > 0.04) {
-            ctx.save();
-            ctx.translate(santaObj.x, santaObj.curY);
-            ctx.scale(santaObj.scale, santaObj.scale);
-            ctx.rotate(santaObj.rot);
-            ctx.strokeStyle = "rgba(180, 235, 255, 0.55)";
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(0, 8); ctx.quadraticTo(14, 10, 26, 4);
-            ctx.moveTo(4, 8); ctx.lineTo(4, 2); ctx.lineTo(18, 2); ctx.lineTo(22, 6);
-            ctx.stroke();
-            ctx.fillStyle = "rgba(220, 245, 255, 0.65)";
-            ctx.beginPath(); ctx.arc(11, -1, 3.2, 0, 6.283); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(26, 4); ctx.lineTo(44, 1); ctx.stroke();
-            ctx.beginPath(); ctx.arc(47, 0, 2.5, 0, 6.283); ctx.arc(60, -1, 2.5, 0, 6.283); ctx.fill();
-            ctx.fillStyle = "#ff758f";
-            ctx.beginPath(); ctx.arc(63, -1, 1.4, 0, 6.283); ctx.fill();
-            ctx.restore();
-          }
-          if (santaObj && !santaObj.caught && santaObj.x > W + 120) {
-            if (santaObj.watched && !isEyeBusyTab && !isHoldingCard) resetEyeToDefault();
-            santaObj = null;
           }
         }
       } else {
         if (t >= nextMeteor) { spawnMeteor(false); nextMeteor = t + 3.5 + Math.random() * 3; }
-        ctx.strokeStyle = "rgba(255,190,107,0.65)";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(255, 190, 107, 0.65)"; ctx.lineWidth = 1.5;
         for (var m = meteors.length - 1; m >= 0; m--) {
           var mt = meteors[m];
-          mt.x += mt.vx * (dt * 60);
-          mt.y += mt.vy * (dt * 60);
-          mt.life -= 0.015 * (dt * 60);
+          mt.x += mt.vx * (dt * 60); mt.y += mt.vy * (dt * 60); mt.life -= 0.015 * (dt * 60);
           if (mt.life <= 0) { meteors.splice(m, 1); continue; }
-          ctx.beginPath();
-          ctx.moveTo(mt.x, mt.y);
-          ctx.lineTo(mt.x + mt.len, mt.y - mt.len);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(mt.x + mt.len, mt.y - mt.len); ctx.stroke();
         }
       }
 
+      // 3. ИСКРЫ ОТ ТАПОВ
       for (var sp = tapSparks.length - 1; sp >= 0; sp--) {
-        var pk = tapSparks.at(sp); pk.x += pk.vx; pk.y += pk.vy; pk.life -= 0.045;
+        var pk = tapSparks[sp];
+        pk.x += pk.vx * (dt * 60); pk.y += pk.vy * (dt * 60); pk.life -= 0.045 * (dt * 60);
         if (pk.life <= 0) { tapSparks.splice(sp, 1); continue; }
-        ctx.fillStyle = "rgba(255, 205, 130, " + pk.life + ")"; ctx.beginPath(); ctx.arc(pk.x, pk.y, 2.2 * pk.life, 0, 6.283); ctx.fill();
-            }
+        ctx.fillStyle = "rgba(255, 205, 130, " + pk.life + ")";
+        ctx.beginPath(); ctx.arc(pk.x, pk.y, 2.2 * pk.life, 0, 6.283); ctx.fill();
+      }
+
                   } catch (loopErr) {}
     }
     requestAnimationFrame(loop);
@@ -1711,17 +1656,37 @@
 
             var rightGrp = document.createElement("div"); rightGrp.style.cssText = "position:relative;z-index:2;display:flex;align-items:center;gap:8px;";
             var sc = document.createElement("div"); sc.className = "user-score"; sc.textContent = String(fr.c || 0);
+                        var pawSvgSmall = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="12" cy="15.5" rx="4.5" ry="3.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="10.5" cy="7.5" r="1.5"/><circle cx="14.5" cy="7.5" r="1.5"/><circle cx="17.5" cy="10" r="1.5"/></svg>';
             var petBtn = document.createElement("button"); petBtn.type = "button"; petBtn.className = "friend-pet-btn";
             petBtn.disabled = Boolean(fr.petted_today);
-            petBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="15.5" rx="4.5" ry="3.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="10.5" cy="7.5" r="1.5"/><circle cx="14.5" cy="7.5" r="1.5"/><circle cx="17.5" cy="10" r="1.5"/></svg>';
+            petBtn.innerHTML = fr.petted_today ? "поглажен" : (pawSvgSmall + "<span>+5</span>");
             petBtn.onclick = function (ev) {
               ev.stopPropagation();
               if (fr.petted_today) return;
               fr.petted_today = true; petBtn.disabled = true;
+              petBtn.innerHTML = "поглажен";
               playStarfallChord(); haptic("success");
               syncBalanceToServer({ action: "pet_friend", target_uid: fr.uid });
             };
-            rightGrp.appendChild(sc); rightGrp.appendChild(petBtn);
+
+            var delFrBtn = document.createElement("button");
+            delFrBtn.type = "button";
+            delFrBtn.className = "friend-pet-btn";
+            delFrBtn.style.cssText = "width:28px;height:28px;padding:0;border-color:rgba(255,107,107,0.35);background:rgba(255,107,107,0.1);color:#ff8fa3;";
+            delFrBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+            delFrBtn.onclick = function (ev) {
+              ev.stopPropagation();
+              friendsList = friendsList.filter(function (f) { return f.uid !== fr.uid; });
+              for (var li = 0; li < leaders.length; li++) {
+                if (leaders[li].uid === fr.uid) leaders[li].friend_status = "none";
+              }
+              playCombClick(); haptic("light");
+              syncBalanceToServer({ action: "remove_friend", target_uid: fr.uid });
+              renderSocialDrawer();
+            };
+
+            rightGrp.appendChild(sc); rightGrp.appendChild(petBtn); rightGrp.appendChild(delFrBtn);
+
             row.appendChild(left); row.appendChild(rightGrp); fList.appendChild(row);
           })(friendsList.at(fi));
         }
