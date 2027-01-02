@@ -522,11 +522,11 @@ transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
 .nav-pill-bg.shown { opacity: 1; }
 .nav-btn {
   position: relative; z-index: 1;
-  width: 62px; min-height: 52px; padding: 12px 0;
+  width: 66px; min-height: 52px; padding: 12px 0;
   border-radius: 999px; border: none; background: transparent;
   color: var(--muted); font-size: 11.5px; font-weight: 600;
   letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   transition: color 0.2s ease;
 }
 .nav-btn.center-main {
@@ -537,12 +537,14 @@ transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
 }
 .nav-btn.active { color: var(--ink); }
 .nav-btn.center-main.active { color: #fff; }
-.nav-lbl {
-  display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
-  transform: translate3d(-6px, 0, 0);
-  transition: max-width 0.3s var(--ease-out), opacity 0.22s ease, transform 0.3s var(--ease-out);
-}
-.nav-btn.active .nav-lbl { max-width: 60px; opacity: 1; transform: translate3d(0, 0, 0); }
+    .nav-lbl {
+      display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+      transform: translate3d(-6px, 0, 0);
+      font-size: 9.5px; letter-spacing: 0.2px;
+      transition: max-width 0.3s var(--ease-out), opacity 0.22s ease, transform 0.3s var(--ease-out);
+    }
+    .nav-btn.active .nav-lbl { max-width: 56px; opacity: 1; transform: translate3d(0, 0, 0); }
+
         /* ЭКРАН ТЕХНИЧЕСКОГО ПЕРЕРЫВА */
     .maint-overlay {
       position: fixed; inset: 0; z-index: 999;
@@ -1865,7 +1867,7 @@ var lastW = 0, lastH = 0;
     var questState = [];
     var questCardEl = null;
 
-    function renderQuestCard() {
+        function renderQuestCard() {
       if (!questState.length) return;
       if (!questCardEl) {
         questCardEl = document.createElement("div");
@@ -1878,7 +1880,9 @@ var lastW = 0, lastH = 0;
       var title = document.createElement("div");
       title.className = "sd-sec-title";
       title.style.marginBottom = "0";
-      title.innerHTML = "<span>квесты дня</span><span>" + questState.length + "</span>";
+      var doneCnt = 0;
+      for (var dc = 0; dc < questState.length; dc++) if (questState.at(dc).done) doneCnt++;
+      title.innerHTML = "<span>квесты дня</span><span>" + doneCnt + " / " + questState.length + "</span>";
       questCardEl.appendChild(title);
       for (var qi = 0; qi < questState.length; qi++) {
         (function (q) {
@@ -1889,19 +1893,26 @@ var lastW = 0, lastH = 0;
           head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;";
           var nm = document.createElement("span");
           nm.style.cssText = "font-size:12px;font-weight:600;color:var(--ink);";
-          nm.textContent = q.name;
+          nm.textContent = q.label || q.name || "";
+          var cur = Number(q.cur != null ? q.cur : q.done) || 0;
+          var need = Number(q.need || q.goal) || 1;
           var cnt = document.createElement("span");
           cnt.style.cssText = "font-size:11px;font-weight:700;color:var(--rim);font-variant-numeric:tabular-nums;";
-          cnt.textContent = q.done + " / " + q.goal;
+          cnt.textContent = cur + " / " + need;
           head.appendChild(nm); head.appendChild(cnt);
           var bar = document.createElement("div");
           bar.style.cssText = "height:5px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;";
           var fill = document.createElement("div");
-          var pct = q.goal > 0 ? Math.min(100, Math.round(q.done / q.goal * 100)) : 0;
+          var pct = Math.min(100, Math.round(cur / need * 100));
           fill.style.cssText = "height:100%;width:" + pct + "%;border-radius:99px;background:var(--rim);transition:width 0.4s var(--ease-out);";
           bar.appendChild(fill);
           row.appendChild(head); row.appendChild(bar);
-          if (q.claimable) {
+          if (q.done === true || q.claimed) {
+            var ok = document.createElement("div");
+            ok.style.cssText = "font-size:11px;color:var(--muted);text-align:right;";
+            ok.textContent = "награда получена ✓";
+            row.appendChild(ok);
+          } else if (cur >= need) {
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "sd-btn accent";
@@ -1919,6 +1930,7 @@ var lastW = 0, lastH = 0;
         })(questState.at(qi));
       }
     }
+
     function launchRespectFish(originBtn) {
       var rect = originBtn.getBoundingClientRect(), fish = document.createElement("div");
       fish.innerHTML = '<svg width="32" height="32" viewBox="0 0 44 44"><path d="M9 22 Q19 11 31 22 Q19 33 9 22 Z" fill="rgba(92,225,230,0.3)" stroke="#5ce1e6" stroke-width="2"/><polygon points="31,22 38,15 38,29" fill="rgba(92,225,230,0.35)" stroke="#5ce1e6" stroke-width="1.8" stroke-linejoin="round"/><circle cx="15" cy="21" r="1.6" fill="#fff"/></svg>';
