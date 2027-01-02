@@ -1858,6 +1858,63 @@ var lastW = 0, lastH = 0;
     }
 
     var respectCooldownUntil = 0;
+    var questState = [];
+    var questCardEl = null;
+
+    function renderQuestCard() {
+      if (!questState.length) return;
+      if (!questCardEl) {
+        questCardEl = document.createElement("div");
+        questCardEl.className = "sd-card";
+        questCardEl.style.cssText = "gap:7px;";
+        var area = document.getElementById("sdScrollArea");
+        if (area) area.insertBefore(questCardEl, area.firstChild);
+      }
+      questCardEl.innerHTML = "";
+      var title = document.createElement("div");
+      title.className = "sd-sec-title";
+      title.style.marginBottom = "0";
+      title.innerHTML = "<span>квесты дня</span><span>" + questState.length + "</span>";
+      questCardEl.appendChild(title);
+      for (var qi = 0; qi < questState.length; qi++) {
+        (function (q) {
+          var row = document.createElement("div");
+          row.className = "sd-card";
+          row.style.cssText = "gap:6px;padding:9px;";
+          var head = document.createElement("div");
+          head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;";
+          var nm = document.createElement("span");
+          nm.style.cssText = "font-size:12px;font-weight:600;color:var(--ink);";
+          nm.textContent = q.name;
+          var cnt = document.createElement("span");
+          cnt.style.cssText = "font-size:11px;font-weight:700;color:var(--rim);font-variant-numeric:tabular-nums;";
+          cnt.textContent = q.done + " / " + q.goal;
+          head.appendChild(nm); head.appendChild(cnt);
+          var bar = document.createElement("div");
+          bar.style.cssText = "height:5px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;";
+          var fill = document.createElement("div");
+          var pct = q.goal > 0 ? Math.min(100, Math.round(q.done / q.goal * 100)) : 0;
+          fill.style.cssText = "height:100%;width:" + pct + "%;border-radius:99px;background:var(--rim);transition:width 0.4s var(--ease-out);";
+          bar.appendChild(fill);
+          row.appendChild(head); row.appendChild(bar);
+          if (q.claimable) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sd-btn accent";
+            btn.style.cssText = "min-height:36px;font-size:11.5px;";
+            btn.textContent = "забрать +" + q.reward + " 🐾";
+            btn.onclick = function () {
+              btn.disabled = true; btn.classList.add("btn-loading");
+              syncBalanceToServer({ action: "quest_claim", quest_id: q.id }, function () {
+                btn.classList.remove("btn-loading");
+              });
+            };
+            row.appendChild(btn);
+          }
+          questCardEl.appendChild(row);
+        })(questState.at(qi));
+      }
+    }
     function launchRespectFish(originBtn) {
       var rect = originBtn.getBoundingClientRect(), fish = document.createElement("div");
       fish.innerHTML = '<svg width="32" height="32" viewBox="0 0 44 44"><path d="M9 22 Q19 11 31 22 Q19 33 9 22 Z" fill="rgba(92,225,230,0.3)" stroke="#5ce1e6" stroke-width="2"/><polygon points="31,22 38,15 38,29" fill="rgba(92,225,230,0.35)" stroke="#5ce1e6" stroke-width="1.8" stroke-linejoin="round"/><circle cx="15" cy="21" r="1.6" fill="#fff"/></svg>';
@@ -2139,6 +2196,10 @@ function setMaintenanceMode(isOffline) {
               if (typeof res.can_claim_daily === "boolean") canClaimDaily = res.can_claim_daily;
               if (typeof res.daily_reward === "number") dailyRewardVal = res.daily_reward;
               if (typeof res.cd === "number") freeCooldownSec = res.cd;
+              if (Array.isArray(res.quests)) {
+                questState = res.quests;
+                renderQuestCard();
+              }
               if (res.bot_username) botUsernameCache = res.bot_username;
               if (typeof res.new_bal === "number") { userBalance = res.new_bal; initialBalance = res.new_bal; }
               if (res.top && res.top.length) leaders = res.top;
