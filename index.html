@@ -1149,7 +1149,7 @@
             syncBalanceToServer({ action: "ping" });
             if (inviteRoomCode) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
           }
-              var rawUrl = "https://github.com" + Date.now();
+                      var rawUrl = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy9hbnl0YWFsbzM5MzkzOS90dXN5YS1hcHAvY29udGVudHMvY29uZmlnLmpzb24=") + "?t=" + Date.now();
         fetch(rawUrl, { cache: "no-store", headers: { "Accept": "application/vnd.github.v3.raw" } }).then(function (r) { return r.json(); }).then(function (cfg) {
         if (cfg) {
           if (cfg.api && cfg.api !== pokerApiBase) pokerApiBase = cfg.api;
@@ -1356,18 +1356,20 @@
 
       // 1. СНЕГ И ЗВЁЗДЫ РИСУЮТСЯ ПЕРВЫМИ (НЕ ЗАВИСЯТ ОТ СОБЫТИЙ)
       ctx.fillStyle = isNYTheme ? "rgba(215, 240, 255, 0.55)" : "rgba(235, 238, 248, 0.68)";
-      var fallStep = (isNYTheme ? 42 : 8) * dt;
-      for (var i = 0; i < stars.length; i++) {
-        var st = stars[i];
-        st.y += st.vy * fallStep;
-        if (st.y > H) { st.y = -5; st.x = Math.random() * W; }
-        var sx = st.x - effX * 24 * st.d;
-        var sy = st.y - effY * 24 * st.d;
-        if (sx < 0) sx += W;
-        if (sx > W) sx -= W;
-        ctx.beginPath();
-        ctx.arc(sx, sy, st.r, 0, 6.283);
-        ctx.fill();
+            if (!isNYTheme) {
+        ctx.fillStyle = "rgba(235, 238, 248, 0.68)";
+        for (var i = 0; i < stars.length; i++) {
+          var st = stars[i];
+          var sx = st.x - effX * 24 * st.d;
+          var sy = st.y - effY * 24 * st.d;
+          if (sx < 0) sx += W;
+          if (sx > W) sx -= W;
+          if (sy < 0) sy += H;
+          if (sy > H) sy -= H;
+          ctx.beginPath();
+          ctx.arc(sx, sy, st.r, 0, 6.283);
+          ctx.fill();
+        }
       }
 
       // 2. СОБЫТИЯ ЗИМЫ (САНТА, ЧЁРНАЯ ДЫРА И ЛАПКА) С ЗАЩИТОЙ ОТ ЗАВИСАНИЯ
