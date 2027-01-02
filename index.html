@@ -1176,20 +1176,20 @@ transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
       };
     }
 
-    function loadGitHubConfig() {
+       function loadGitHubConfig() {
       if (!myUid && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
         myUid = window.Telegram.WebApp.initDataUnsafe.user.id || 0;
         if (window.Telegram.WebApp.initDataUnsafe.user.first_name) myNick = window.Telegram.WebApp.initDataUnsafe.user.first_name.slice(0, 14);
       }
-      if (pokerApiBase && myUid) {
-            syncBalanceToServer({ action: "ping" });
-            if (inviteRoomCode && inviteTries++ < 2) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
-          }
-                      var rawUrl = atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2FueXRhYWxvMzkzOTM5L3R1c3lhLWFwcC9tYWluL2NvbmZpZy5qc29uP3Q9") + Date.now();
-fetch(rawUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (cfg) {
+      var rawUrl = atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2FueXRhYWxvMzkzOTM5L3R1c3lhLWFwcC9tYWluL2NvbmZpZy5qc29uP3Q9") + Date.now();
+      fetch(rawUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (cfg) {
         if (cfg) {
-          if (cfg.maintenance) { if (maintOverlay) maintOverlay.classList.add("show"); return; }
-          if (cfg.api && !params.get("api") && cfg.api !== pokerApiBase) pokerApiBase = cfg.api;
+          if (cfg.maintenance) {
+            if (maintOverlay) maintOverlay.classList.add("show");
+            setTimeout(loadGitHubConfig, 5000);
+            return;
+          }
+          if (cfg.api && cfg.api !== pokerApiBase) pokerApiBase = cfg.api;
           if (cfg.owner_id && myUid === Number(cfg.owner_id)) isOwnerUser = true;
           if (cfg.theme && !localStorage.getItem("tusya_personal_theme")) {
             serverDefaultTheme = cfg.theme; applyGlobalTheme(cfg.theme);
@@ -1197,10 +1197,11 @@ fetch(rawUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).the
           if (pokerApiBase && myUid) {
             syncBalanceToServer({ action: "ping" });
             if (inviteRoomCode && inviteTries++ < 2) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
-          } else setTimeout(loadGitHubConfig, pokerApiBase ? 1500 : 8000);
+          } else setTimeout(loadGitHubConfig, 2000);
         }
-      }).catch(function () { setTimeout(loadGitHubConfig, 1200); });
+      }).catch(function () { setTimeout(loadGitHubConfig, 2000); });
     }
+
     setTimeout(loadGitHubConfig, 0);
 
     var titleEl = document.getElementById("posterTitle"), rawTitleStr = "TUSYASTELLAR", titleSpans = new Array();
@@ -2148,13 +2149,19 @@ function dismissMaintenance() {
   maintMutedUntil = Date.now() + 30000;
   maintOverlay.classList.remove("show");
 }
-function setMaintenanceMode(isOffline) {
-  if (!maintOverlay) return;
-  if (!isOffline) {
-    maintFails = 0; maintLastOk = Date.now();
-    maintOverlay.classList.remove("show");
-  }
-}
+    function setMaintenanceMode(isOffline) {
+      if (!maintOverlay) return;
+      if (!isOffline) {
+        maintFails = 0; maintLastOk = Date.now();
+        maintOverlay.classList.remove("show");
+        return;
+      }
+      if (Date.now() - maintLastOk < 15000) return;
+      maintFails++;
+      if (maintFails >= 3 && Date.now() >= maintMutedUntil) maintOverlay.classList.add("show");
+      if (maintFails % 5 === 3) loadGitHubConfig();
+    }
+
     if (btnRetryConn) {
       btnRetryConn.onclick = function () {
         playCombClick();
