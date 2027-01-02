@@ -1586,7 +1586,7 @@ var lastW = 0, lastH = 0;
         if (eyeTabTargets[target]) glanceEyeTemporarily(eyeTabTargets[target].at(0), eyeTabTargets[target].at(1), 1400);
         if (target === "poker") initHockeyArenaSize();
         if (target === "top") { viewedProfileUser = null; renderTopSection(false); syncBalanceToServer({ action: "ping" }); }
-      }, 45);
+      }, 120);
     }
     document.getElementById("btnTabLuck").onclick = function () { switchTab("luck"); };
     document.getElementById("btnTabPoker").onclick = function () { switchTab("poker"); };
