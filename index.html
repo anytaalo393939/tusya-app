@@ -1567,9 +1567,24 @@
       updateSocialAlertDot();
       var area = document.getElementById("sdScrollArea"); area.innerHTML = "";
 
-      if (isOwnerUser) {
-        var admWrap = document.createElement("div"); admWrap.className = "sd-card admin-card";
-        admWrap.innerHTML = '<div class="sd-sec-title" style="margin-bottom:0;color:var(--rim);"><span>настройки сервера</span><span>404 // dev</span></div>';
+            if (isOwnerUser) {
+        var isDevOpen = localStorage.getItem("tusya_dev_open") === "1";
+        var devHdr = document.createElement("div");
+        devHdr.className = "dev-fold-header" + (isDevOpen ? " open" : "");
+        devHdr.innerHTML = '<span>панель разработчика (404 // dev)</span><span class="dev-fold-arrow">▼</span>';
+
+        var admWrap = document.createElement("div");
+        admWrap.className = "sd-card admin-card dev-fold-body" + (isDevOpen ? " open" : "");
+
+        devHdr.onclick = function () {
+          playCombClick();
+          var nextState = !admWrap.classList.contains("open");
+          admWrap.classList.toggle("open", nextState);
+          devHdr.classList.toggle("open", nextState);
+          localStorage.setItem("tusya_dev_open", nextState ? "1" : "0");
+        };
+        area.appendChild(devHdr);
+
 
         var thRow = document.createElement("div"); thRow.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;";
         var bCos = document.createElement("button"); bCos.type = "button"; bCos.className = "adm-chip"; bCos.textContent = "тема: космос";
