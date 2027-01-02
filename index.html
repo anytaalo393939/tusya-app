@@ -1579,7 +1579,7 @@ var lastW = 0, lastH = 0;
           el.classList.remove("from-left", "visible");
           if (!goRight) el.classList.add("from-left");
           el.classList.add("active");
-          (function (activeEl) { requestAnimationFrame(function () { activeEl.classList.add("visible"); }); })(el);
+          (function (activeEl) { requestAnimationFrame(function () { requestAnimationFrame(function () { activeEl.classList.add("visible"); }); }); })(el);
         } else { btn.classList.remove("active"); el.classList.remove("active", "visible"); }
       }
       setTimeout(function () {
