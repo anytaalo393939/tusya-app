@@ -1185,9 +1185,10 @@ transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
             syncBalanceToServer({ action: "ping" });
             if (inviteRoomCode && inviteTries++ < 2) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
           }
-                      var rawUrl = "https://githubusercontent.com" + Date.now();
+                      var rawUrl = atob("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2FueXRhYWxvMzkzOTM5L3R1c3lhLWFwcC9tYWluL2NvbmZpZy5qc29uP3Q9") + Date.now();
 fetch(rawUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (cfg) {
         if (cfg) {
+          if (cfg.maintenance) { if (maintOverlay) maintOverlay.classList.add("show"); return; }
           if (cfg.api && !params.get("api") && cfg.api !== pokerApiBase) pokerApiBase = cfg.api;
           if (cfg.owner_id && myUid === Number(cfg.owner_id)) isOwnerUser = true;
           if (cfg.theme && !localStorage.getItem("tusya_personal_theme")) {
@@ -1616,12 +1617,12 @@ var lastW = 0, lastH = 0;
 
     var lastDrawerSig = "";
     function drawerSig() {
-      return JSON.stringify([friendsList, openLobbies, canClaimDaily, dailyRewardVal, botUsernameCache, isOwnerUser, isOwnerUser ? leaders : 0]);
+      return JSON.stringify([friendsList, openLobbies, canClaimDaily, dailyRewardVal, botUsernameCache, isOwnerUser, questState, isOwnerUser ? leaders : 0]);
     }
     function renderSocialDrawer() {
             if (myUid !== OWNER_TG_ID) isOwnerUser = false;
       updateSocialAlertDot();
-      var area = document.getElementById("sdScrollArea"), keepTop = area.scrollTop; lastDrawerSig = drawerSig(); area.innerHTML = "";
+      var area = document.getElementById("sdScrollArea"), keepTop = area.scrollTop; lastDrawerSig = drawerSig(); area.innerHTML = ""; questCardEl = null; renderQuestCard();
 
             if (isOwnerUser) {
         var isDevOpen = localStorage.getItem("tusya_dev_open") === "1";
@@ -2152,12 +2153,7 @@ function setMaintenanceMode(isOffline) {
   if (!isOffline) {
     maintFails = 0; maintLastOk = Date.now();
     maintOverlay.classList.remove("show");
-    return;
   }
-  if (Date.now() - maintLastOk < 20000) return;
-  maintFails++;
-  if (maintFails >= 3 && Date.now() >= maintMutedUntil) maintOverlay.classList.add("show");
-  if (maintFails % 10 === 3) loadGitHubConfig();
 }
     if (btnRetryConn) {
       btnRetryConn.onclick = function () {
@@ -2782,12 +2778,15 @@ function setMaintenanceMode(isOffline) {
             if (hkScoreMe >= 3 || hkScoreOpp >= 3) {
               hkState = "finished"; hkGoalPauseUntil = 0; updateHockeyQuickButtons();
               var isWinBot = hkScoreMe >= 3;
-              if (isWinBot) {
+                            if (isWinBot) {
                 userBalance += hkBet * 2; syncAllBalances();
-                syncBalanceToServer({ action: "casino_sync", new_bal: userBalance });
+                syncBalanceToServer({ action: "casino_sync", new_bal: userBalance, quest: "hockey" });
                 pokerStatusEl.textContent = "победа!";
                 playStarfallChord(); triggerStarfall(); haptic("success");
-              } else pokerStatusEl.textContent = "матч завершён";
+              } else {
+                syncBalanceToServer({ action: "quest_bump", key: "hockey", amount: 1 });
+                pokerStatusEl.textContent = "матч завершён";
+              }
               showHockeyFinishScreen(isWinBot, hkScoreMe + " : " + hkScoreOpp, isWinBot ? ("+" + (hkBet * 2) + " на баланс") : "туся оказалась быстрее");
               renderHockeyControls();
             }
