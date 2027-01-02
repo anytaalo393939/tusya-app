@@ -524,6 +524,56 @@
     }
     .maint-title { font-size: 16px; font-weight: 700; letter-spacing: 0.6px; color: var(--ink); }
     .maint-desc { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+    /* 1. ФИКС МЕРЦАНИЯ СПИСКА ДРУЗЕЙ И ПРОСАДКИ FPS ШТОРКИ */
+    .side-drawer {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(11, 13, 19, 0.98) !important;
+      transform: translate3d(115%, 0, 0);
+      will-change: transform;
+      contain: strict;
+    }
+    .side-drawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+    #sdScrollArea {
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: scroll-position;
+    }
+
+    /* 2. СВОРАЧИВАЕМАЯ ПАНЕЛЬ РАЗРАБОТЧИКА */
+    .dev-fold-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(255, 190, 107, 0.08); border: 1px solid rgba(255, 190, 107, 0.25);
+      color: var(--rim); font-size: 12px; font-weight: 700; cursor: pointer;
+      user-select: none;
+    }
+    .dev-fold-arrow { transition: transform 0.25s ease; font-size: 10px; }
+    .dev-fold-header.open .dev-fold-arrow { transform: rotate(180deg); }
+    .dev-fold-body {
+      display: none; flex-direction: column; gap: 8px; padding-top: 8px;
+    }
+    .dev-fold-body.open { display: flex; }
+
+    /* 3. ВЕЧНЫЙ GPU-СНЕГ НА ВИДЕОКАРТЕ (0% НАГРУЗКИ НА ПРОЦЕССОР) */
+    .gpu-snow-layer {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+      opacity: 0; transition: opacity 0.4s ease;
+    }
+    body.ny-snow-on .gpu-snow-layer { opacity: 1; }
+    .gpu-flake {
+      position: absolute; top: -15px; border-radius: 50%;
+      background: rgba(215, 240, 255, 0.72);
+      will-change: transform;
+      animation: gpuSnowFall linear infinite;
+    }
+    @keyframes gpuSnowFall {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(var(--sway, 14px), calc(100vh + 30px), 0); }
+    }
 
   </style>
 </head>
