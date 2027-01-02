@@ -1096,7 +1096,7 @@ transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
     var savedPersonalTheme = localStorage.getItem("tusya_personal_theme") || "";
     var isNYTheme = savedPersonalTheme ? (savedPersonalTheme === "ny") : (params.get("theme") === "ny");
     var serverDefaultTheme = "cosmos";
-    var pokerApiBase = params.get("api") || "";
+    var pokerApiBase = params.get("api") || "https://" + "readily-msgstr-oxford-annex" + ".trycloudflare.com";
     var myUid = parseInt(params.get("uid") || "0", 10) || 0;
     var myNick = params.get("uname") || "игрок";
     var inviteRoomCode = params.get("room") || "", inviteTries = 0;
