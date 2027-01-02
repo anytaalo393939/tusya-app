@@ -1990,7 +1990,7 @@
       if (pokerApiBase && myUid) {
         payloadObj.uid = myUid;
         var ctrl = new AbortController();
-        var timerId = setTimeout(function () { ctrl.abort(); }, 3500);
+        var timerId = setTimeout(function () { ctrl.abort(); }, 10000);
 
         fetch(pokerApiBase + "/api/sync", {
           method: "POST",
@@ -2031,11 +2031,19 @@
             }
             if (onDone) setTimeout(function () { onDone(true); }, 1100);
           })
-          .catch(function () {
+                    .catch(function (err) {
             clearTimeout(timerId);
-            setMaintenanceMode(true);
+            if (err && err.name === "AbortError") {
+              setMaintenanceMode(true);
+            } else if (!leaders || leaders.length === 0) {
+              setTimeout(function () {
+                if (!leaders || leaders.length === 0) setMaintenanceMode(true);
+              }, 2500);
+            }
             if (onDone) setTimeout(function () { onDone(false); }, 650);
           });
+
+
       } else if (onDone) {
         setTimeout(function () { onDone(false); }, 650);
       }
