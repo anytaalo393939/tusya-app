@@ -1297,13 +1297,28 @@
 
     var cv = document.getElementById("space"), ctx = cv.getContext("2d", { alpha: false }), W = 0, H = 0, stars = new Array(), meteors = new Array(), tapSparks = new Array();
     var santaObj = null, nextSanta = 10, blackHoleObj = null, gracePawObj = null, lastSantaEvent = "hole";
+var lastW = 0, lastH = 0;
     function resize() {
-      W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; stars = new Array();
-      for (var k = 0; k < 72; k++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.5, d: Math.random() * 0.7 + 0.3, vy: 0.32 + Math.random() * 0.45 });
+      var nw = window.innerWidth, nh = window.innerHeight;
+      if (nw === lastW && nh === lastH) return;
+      var oldW = W || nw, oldH = H || nh;
+      W = cv.width = nw; H = cv.height = nh;
+      lastW = nw; lastH = nh;
+      if (!stars.length) {
+        for (var k = 0; k < 72; k++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.5, d: Math.random() * 0.7 + 0.3, vy: 0.32 + Math.random() * 0.45 });
+      } else {
+        var kx = W / oldW, ky = H / oldH;
+        for (var s = 0; s < stars.length; s++) { stars[s].x *= kx; stars[s].y *= ky; }
+      }
       var activeBtn = document.querySelector(".nav-btn.active");
       if (activeBtn && activeBtn.id !== "btnTabClicker") updateNavPill(activeBtn);
     }
-    resize(); window.addEventListener("resize", resize);
+    resize();
+    var rzTimer = null;
+    window.addEventListener("resize", function () {
+      if (rzTimer) clearTimeout(rzTimer);
+      rzTimer = setTimeout(resize, 180);
+    });
     function spawnTapSparks(x, y) { for (var i = 0; i < 6; i++) { var ang = Math.random() * 6.283, spd = 1.6 + Math.random() * 2.4; tapSparks.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8, life: 1 }); } }
     function spawnMeteor(boost) { var spd = boost ? 7 : 4.5; meteors.push({ x: Math.random() * W * 1.2, y: -15, vx: -spd, vy: spd, len: boost ? 95 : 55, life: 1 }); }
     function triggerStarfall() { for (var sIdx = 0; sIdx < 7; sIdx++) (function (d) { setTimeout(function () { spawnMeteor(true); }, d * 220); })(sIdx); }
