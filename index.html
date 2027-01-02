@@ -1185,10 +1185,10 @@ transition: opacity 0.22s ease, transform 0.24s var(--ease-out);
             syncBalanceToServer({ action: "ping" });
             if (inviteRoomCode && inviteTries++ < 2) { switchTab("poker"); joinInviteRoom(inviteRoomCode); }
           }
-                      var rawUrl = atob("aHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy9hbnl0YWFsbzM5MzkzOS90dXN5YS1hcHAvY29udGVudHMvY29uZmlnLmpzb24=") + "?t=" + Date.now();
-        fetch(rawUrl, { cache: "no-store", headers: { "Accept": "application/vnd.github.v3.raw" } }).then(function (r) { return r.json(); }).then(function (cfg) {
+                      var rawUrl = "https://githubusercontent.com" + Date.now();
+fetch(rawUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (cfg) {
         if (cfg) {
-          if (cfg.api && cfg.api !== pokerApiBase) pokerApiBase = cfg.api;
+          if (cfg.api && !params.get("api") && cfg.api !== pokerApiBase) pokerApiBase = cfg.api;
           if (cfg.owner_id && myUid === Number(cfg.owner_id)) isOwnerUser = true;
           if (cfg.theme && !localStorage.getItem("tusya_personal_theme")) {
             serverDefaultTheme = cfg.theme; applyGlobalTheme(cfg.theme);
