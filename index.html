@@ -2033,22 +2033,27 @@
     }
 
         var maintOverlay = document.getElementById("maintOverlay"), btnRetryConn = document.getElementById("btnRetryConn");
-    var maintFails = 0, maintMutedUntil = 0;
     function dismissMaintenance() {
       maintMutedUntil = Date.now() + 30000;
       maintOverlay.classList.remove("show");
     }
-    function setMaintenanceMode(isOffline) {
-      if (!maintOverlay) return;
-      if (!isOffline) {
-        maintFails = 0; maintMutedUntil = 0;
-        maintOverlay.classList.remove("show");
-        return;
-      }
-      maintFails++;
-      if (maintFails >= 2 && Date.now() >= maintMutedUntil) maintOverlay.classList.add("show");
-      if (maintFails % 10 === 2) loadGitHubConfig();
-    }
+    var maintFails = 0, maintMutedUntil = 0, maintLastOk = 0;
+function dismissMaintenance() {
+  maintMutedUntil = Date.now() + 30000;
+  maintOverlay.classList.remove("show");
+}
+function setMaintenanceMode(isOffline) {
+  if (!maintOverlay) return;
+  if (!isOffline) {
+    maintFails = 0; maintLastOk = Date.now();
+    maintOverlay.classList.remove("show");
+    return;
+  }
+  if (Date.now() - maintLastOk < 20000) return;
+  maintFails++;
+  if (maintFails >= 3 && Date.now() >= maintMutedUntil) maintOverlay.classList.add("show");
+  if (maintFails % 10 === 3) loadGitHubConfig();
+}
     if (btnRetryConn) {
       btnRetryConn.onclick = function () {
         playCombClick();
